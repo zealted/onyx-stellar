@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mines Duel 3D | Onyx Capital</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --panel: rgba(22, 22, 28, 0.92);
+      --panel-soft: rgba(33, 33, 42, 0.84);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #f8c545;
+      --gold: #f3c044;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { min-height: 100vh; background: #050506; color: var(--text); display: flex; justify-content: center; padding: 12px; }
+    .app { width: 100%; max-width: 1140px; background: linear-gradient(180deg, #101014 0%, #070709 100%); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 28px 85px rgba(0, 0, 0, 0.9); display: flex; flex-direction: column; }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 18px; background: rgba(17, 17, 22, 0.97); border-bottom: 1px solid var(--border); }
+    .brand-tabs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 900; letter-spacing: 0.04em; font-size: 0.95rem; line-height: 1.15; }
+    .brand span { display: block; font-size: 0.64rem; color: var(--muted); font-weight: 700; }
+    .nav-pill { background: rgba(42, 42, 54, 0.72); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-weight: 700; font-size: 0.76rem; padding: 6px 11px; cursor: pointer; }
+    .nav-pill.active { color: var(--text); border-color: var(--blue); background: rgba(248, 197, 69, 0.16); }
+    .wallet-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .action-pill { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 800; font-size: 0.78rem; cursor: pointer; color: #fff; }
+    .deposit-btn { background: linear-gradient(135deg, #10b981, #059669); }
+    .withdraw-btn { background: linear-gradient(135deg, #ec4899, #f6cc5c); }
+    .balance-box { background: rgba(31, 31, 40, 0.94); border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; text-align: right; font-variant-numeric: tabular-nums; }
+    .balance-box .name { font-size: 0.7rem; color: var(--muted); }
+    .balance-box .amount { font-size: 0.92rem; font-weight: 800; color: #f6c74e; }
+
+    .history-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 18px; background: rgba(12, 12, 15, 0.96); border-bottom: 1px solid var(--border); overflow-x: auto; font-variant-numeric: tabular-nums; }
+    .chips { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .chip { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(42, 42, 54, 0.8); border: 1px solid var(--border); white-space: nowrap; }
+    .chip.win { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); background: rgba(20, 83, 45, 0.32); }
+    .chip.bomb { color: #f87171; border-color: rgba(248, 113, 113, 0.4); background: rgba(127, 29, 29, 0.35); }
+    .live-strip { font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+    .live-strip .live { color: var(--green); font-weight: 800; }
+
+    .stage-3d { position: relative; height: 450px; background: radial-gradient(circle at 50% 45%, #17171e 0%, #050506 76%); overflow: hidden; }
+    #mines-canvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+    .top-center-hud { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 4; text-align: center; pointer-events: none; width: 100%; max-width: 540px; padding: 0 12px; }
+    .mult-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .mult-value { font-size: clamp(2.1rem, 4.8vw, 3.1rem); font-weight: 900; line-height: 1.05; color: #4ade80; font-variant-numeric: tabular-nums; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9); }
+    .mult-value.bust { color: var(--red); }
+    .sub-hud-line { margin-top: 4px; font-size: 0.78rem; font-weight: 700; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    .sub-hud-line .profit-pos { color: #4ade80; }
+    .sub-hud-line .profit-neg { color: #f87171; }
+
+    .side-left, .side-right { position: absolute; top: 18px; z-index: 4; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .side-left { left: 18px; }
+    .side-right { right: 18px; align-items: flex-end; }
+    .glass-card { background: rgba(22, 22, 28, 0.82); border: 1px solid rgba(248, 197, 69, 0.35); border-radius: 12px; padding: 10px 14px; min-width: 150px; backdrop-filter: blur(8px); font-variant-numeric: tabular-nums; }
+    .glass-card.rival { border-color: rgba(239, 68, 68, 0.35); text-align: right; }
+    .glass-card .who { font-weight: 800; font-size: 0.88rem; }
+    .glass-card .online { font-size: 0.72rem; color: var(--green); margin-top: 2px; }
+    .stat-mini { background: rgba(22, 22, 28, 0.82); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 150px; backdrop-filter: blur(8px); font-variant-numeric: tabular-nums; }
+    .stat-mini .k { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
+    .stat-mini .v { font-size: 0.9rem; font-weight: 800; margin-top: 2px; color: #f8fafc; }
+
+    .bottom-dock { display: grid; grid-template-columns: 1fr 315px; gap: 14px; padding: 15px 18px 18px; background: rgba(18, 18, 23, 0.98); border-top: 1px solid var(--border); }
+    .controls-col { display: flex; flex-direction: column; gap: 13px; }
+    .controls-row { display: grid; grid-template-columns: 1.15fr auto 1.35fr; gap: 12px; align-items: end; }
+    .field label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .num-input { width: 100%; background: rgba(9, 9, 12, 0.92); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); font-weight: 800; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .btn-cluster { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .mini-btn { background: rgba(42, 42, 54, 0.88); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 9px 11px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .mini-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .mini-btn.selected { background: rgba(248, 197, 69, 0.22); border-color: var(--blue); color: #fdecba; }
+    .mines-step { background: rgba(9, 9, 12, 0.92); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 0.88rem; min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+    .cta-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+    .cta-btn { width: 100%; padding: 14px 20px; border-radius: 12px; border: none; font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; cursor: pointer; background: linear-gradient(90deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25); }
+    .cta-btn.start-mode { background: linear-gradient(90deg, #c79c38 0%, #ebba42 100%); box-shadow: 0 10px 25px rgba(199, 156, 56, 0.25); }
+    .cta-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .random-pick-btn { background: rgba(46, 46, 59, 0.9); border: 1px solid var(--border); color: #e2e8f0; border-radius: 11px; padding: 13px 14px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .random-pick-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .lobby { background: rgba(12, 12, 15, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 155px; }
+    .lobby-head { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .lobby-head .active { color: var(--green); }
+    .chat-feed { flex: 1; overflow-y: auto; max-height: 92px; font-size: 0.78rem; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input { flex: 1; background: rgba(33, 33, 42, 0.92); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; color: var(--text); font-size: 0.78rem; }
+    .chat-form button { background: rgba(248, 197, 69, 0.22); border: 1px solid rgba(248, 197, 69, 0.45); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    @media (max-width: 900px) {
+      .controls-row { grid-template-columns: 1fr; }
+      .bottom-dock { grid-template-columns: 1fr; }
+      .side-left, .side-right { display: none; }
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-tabs">
+        <div class="brand">MINES DUEL 3D <span>5×5 CRYSTAL ARENA · DEMO COINS</span></div>
+        <button class="nav-pill active" id="tab-mines" type="button">MINES DUEL</button>
+        <button class="nav-pill active" id="sound-btn" type="button">SOUND: ON</button>
+      </div>
+      <div class="wallet-bar">
+        <button class="action-pill deposit-btn" id="deposit-btn" type="button">DEPOSIT +$100</button>
+        <button class="action-pill withdraw-btn" id="withdraw-btn" type="button">RESET $500</button>
+        <div class="balance-box">
+          <div class="name">Player_1</div>
+          <div class="amount" id="balance-display">$500.00</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="history-bar">
+      <div class="chips" id="history-chips"></div>
+      <div class="live-strip"><span class="live">● DEMO</span> • ROUNDS RUN LOCALLY</div>
+    </div>
+
+    <section class="stage-3d" id="stage-3d">
+      <canvas id="mines-canvas"></canvas>
+
+      <div class="side-left">
+        <div class="glass-card">
+          <div class="who">Player_1</div>
+          <div class="online">● Online</div>
+        </div>
+        <div class="stat-mini">
+          <div class="k">Bet Amount</div>
+          <div class="v" id="hud-bet">$50.00</div>
+        </div>
+        <div class="stat-mini">
+          <div class="k">Next Tile Payout</div>
+          <div class="v" id="hud-next-payout">+$14.20</div>
+        </div>
+      </div>
+
+      <div class="top-center-hud">
+        <div class="mult-label">CURRENT MULTIPLIER</div>
+        <div class="mult-value" id="mult-value">1.00x</div>
+        <div class="sub-hud-line" id="sub-hud-line">
+          PROFIT: <span id="profit-span">+$0.00</span> &nbsp;|&nbsp; <span id="revealed-span">0/25</span> TILES REVEALED &nbsp;|&nbsp; MINES: <span id="mines-hud-span">3</span>/25
+        </div>
+      </div>
+
+      <div class="side-right">
+        <div class="glass-card rival">
+          <div class="who">DiceMaster</div>
+          <div class="online">● Online (bot)</div>
+        </div>
+        <div class="stat-mini">
+          <div class="k">Rival Target</div>
+          <div class="v" id="rival-cashout">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-dock">
+      <div class="controls-col">
+        <div class="controls-row">
+          <div class="field">
+            <label for="bet-input">Bet Amount ($)</label>
+            <input class="num-input" id="bet-input" type="number" min="1" step="1" value="50" />
+          </div>
+
+          <div class="field">
+            <label>Quick Multiplier</label>
+            <div class="btn-cluster">
+              <button class="mini-btn" id="min-btn" type="button">Min</button>
+              <button class="mini-btn" id="x2-btn" type="button">2x</button>
+              <button class="mini-btn" id="max-btn" type="button">Max</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Mines Count</label>
+            <div class="btn-cluster">
+              <button class="mini-btn" id="mine-minus" type="button">-</button>
+              <div class="mines-step" id="mine-count-val">3</div>
+              <button class="mini-btn" id="mine-plus" type="button">+</button>
+              <button class="mini-btn" data-preset="1" type="button">1</button>
+              <button class="mini-btn selected" data-preset="3" type="button">3</button>
+              <button class="mini-btn" data-preset="5" type="button">5</button>
+              <button class="mini-btn" data-preset="10" type="button">10</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button class="cta-btn start-mode" id="cta-btn" type="button">START GAME</button>
+          <button class="random-pick-btn" id="random-tile-btn" type="button">PICK RANDOM</button>
+        </div>
+      </div>
+
+      <aside class="lobby">
+        <div>
+          <div class="lobby-head">
+            <span>ROUND LOG</span>
+            <span class="active">● Demo</span>
+          </div>
+          <div class="chat-feed" id="chat-feed"></div>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" type="text" placeholder="Note to self..." maxlength="90" />
+          <button type="submit">Send</button>
+        </form>
+      </aside>
+    </section>
+  </div>
+
+  <script type="module">
+    const THREE = await (async () => {
+      for (const u of ["../vendor/three-0.169.0/three.module.js", "../vendor/three-0.169.0/three.module.js"]) {
+        try { return await import(u); } catch (e) { /* try next mirror */ }
+      }
+      document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#050506;color:#f8fafc;font:700 14px system-ui,sans-serif;text-align:center;padding:24px">3D engine could not load.<br>Check your connection and reopen the game.</div>');
+      throw new Error("three.js failed to load");
+    })();
+
+    const TOTAL_TILES = 25;
+
+    // Demo balance is shared with the other Onyx demo games.
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+    };
+    const savedBal = Number(store.get("onyx_bal", 500));
+
+    const state = {
+      balance: Number.isFinite(savedBal) ? savedBal : 500,
+      bet: 50,
+      minesCount: 3,
+      activeRound: false,
+      busted: false,
+      mineIndices: new Set(),
+      revealedIndices: new Set(),
+      currentMultiplier: 1.0,
+      soundOn: true,
+      history: [1.24, 4.10, 1.80, "BOMB", 2.11, 1.85, 3.10]
+    };
+
+    const el = {
+      stage: document.getElementById("stage-3d"),
+      canvas: document.getElementById("mines-canvas"),
+      balanceDisplay: document.getElementById("balance-display"),
+      historyChips: document.getElementById("history-chips"),
+      hudBet: document.getElementById("hud-bet"),
+      hudNextPayout: document.getElementById("hud-next-payout"),
+      multValue: document.getElementById("mult-value"),
+      profitSpan: document.getElementById("profit-span"),
+      revealedSpan: document.getElementById("revealed-span"),
+      minesHudSpan: document.getElementById("mines-hud-span"),
+      rivalCashout: document.getElementById("rival-cashout"),
+      betInput: document.getElementById("bet-input"),
+      minBtn: document.getElementById("min-btn"),
+      x2Btn: document.getElementById("x2-btn"),
+      maxBtn: document.getElementById("max-btn"),
+      mineMinus: document.getElementById("mine-minus"),
+      mineCountVal: document.getElementById("mine-count-val"),
+      minePlus: document.getElementById("mine-plus"),
+      presetBtns: Array.from(document.querySelectorAll("[data-preset]")),
+      ctaBtn: document.getElementById("cta-btn"),
+      randomTileBtn: document.getElementById("random-tile-btn"),
+      soundBtn: document.getElementById("sound-btn"),
+      depositBtn: document.getElementById("deposit-btn"),
+      withdrawBtn: document.getElementById("withdraw-btn"),
+      chatFeed: document.getElementById("chat-feed"),
+      chatForm: document.getElementById("chat-form"),
+      chatInput: document.getElementById("chat-input")
+    };
+
+    function randInt(n) {
+      try { const a = new Uint32Array(1); crypto.getRandomValues(a); return Math.floor((a[0] / 4294967296) * n); }
+      catch (e) { return Math.floor(Math.random() * n); }
+    }
+
+    // --- Procedural Web Audio ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, endFreq, dur, type = "sine", vol = 0.06, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    function sfxGem(stepCount) {
+      const base = 520 + stepCount * 45;
+      playTone(base, base * 1.25, 0.14, "triangle", 0.075);
+      playTone(base * 1.5, base * 1.75, 0.16, "sine", 0.04, 0.03);
+    }
+    function sfxMine() {
+      playTone(170, 38, 0.45, "sawtooth", 0.1);
+      playTone(88, 28, 0.5, "square", 0.06, 0.02);
+    }
+    function sfxCashOut() {
+      playTone(587.33, null, 0.12, "triangle", 0.08, 0);
+      playTone(783.99, null, 0.12, "triangle", 0.08, 0.08);
+      playTone(1046.5, null, 0.24, "triangle", 0.09, 0.16);
+    }
+
+    // --- Three.js Dark 5x5 Matte Board + Gold Gems ---
+    const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070709);
+
+    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
+    camera.position.set(0, 6.4, 7.6);
+    camera.lookAt(0, -0.35, 0);
+
+    scene.add(new THREE.AmbientLight(0x9fb3c8, 0.7));
+
+    const topSpot = new THREE.SpotLight(0xffffff, 34, 24, Math.PI / 4, 0.55, 1.3);
+    topSpot.position.set(0, 10, 3.5);
+    topSpot.castShadow = true;
+    topSpot.shadow.mapSize.set(1024, 1024);
+    scene.add(topSpot);
+
+    const goldGlow = new THREE.PointLight(0xfacc15, 3.2, 9);
+    goldGlow.position.set(0, 1.6, 0.5);
+    scene.add(goldGlow);
+
+    const trayGroup = new THREE.Group();
+    const chassisMat = new THREE.MeshStandardMaterial({ color: 0x17171d, metalness: 0.35, roughness: 0.72 });
+    const baseTray = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.35, 7.6), chassisMat);
+    baseTray.position.y = -0.35;
+    baseTray.receiveShadow = true;
+    trayGroup.add(baseTray);
+    scene.add(trayGroup);
+
+    // shared materials (no per-tile clones)
+    const tileClosedMat = new THREE.MeshStandardMaterial({ color: 0x292934, metalness: 0.25, roughness: 0.65 });
+    const tileHoverMat = new THREE.MeshStandardMaterial({ color: 0x424255, metalness: 0.3, roughness: 0.55 });
+    const tileSafeMat = new THREE.MeshStandardMaterial({ color: 0x142620, metalness: 0.3, roughness: 0.5 });
+    const tileMineMat = new THREE.MeshStandardMaterial({ color: 0x3b1216, metalness: 0.35, roughness: 0.55 });
+
+    const gemMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.75, roughness: 0.18 });
+    const mineMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.4, metalness: 0.6, roughness: 0.3 });
+
+    const tiles = [];
+    const tileGeo = new THREE.BoxGeometry(1.22, 0.22, 1.22);
+    const gemGeo = new THREE.OctahedronGeometry(0.36, 0);
+    const mineGeo = new THREE.SphereGeometry(0.32, 16, 16);
+
+    for (let i = 0; i < TOTAL_TILES; i++) {
+      const row = Math.floor(i / 5);
+      const col = i % 5;
+      const x = (col - 2) * 1.38;
+      const z = (row - 2) * 1.38;
+
+      const mesh = new THREE.Mesh(tileGeo, tileClosedMat);
+      mesh.position.set(x, -0.08, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.tileIndex = i;
+      trayGroup.add(mesh);
+
+      const gemMesh = new THREE.Mesh(gemGeo, gemMat);
+      gemMesh.position.set(x, 0.42, z);
+      gemMesh.visible = false;
+      trayGroup.add(gemMesh);
+
+      const mineMesh = new THREE.Mesh(mineGeo, mineMat);
+      mineMesh.position.set(x, 0.35, z);
+      mineMesh.visible = false;
+      trayGroup.add(mineMesh);
+
+      tiles.push({ index: i, mesh, gemMesh, mineMesh });
+    }
+
+    function resetBoardVisuals() {
+      tiles.forEach((t) => {
+        t.mesh.material = tileClosedMat;
+        t.mesh.position.y = -0.08;
+        t.gemMesh.visible = false;
+        t.mineMesh.visible = false;
+      });
+    }
+
+    function resizeStage() {
+      const w = el.stage.clientWidth;
+      const h = el.stage.clientHeight;
+      if (w < 2 || h < 2) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", resizeStage);
+    if (window.ResizeObserver) new ResizeObserver(resizeStage).observe(el.stage);
+    resizeStage();
+
+    // --- Multiplier & Payout Math (97% return) ---
+    function computeMultiplier(revealedCount, mines) {
+      if (revealedCount <= 0) return 1.0;
+      let prob = 1.0;
+      for (let i = 0; i < revealedCount; i++) {
+        prob *= (TOTAL_TILES - mines - i) / (TOTAL_TILES - i);
+      }
+      const raw = 0.97 / Math.max(0.0001, prob);
+      return Number(Math.max(1.02, raw).toFixed(2));
+    }
+
+    function fmtMoney(n) { return `$${Number(n).toFixed(2)}`; }
+
+    function addLog(author, text, color = "#cbd5e1") {
+      const line = document.createElement("div");
+      const a = document.createElement("strong");
+      a.style.color = color;
+      a.textContent = author + ":";
+      const t = document.createElement("span");
+      t.textContent = " " + text;
+      line.append(a, t);
+      el.chatFeed.appendChild(line);
+      el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+      while (el.chatFeed.children.length > 60) el.chatFeed.removeChild(el.chatFeed.firstChild);
+    }
+
+    function renderHistory() {
+      el.historyChips.innerHTML = "";
+      state.history.slice(0, 8).forEach((item) => {
+        const chip = document.createElement("span");
+        if (item === "BOMB") {
+          chip.className = "chip bomb";
+          chip.textContent = "BOMB";
+        } else {
+          chip.className = "chip win";
+          chip.textContent = `${Number(item).toFixed(2)}x`;
+        }
+        el.historyChips.appendChild(chip);
+      });
+    }
+
+    function syncUI() {
+      el.balanceDisplay.textContent = fmtMoney(state.balance);
+      store.set("onyx_bal", state.balance);
+      el.mineCountVal.textContent = String(state.minesCount);
+      el.minesHudSpan.textContent = String(state.minesCount);
+      el.hudBet.textContent = fmtMoney(state.bet);
+      el.revealedSpan.textContent = `${state.revealedIndices.size}/25`;
+
+      const nextMult = computeMultiplier(state.revealedIndices.size + 1, state.minesCount);
+      el.hudNextPayout.textContent = `+${fmtMoney(state.bet * nextMult)}`;
+
+      const currentPayout = state.revealedIndices.size > 0 ? state.bet * state.currentMultiplier : 0;
+      const profit = currentPayout - state.bet;
+
+      el.multValue.classList.toggle("bust", state.busted);
+      el.multValue.textContent = state.busted ? "BOMB!" : `${state.currentMultiplier.toFixed(2)}x`;
+
+      if (state.busted) {
+        el.profitSpan.className = "profit-neg";
+        el.profitSpan.textContent = `-${fmtMoney(state.bet)}`;
+      } else if (state.revealedIndices.size > 0) {
+        el.profitSpan.className = "profit-pos";
+        el.profitSpan.textContent = `+${fmtMoney(Math.max(0, profit))}`;
+      } else {
+        el.profitSpan.className = "";
+        el.profitSpan.textContent = "+$0.00";
+      }
+
+      el.presetBtns.forEach((btn) => {
+        btn.classList.toggle("selected", Number(btn.dataset.preset) === state.minesCount);
+      });
+
+      const lock = state.activeRound;
+      el.betInput.disabled = lock;
+      el.minBtn.disabled = lock;
+      el.x2Btn.disabled = lock;
+      el.maxBtn.disabled = lock;
+      el.mineMinus.disabled = lock;
+      el.minePlus.disabled = lock;
+      el.presetBtns.forEach((b) => (b.disabled = lock));
+      el.randomTileBtn.disabled = !state.activeRound;
+
+      if (state.activeRound) {
+        el.ctaBtn.classList.remove("start-mode");
+        el.ctaBtn.disabled = state.revealedIndices.size === 0;
+        const cashValue = state.revealedIndices.size > 0 ? state.bet * state.currentMultiplier : state.bet;
+        el.ctaBtn.textContent = `CASH OUT +${fmtMoney(cashValue)}`;
+      } else {
+        el.ctaBtn.classList.add("start-mode");
+        el.ctaBtn.disabled = false;
+        el.ctaBtn.textContent = "START GAME";
+      }
+    }
+
+    function startNewRound() {
+      const parsed = Math.floor(Number(el.betInput.value));
+      if (!Number.isFinite(parsed) || parsed < 1 || parsed > state.balance) {
+        addLog("System", "Invalid bet or insufficient balance.", "#f87171");
+        return;
+      }
+
+      state.bet = parsed;
+      state.balance = Number((state.balance - parsed).toFixed(2));
+      state.activeRound = true;
+      state.busted = false;
+      state.revealedIndices.clear();
+      state.currentMultiplier = 1.0;
+
+      const pool = Array.from({ length: TOTAL_TILES }, (_, i) => i);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.mineIndices = new Set(pool.slice(0, state.minesCount));
+
+      // simulated rival target for this round (display only)
+      const rm = Number((1.3 + (randInt(250) / 100)).toFixed(2));
+      el.rivalCashout.textContent = `${rm.toFixed(2)}x (+${fmtMoney(parsed * rm - parsed)})`;
+
+      resetBoardVisuals();
+      addLog("System", `Round started: ${fmtMoney(state.bet)} bet with ${state.minesCount} mines.`, "#f8c545");
+      syncUI();
+    }
+
+    function showMines() {
+      state.mineIndices.forEach((idx) => {
+        tiles[idx].mesh.material = tileMineMat;
+        tiles[idx].mineMesh.visible = true;
+      });
+    }
+
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    let waiting = false;
+    function revealTile(idx) {
+      if (SRV) { if (state.activeRound && !waiting && !state.revealedIndices.has(idx)) { waiting = true; window.parent.vaultSend({ t: 'pick', value: idx }); } return; }
+      if (!state.activeRound || state.revealedIndices.has(idx)) return;
+      const t = tiles[idx];
+
+      if (state.mineIndices.has(idx)) {
+        state.activeRound = false;
+        state.busted = true;
+        showMines();
+        state.history.unshift("BOMB");
+        renderHistory();
+        sfxMine();
+        addLog("System", `Hit a mine on tile #${idx + 1}! Lost ${fmtMoney(state.bet)}.`, "#f87171");
+        syncUI();
+        return;
+      }
+
+      state.revealedIndices.add(idx);
+      t.mesh.material = tileSafeMat;
+      t.mesh.position.y = -0.14;
+      t.gemMesh.visible = true;
+      state.currentMultiplier = computeMultiplier(state.revealedIndices.size, state.minesCount);
+      sfxGem(state.revealedIndices.size);
+
+      if (state.revealedIndices.size >= TOTAL_TILES - state.minesCount) {
+        cashOutRound();
+        return;
+      }
+      syncUI();
+    }
+
+    function cashOutRound() {
+      if (SRV) { if (state.activeRound && state.revealedIndices.size) { state.activeRound = false; window.parent.vaultSend({ t: 'pick', value: 25 }); el.ctaBtn.disabled = true; el.ctaBtn.textContent = 'CASHED OUT: WAITING'; } return; }
+      if (!state.activeRound || state.revealedIndices.size === 0) return;
+      const payout = Number((state.bet * state.currentMultiplier).toFixed(2));
+      state.balance = Number((state.balance + payout).toFixed(2));
+      state.activeRound = false;
+      state.busted = false;
+      state.history.unshift(state.currentMultiplier);
+      renderHistory();
+      showMines();
+      sfxCashOut();
+      addLog("System", `Player_1 cashed out @ ${state.currentMultiplier.toFixed(2)}x (+${fmtMoney(payout)})!`, "#4ade80");
+      syncUI();
+    }
+
+    // --- Raycasting for Tile Clicks ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let hoveredTileIdx = null;
+
+    function getHitTile(clientX, clientY) {
+      const rect = el.canvas.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(tiles.map((t) => t.mesh), false);
+      return hits.length > 0 ? hits[0].object.userData.tileIndex : null;
+    }
+
+    el.canvas.addEventListener("pointermove", (e) => {
+      if (!state.activeRound) return;
+      const hit = getHitTile(e.clientX, e.clientY);
+      if (hit === hoveredTileIdx) return;
+      hoveredTileIdx = hit;
+      tiles.forEach((t) => {
+        if (!state.revealedIndices.has(t.index)) {
+          t.mesh.material = t.index === hit ? tileHoverMat : tileClosedMat;
+        }
+      });
+    });
+
+    el.canvas.addEventListener("click", (e) => {
+      const hit = getHitTile(e.clientX, e.clientY);
+      if (hit !== null && state.activeRound) revealTile(hit);
+    });
+
+    // --- Animation Loop ---
+    function animate(now) {
+      requestAnimationFrame(animate);
+      tiles.forEach((t, i) => {
+        if (t.gemMesh.visible) {
+          t.gemMesh.rotation.y = now * 0.0018 * 1.0 + i;
+          t.gemMesh.position.y = 0.42 + Math.sin(now * 0.004 + i) * 0.05;
+        }
+      });
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    // --- UI Listeners ---
+    el.ctaBtn.addEventListener("click", () => {
+      if (state.activeRound) cashOutRound();
+      else startNewRound();
+    });
+
+    el.randomTileBtn.addEventListener("click", () => {
+      if (!state.activeRound) return;
+      const unrevealed = [];
+      for (let i = 0; i < TOTAL_TILES; i++) if (!state.revealedIndices.has(i)) unrevealed.push(i);
+      if (unrevealed.length > 0) revealTile(unrevealed[randInt(unrevealed.length)]);
+    });
+
+    function setBetInput(v) {
+      if (state.activeRound) return;
+      el.betInput.value = String(v);
+      state.bet = Math.max(0, Math.floor(Number(v) || 0));
+      syncUI();
+    }
+    el.minBtn.addEventListener("click", () => setBetInput(state.balance >= 1 ? 1 : 0));
+    el.x2Btn.addEventListener("click", () => {
+      const cur = Math.max(1, Math.floor(Number(el.betInput.value) || 1));
+      setBetInput(Math.min(Math.floor(state.balance), cur * 2));
+    });
+    el.maxBtn.addEventListener("click", () => setBetInput(Math.max(0, Math.floor(state.balance))));
+    el.betInput.addEventListener("input", () => {
+      if (state.activeRound) return;
+      state.bet = Math.max(0, Math.floor(Number(el.betInput.value) || 0));
+      syncUI();
+    });
+
+    function setMinesCount(n) {
+      if (state.activeRound) return;
+      state.minesCount = Math.min(24, Math.max(1, n));
+      syncUI();
+    }
+    el.mineMinus.addEventListener("click", () => setMinesCount(state.minesCount - 1));
+    el.minePlus.addEventListener("click", () => setMinesCount(state.minesCount + 1));
+    el.presetBtns.forEach((btn) => btn.addEventListener("click", () => setMinesCount(Number(btn.dataset.preset))));
+
+    el.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      el.soundBtn.textContent = state.soundOn ? "SOUND: ON" : "SOUND: MUTED";
+      el.soundBtn.classList.toggle("active", state.soundOn);
+    });
+
+    el.depositBtn.addEventListener("click", () => {
+      state.balance = Number((state.balance + 100).toFixed(2));
+      addLog("System", "Added +$100.00 demo coins", "#f8c545");
+      syncUI();
+    });
+
+    el.withdrawBtn.addEventListener("click", () => {
+      if (state.activeRound) {
+        addLog("System", "Finish or cash out the current round first.", "#f87171");
+        return;
+      }
+      state.balance = 500;
+      state.busted = false;
+      state.revealedIndices.clear();
+      state.currentMultiplier = 1.0;
+      resetBoardVisuals();
+      addLog("System", "Balance reset to $500.00", "#fcdc84");
+      syncUI();
+    });
+
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = el.chatInput.value.trim();
+      if (!msg) return;
+      addLog("Player_1", msg, "#f8c545");
+      el.chatInput.value = "";
+    });
+
+    if (SRV) {
+      state.minesCount = 5; state.activeRound = true; state.busted = false; state.revealedIndices.clear(); state.currentMultiplier = 1;
+      [el.betInput.parentElement, el.minBtn.parentElement, el.mineMinus.parentElement, el.presetBtns[0].parentElement, el.chatForm].forEach(x => { x.style.display = 'none'; });
+      document.querySelectorAll('.live-strip').forEach(x => { x.style.display = 'none'; });
+      const paint = () => { syncUI(); el.profitSpan.textContent = state.revealedIndices.size + ' safe'; if (state.activeRound) el.ctaBtn.textContent = 'CASH OUT ' + state.revealedIndices.size + ' SAFE TILES'; };
+      window.liveMsg = m => {
+        if (m.t !== 'result') return;
+        if (m.mines) { state.activeRound = false; state.mineIndices = new Set(m.mines); showMines(); el.ctaBtn.disabled = true; el.ctaBtn.textContent = 'ROUND OVER'; return; }
+        waiting = false;
+        if (m.safe) {
+          const t = tiles[m.tile]; state.revealedIndices.add(m.tile); t.mesh.material = tileSafeMat; t.mesh.position.y = -0.14; t.gemMesh.visible = true;
+          state.currentMultiplier = computeMultiplier(state.revealedIndices.size, 5); sfxGem(state.revealedIndices.size); paint();
+          if (state.revealedIndices.size === 20) state.activeRound = false;
+        } else {
+          state.activeRound = false; state.busted = true; state.mineIndices = new Set([m.tile]); showMines(); sfxMine(); paint(); el.ctaBtn.disabled = true; el.ctaBtn.textContent = 'BUSTED: WAITING';
+        }
+      };
+      paint(); window.parent.liveReady();
+    }
+
+    renderHistory();
+    addLog("System", "Mines Duel 3D ready (demo coins). Set bet & mines, then START GAME.", "#f3c044");
+    syncUI();
+  </script>
+<script>/* How to play */
+(function(){var R=["Set your bet and number of mines, then start.", "Each safe tile on the 5×5 board raises your multiplier. Cash out any time.", "Hit a mine and you lose the bet."];
+var b=document.createElement('button');b.type='button';b.textContent='?';b.setAttribute('aria-label','How to play');
+b.style.cssText='position:fixed;left:0;top:50%;z-index:2147483000;width:32px;height:40px;border:1px solid #ffd25c;border-left:0;border-radius:0 10px 10px 0;background:#18181f;color:#fff;font:700 18px sans-serif';
+var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:20px';
+var c=document.createElement('div');c.style.cssText='max-width:360px;max-height:80vh;overflow:auto;background:#18181f;color:#eee;border:1px solid #ffd25c;border-radius:14px;padding:18px;font:15px/1.5 sans-serif';
+var h=document.createElement('h3');h.textContent='How to play';h.style.cssText='margin:0 0 8px;font-size:18px';c.appendChild(h);
+R.concat('Demo coins and amounts shown here have no cash value.').forEach(function(t){var p=document.createElement('p');p.textContent=t;p.style.margin='0 0 8px';c.appendChild(p)});
+var k=document.createElement('button');k.type='button';k.textContent='Got it';k.style.cssText='width:100%;padding:10px;border:0;border-radius:10px;background:#ffd25c;color:#fff;font-weight:700';c.appendChild(k);
+o.appendChild(c);document.body.appendChild(o);document.body.appendChild(b);
+b.onclick=function(){o.style.display='flex'};k.onclick=function(){o.style.display='none'};})();</script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

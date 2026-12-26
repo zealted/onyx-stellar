@@ -1,0 +1,10 @@
+# secrets and keys: never commit these
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+# game server data and installs
+results.json
+node_modules/
+dist/

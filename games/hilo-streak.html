@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HILO STREAK - 3D Cyberpunk Card Duel</title>
+  <link rel="stylesheet" href="../assets/games.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js Core + EffectComposer & UnrealBloomPass -->
+  <script src="../vendor/three-0.128.0/three.min.js"></script>
+  <script src="../vendor/three-0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="../vendor/three-0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="../vendor/three-0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="../vendor/three-0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="../vendor/three-0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="../vendor/three-0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101014;
+      font-family: 'Rajdhani', sans-serif;
+      color: #eafaff;
+    }
+
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Subtle cinematic vignette & scanline depth */
+    .arena-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 45%, rgba(12, 12, 15, 0.72) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 220, 125, 0.012) 0px,
+          rgba(255, 220, 125, 0.012) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    /* Sweeping Curved Translucent Cyan Holographic Visor */
+    .curved-visor-svg {
+      position: fixed;
+      inset: 1.5% 2% 6.5% 2%;
+      width: 96%;
+      height: 92%;
+      pointer-events: none;
+      z-index: 5;
+      filter: drop-shadow(0 0 12px rgba(255, 204, 72, 0.6));
+    }
+
+    /* HUD Overlay Layer */
+    #hud-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(6px, 1.4vw, 18px);
+    }
+
+    /* Top Visor Row: 0xGomer | 0:11 | 0.045 ETH */
+    .top-visor-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 92%;
+      max-width: 1460px;
+      margin: clamp(8px, 1.8vh, 22px) auto 0 auto;
+      gap: 6px;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(135deg, rgba(35, 35, 45, 0.76), rgba(22, 22, 28, 0.48));
+      border: 1px solid rgba(255, 208, 86, 0.45);
+      border-radius: 12px;
+      padding: 5px 12px 5px 7px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(255, 203, 71, 0.25);
+      pointer-events: auto;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #ffd25c;
+      background: radial-gradient(circle at 35% 30%, #886e2a, #1b1b22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(255, 210, 92, 0.75);
+      flex-shrink: 0;
+    }
+
+    .timer-notch {
+      background: linear-gradient(180deg, rgba(48, 48, 62, 0.9), rgba(27, 27, 34, 0.82));
+      border: 1px solid rgba(255, 214, 105, 0.75);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 5px 24px 6px 24px;
+      box-shadow: 0 6px 24px rgba(255, 203, 71, 0.35), inset 0 -4px 12px rgba(255, 203, 71, 0.25);
+      text-align: center;
+      backdrop-filter: blur(8px);
+      transform: translateY(-2px);
+    }
+
+    .timer-digits {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.95rem, 2.1vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(255, 222, 130, 0.95);
+      line-height: 1.1;
+    }
+
+    .timer-urgent {
+      color: #ff5b6b !important;
+      text-shadow: 0 0 16px rgba(255, 65, 85, 0.98) !important;
+      animation: urgentPulse 0.45s infinite alternate;
+    }
+
+    @keyframes urgentPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .wallet-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(225deg, rgba(35, 35, 45, 0.76), rgba(22, 22, 28, 0.48));
+      border: 1px solid rgba(255, 208, 86, 0.45);
+      border-radius: 12px;
+      padding: 5px 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(255, 203, 71, 0.25);
+      text-align: right;
+      pointer-events: auto;
+    }
+
+    /* Upper HUD Status Bar positioned cleanly ABOVE the Two Cards (Never Blocking Cards) */
+    .clash-readout-center {
+      position: fixed;
+      top: clamp(72px, 12vh, 112px);
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 12;
+      pointer-events: none;
+      width: min(560px, 92vw);
+      background: linear-gradient(180deg, rgba(30, 30, 38, 0.88), rgba(19, 19, 24, 0.76));
+      border: 1px solid rgba(255, 211, 94, 0.45);
+      border-radius: 12px;
+      padding: 6px 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.78), 0 0 16px rgba(255, 203, 71, 0.22);
+    }
+
+    .clash-label {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.6rem, 1vw, 0.76rem);
+      letter-spacing: 0.14em;
+      color: #dcf9ff;
+      text-shadow: 0 0 8px rgba(255, 204, 72, 0.75);
+    }
+
+    .clash-hero {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.86rem, 1.75vw, 1.28rem);
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow:
+        0 0 10px rgba(255, 209, 90, 0.75),
+        0 2px 6px rgba(0, 0, 0, 0.95);
+      margin: 1px 0;
+    }
+
+    .outcome-win {
+      color: #ffda74;
+      text-shadow: 0 0 12px rgba(255, 204, 72, 0.82), 0 2px 6px #000;
+    }
+
+    .outcome-lose {
+      color: #ff6b7d;
+      text-shadow: 0 0 12px rgba(255, 65, 85, 0.82), 0 2px 6px #000;
+    }
+
+    .outcome-tie {
+      color: #f8d984;
+      text-shadow: 0 0 12px rgba(246,201,84, 0.82), 0 2px 6px #000;
+    }
+
+    /* Bottom Podium Console + Thumb-Friendly P2P Controls */
+    .bottom-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      z-index: 15;
+    }
+
+    /* Integrated Octagonal Podium Console Plate */
+    .podium-plate {
+      display: grid;
+      grid-template-columns: 1fr 2.4fr 1fr;
+      align-items: center;
+      width: min(740px, 95vw);
+      background: linear-gradient(180deg, rgba(30, 30, 38, 0.92), rgba(17, 17, 22, 0.97));
+      border: 1px solid rgba(248, 211, 110, 0.45);
+      border-top: 2px solid rgba(255, 221, 126, 0.8);
+      border-radius: 14px;
+      padding: 6px 10px;
+      box-shadow:
+        0 10px 35px rgba(0, 0, 0, 0.9),
+        0 0 25px rgba(255, 203, 71, 0.25),
+        inset 0 1px 12px rgba(255, 211, 95, 0.22);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    .podium-wing-you {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.76rem, 1.35vw, 1.08rem);
+      color: #ffd86e;
+      text-shadow: 0 0 12px rgba(255, 204, 72, 0.88);
+      letter-spacing: 0.06em;
+    }
+
+    .podium-wing-opp {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.76rem, 1.35vw, 1.08rem);
+      color: #ff6678;
+      text-shadow: 0 0 12px rgba(255, 72, 95, 0.88);
+      letter-spacing: 0.06em;
+    }
+
+    .podium-screen {
+      border-left: 1px solid rgba(240, 208, 120, 0.28);
+      border-right: 1px solid rgba(240, 208, 120, 0.28);
+      padding: 2px 8px;
+      text-align: center;
+    }
+
+    .round-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.6rem, 0.95vw, 0.72rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #b4d8e8;
+      margin-bottom: 1px;
+    }
+
+    .cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.6rem, 1.05vw, 0.84rem);
+      font-weight: 800;
+    }
+
+    .card-you-txt {
+      color: #ffde82;
+      text-shadow: 0 0 8px rgba(255, 204, 72, 0.65);
+    }
+
+    .card-opp-txt {
+      color: #ff7e8d;
+      text-shadow: 0 0 8px rgba(255, 72, 95, 0.65);
+    }
+
+    /* Bottom Cyber-Glass P2P Controls Row */
+    .p2p-controls-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: min(860px, 97vw);
+      background: rgba(23, 23, 30, 0.88);
+      border: 1px solid rgba(255, 207, 82, 0.38);
+      border-radius: 12px;
+      padding: 6px 10px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+      pointer-events: auto;
+    }
+
+    .stake-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.6rem, 0.95vw, 0.72rem);
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 211, 94, 0.42);
+      background: rgba(37, 37, 48, 0.88);
+      color: #ffe8a6;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .stake-btn.active,
+    .stake-btn:hover {
+      border-color: #ffda74;
+      background: rgba(166, 131, 46, 0.92);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 204, 72, 0.65);
+    }
+
+    .cyber-action-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.68rem, 1.15vw, 0.86rem);
+      letter-spacing: 0.06em;
+      padding: 8px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cyber-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary-clash {
+      background: linear-gradient(135deg, rgba(108, 85, 30, 0.95), rgba(196, 155, 55, 0.92));
+      border: 1.5px solid #ffd566;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 204, 72, 0.55), inset 0 0 10px rgba(255, 213, 102, 0.4);
+    }
+
+    .btn-primary-clash:hover {
+      box-shadow: 0 0 28px rgba(255, 204, 72, 0.88);
+    }
+
+    .btn-cashout-green {
+      background: linear-gradient(135deg, rgba(14, 86, 62, 0.95), rgba(26, 174, 120, 0.92));
+      border: 1.5px solid #63ffbe;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(72, 255, 178, 0.5);
+    }
+
+    .sfx-toggle-btn {
+      background: rgba(36, 36, 46, 0.9);
+      border: 1px solid rgba(255, 207, 82, 0.45);
+      color: #ffe59b;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.7rem;
+      font-family: 'Orbitron', sans-serif;
+      cursor: pointer;
+    }
+
+    /* End of 5-Round Match Modal */
+    /* ---- lobby / rules / info overlays (live + demo wiring) ---- */
+    #lobby, #rules-modal, #info-modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(10px); }
+    #lobby { z-index: 45; background: radial-gradient(120% 90% at 50% 0%, rgba(100,79,28,.55), rgba(14,14,18,.9)); }
+    #rules-modal { z-index: 60; background: rgba(14,14,18,.88); }
+    #info-modal { z-index: 70; background: rgba(14,14,18,.88); }
+    #lobby.active, #rules-modal.active, #info-modal.active { display: flex; }
+    .lobby-panel { background: linear-gradient(160deg, rgba(41,41,52,.97), rgba(22,22,28,.99)); border: 1.5px solid #ffd158; border-radius: 18px; padding: 18px 18px 16px; max-width: 400px; width: 100%; max-height: 96vh; overflow-y: auto; box-shadow: 0 0 45px rgba(255,203,71,.4); }
+    .lb-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .lb-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 17px; letter-spacing: .5px; color: #fff; line-height: 1.1; }
+    .lb-sub { font-size: 10px; letter-spacing: 2px; color: #ffd76c; font-family: 'Orbitron', sans-serif; }
+    .lb-sp { flex: 1; }
+    .lb-ibtn, .lb-wbtn { border: 1px solid rgba(255,209,88,.55); background: rgba(39,39,50,.8); color: #ffeebd; border-radius: 999px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; cursor: pointer; }
+    .lb-ibtn { width: 30px; height: 30px; }
+    .lb-wbtn { padding: 7px 12px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-wbtn.on { border-color: #43e6a0; color: #8dffd0; }
+    .lb-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: rgba(25,25,32,.9); border: 1px solid rgba(255,209,88,.35); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+    .lb-seg button { position: relative; z-index: 1; padding: 8px 0; border: 0; background: transparent; color: #c4b27f; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1px; cursor: pointer; border-radius: 9px; }
+    .lb-seg button.on { background: linear-gradient(135deg, #ffc947, #e0b13f); color: #18181f; }
+    .lb-seg.live button.on { background: linear-gradient(135deg, #f8d471, #f0be43); }
+    .lb-bal { text-align: center; margin: 4px 0 12px; }
+    .lb-bal b { display: block; font-family: 'Orbitron', sans-serif; font-size: 30px; color: #fff; }
+    .lb-bal span { font-size: 11px; letter-spacing: 1.5px; color: #c4b27f; text-transform: uppercase; }
+    .lb-lbl { font-family: 'Orbitron', sans-serif; font-size: 9.5px; letter-spacing: 2px; color: #ffd76c; margin-bottom: 6px; }
+    .lb-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .lb-chip { padding: 11px 0; border-radius: 12px; border: 1px solid rgba(255,209,88,.4); background: rgba(39,39,50,.8); color: #d8f8ff; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .lb-chip.on { border-color: #ffd76c; background: rgba(230,182,64,.22); box-shadow: 0 0 14px rgba(255,203,71,.4); color: #fff; }
+    .lb-win { display: flex; justify-content: space-between; align-items: center; background: rgba(25,25,32,.9); border: 1px solid rgba(255,209,88,.25); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #cfeef7; }
+    .lb-win small { display: block; color: #c4b27f; font-size: 10.5px; }
+    .lb-win b { font-family: 'Orbitron', sans-serif; font-size: 16px; color: #8dffd0; }
+    .lb-go { width: 100%; padding: 14px 0; border: 0; border-radius: 14px; background: linear-gradient(135deg, #ffc947, #e0b13f); color: #18181f; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 1.5px; cursor: pointer; box-shadow: 0 0 22px rgba(255,202,71,.45); }
+    .lb-go.off { opacity: .5; }
+    .lb-link { display: block; margin: 10px auto 0; background: none; border: 0; color: #ffd76c; font-size: 13px; text-decoration: underline; cursor: pointer; }
+    .lb-note { margin-top: 10px; text-align: center; font-size: 12px; color: #c4b27f; line-height: 1.35; }
+    .lb-finding { display: none; text-align: center; padding: 26px 0 18px; }
+    .lb-finding .ring { width: 74px; height: 74px; margin: 0 auto 16px; border-radius: 50%; border: 3px solid rgba(255,209,88,.2); border-top-color: #ffd76c; animation: lbspin 1s linear infinite; }
+    @keyframes lbspin { to { transform: rotate(360deg); } }
+    .lb-finding div { font-family: 'Orbitron', sans-serif; font-size: 13px; letter-spacing: 2px; color: #ffeebd; }
+    .lobby-panel.busy .lb-main { display: none; }
+    .lobby-panel.busy .lb-finding { display: block; }
+    .info-step { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-bottom: 10px; }
+    .info-step b { flex: 0 0 22px; height: 22px; border-radius: 50%; background: rgba(230,182,64,.25); border: 1px solid #ffd158; color: #ffeebd; font-family: 'Orbitron', sans-serif; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .info-step p, .info-note { margin: 0; font-size: 14px; color: #d4eef6; line-height: 1.35; }
+    .info-note { text-align: left; margin-bottom: 10px; }
+
+    #match-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(14, 14, 18, 0.85);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #match-modal.active {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: linear-gradient(160deg, rgba(41, 41, 52, 0.97), rgba(22, 22, 28, 0.99));
+      border: 1.5px solid #ffd158;
+      border-radius: 18px;
+      padding: 24px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 45px rgba(255, 203, 71, 0.45);
+    }
+
+    @media (max-width: 680px) {
+      .top-visor-bar {
+        width: 97%;
+        margin-top: 6px;
+      }
+      .profile-pill,
+      .wallet-pill {
+        padding: 4px 8px;
+        gap: 6px;
+      }
+      .avatar-circle {
+        width: 28px;
+        height: 28px;
+      }
+      .timer-notch {
+        padding: 4px 12px 5px 12px;
+      }
+      .clash-readout-center {
+        top: 64px;
+        width: 92vw;
+        padding: 5px 10px;
+      }
+      .podium-plate {
+        grid-template-columns: 0.75fr 2.5fr 0.85fr;
+        padding: 5px 6px;
+      }
+      .curved-visor-svg {
+        inset: 1% 1.2% 11% 1.2%;
+        width: 97.6%;
+        height: 88%;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+
+  <!-- Three.js WebGL Canvas with UnrealBloomPass -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Cinematic Vignette & Scanline Depth -->
+  <div class="arena-vignette"></div>
+
+  <!-- Curved Cyan Holographic Arena HUD Frame -->
+  <svg class="curved-visor-svg" viewBox="0 0 1200 720" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="visorStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ffcb47" stop-opacity="0.92" />
+        <stop offset="50%" stop-color="#ffeebd" stop-opacity="0.98" />
+        <stop offset="100%" stop-color="#ffcb47" stop-opacity="0.92" />
+      </linearGradient>
+      <linearGradient id="visorFillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffcb47" stop-opacity="0.06" />
+        <stop offset="50%" stop-color="#ffcb47" stop-opacity="0.01" />
+        <stop offset="100%" stop-color="#ffcb47" stop-opacity="0.07" />
+      </linearGradient>
+      <pattern id="hexGridPattern" width="28" height="24" patternUnits="userSpaceOnUse">
+        <polygon points="14,1 26,7 26,17 14,23 2,17 2,7" fill="none" stroke="#ffd25c" stroke-opacity="0.16" stroke-width="1" />
+      </pattern>
+    </defs>
+
+    <!-- Subtle Honeycomb Corner Accents inside Visor -->
+    <rect x="34" y="450" width="170" height="210" fill="url(#hexGridPattern)" opacity="0.75" />
+    <rect x="996" y="450" width="170" height="210" fill="url(#hexGridPattern)" opacity="0.75" />
+
+    <!-- Sweeping Curved Outer Holographic Frame -->
+    <path d="M 30,22 Q 600,66 1170,22 Q 1190,350 1170,678 Q 600,636 30,678 Q 10,350 30,22 Z"
+          fill="url(#visorFillGrad)"
+          stroke="url(#visorStrokeGrad)"
+          stroke-width="2.5" />
+
+    <!-- Top Center Countdown Notch -->
+    <path d="M 518,42 L 540,74 L 660,74 L 682,42"
+          fill="rgba(37, 37, 48, 0.72)"
+          stroke="#ffd76c"
+          stroke-width="1.8" />
+
+    <!-- Illuminated Tech Corner Brackets -->
+    <path d="M 24,84 L 24,30 L 84,33" fill="none" stroke="#ffe8a6" stroke-width="3.2" />
+    <path d="M 1176,84 L 1176,30 L 1116,33" fill="none" stroke="#ffe8a6" stroke-width="3.2" />
+    <path d="M 24,616 L 24,670 L 84,667" fill="none" stroke="#ffe8a6" stroke-width="3.2" />
+    <path d="M 1176,616 L 1176,670 L 1116,667" fill="none" stroke="#ffe8a6" stroke-width="3.2" />
+  </svg>
+
+  <!-- Main HUD Interface Layer -->
+  <div id="hud-overlay">
+    <!-- Top Visor Header -->
+    <div class="top-visor-bar">
+      <!-- Top-Left: 0xGomer | 1450 XP | Streak -->
+      <div class="profile-pill">
+        <div class="avatar-circle">
+          <svg width="22" height="22" viewBox="0 0 36 36">
+            <circle cx="18" cy="13" r="6.5" fill="#ffdc7b" />
+            <path d="M6 32 C6 24, 30 24, 30 32" fill="#dbaf3d" />
+            <rect x="11" y="10" width="14" height="3.5" rx="1.5" fill="#202029" />
+            <rect x="12.5" y="10.8" width="11" height="1.8" rx="0.8" fill="#ffd159" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-orbitron font-bold text-[11px] sm:text-sm text-white tracking-wide" id="player-name">You</div>
+          <div class="text-[10px] sm:text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+            <span id="xp-text">0 XP</span>
+            <span class="text-cyan-500">•</span>
+            <span id="streak-text" class="text-emerald-300">Streak 1.0x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Center: Digital Countdown Timer -->
+      <div class="timer-notch">
+        <div id="timer-digits" class="timer-digits">0:11</div>
+        <div class="text-[8px] font-orbitron tracking-widest text-cyan-300/90 uppercase" id="mode-tag">DEMO DUEL</div>
+      </div>
+
+      <!-- Top-Right: Ethereum Balance -->
+      <div class="wallet-pill">
+        <div>
+          <div class="font-orbitron font-bold text-[11px] sm:text-sm text-white tracking-wide" id="eth-main-text">0.00 coins</div>
+          <div class="text-[10px] sm:text-[11px] text-cyan-200/80 font-semibold" id="eth-sub-text">vs —</div>
+        </div>
+        <svg width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0"><circle cx="12" cy="12" r="10" fill="#f0bf43"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#e2c7fc" stroke-width="1.6"/><path d="M12 7.6l2.4 3.2h-4.8zM12 16.4l-2.4-3.2h4.8z" fill="#745b20"/></svg>
+      </div>
+    </div>
+
+    <!-- Upper HUD Status Banner positioned cleanly ABOVE the Two Cards (Never Blocking Cards) -->
+    <div id="clash-readout" class="clash-readout-center">
+      <div id="clash-top-label" class="clash-label">READY</div>
+      <div id="clash-hero-text" class="clash-hero">FIND AN OPPONENT TO START</div>
+      <div id="clash-bottom-label" class="clash-label text-cyan-200">HIGHEST CARD WINS</div>
+    </div>
+
+    <!-- Bottom Podium Console + P2P Controls Dock -->
+    <div class="bottom-stack">
+      <!-- Integrated Octagonal Podium Console Plate -->
+      <div class="podium-plate">
+        <div class="podium-wing-you">
+          YOU
+          <div class="text-[9px] font-semibold text-cyan-200/80 tracking-widest" id="you-wins-label">WINS: 0</div>
+        </div>
+
+        <div class="podium-screen">
+          <div id="round-tag" class="round-tag">ROUND 1 / 5</div>
+          <div class="cards-row">
+            <div class="card-you-txt">
+              YOU: <span id="you-card-label">—</span>
+            </div>
+            <div class="text-slate-500">|</div>
+            <div class="card-opp-txt">
+              OPPONENT: <span id="opp-card-label">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="podium-wing-opp">
+          OPPONENT
+          <div class="text-[9px] font-semibold text-rose-200/80 tracking-widest" id="opp-wins-label">WINS: 0</div>
+        </div>
+      </div>
+
+      <!-- Thumb-Friendly Cyber-Glass P2P Controls -->
+      <div class="p2p-controls-dock">
+        <div class="flex items-center gap-1" id="stake-wrap"><span class="font-orbitron text-[9px] text-cyan-300/90 uppercase mr-0.5">STAKE:</span></div>
+
+        <div id="primary-actions-wrap" class="flex items-center gap-1.5"></div>
+
+        <button id="rules-btn" class="sfx-toggle-btn" onclick="openRules()">? <span>RULES</span></button>
+        <button id="sfx-btn" class="sfx-toggle-btn" title="Toggle Web Audio Synthesizer">
+          <span id="sfx-icon">🔊</span> <span id="sfx-lbl">SFX</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lobby: mode, wallet, stake, find opponent -->
+  <div id="lobby" class="active">
+    <div class="lobby-panel" id="lobby-panel">
+      <div class="lb-main">
+        <div class="lb-head">
+          <div><div class="lb-title">HI-LO STREAK</div><div class="lb-sub">3D P2P CARD DUEL</div></div>
+          <div class="lb-sp"></div>
+          <button class="lb-ibtn" onclick="openRules()" aria-label="Rules">?</button>
+          <button class="lb-wbtn" id="lb-wallet">Connect wallet</button>
+        </div>
+        <div class="lb-seg" id="lb-seg"><button data-m="demo" class="on">DEMO</button><button data-m="live">LIVE</button></div>
+        <div class="lb-bal"><b id="lb-bal">100.00</b><span id="lb-blab">test coins</span></div>
+        <div class="lb-lbl">STAKE</div>
+        <div class="lb-chips" id="lb-chips"></div>
+        <div class="lb-win"><div>Pot starts at<small>cash out pays after the 5% fee</small></div><b id="lb-pot">2.00</b></div>
+        <button class="lb-go" id="lb-go">FIND OPPONENT</button>
+        <button class="lb-link" id="lb-topup">Get 100 free test coins</button>
+        <div class="lb-note" id="lb-note"></div>
+      </div>
+      <div class="lb-finding"><div class="ring"></div><div id="lb-find-txt">FINDING OPPONENT…</div></div>
+    </div>
+  </div>
+
+  <!-- Rules -->
+  <div id="rules-modal">
+    <div class="modal-panel" style="max-height:94vh;overflow-y:auto">
+      <div class="font-orbitron text-xs tracking-widest text-cyan-300 uppercase mb-3">HOW TO PLAY</div>
+      <div class="info-step"><b>1</b><p>Pick Demo (free test coins) or Live (your wallet), then choose a stake and find an opponent.</p></div>
+      <div class="info-step"><b>2</b><p>A match is 5 rounds. Each round you and your rival each draw one card.</p></div>
+      <div class="info-step"><b>3</b><p>Tap Draw &amp; Clash, or wait for the timer to hit 0:00 and it clashes for you. The highest card wins. Ace is highest, 2 is lowest. Same rank is a draw.</p></div>
+      <div class="info-step"><b>4</b><p>Your stake is paid when you start a pot. Each win grows your streak and multiplies the pot (1.5x, 2x, 3x, 4x, up to 5x). A loss resets your streak and the pot.</p></div>
+      <div class="info-step"><b>5</b><p>Cash out any time to bank the pot, or let it ride for a bigger multiplier. A 5% fee is taken from every payout. A draw keeps the pot. If a round ends on a draw in round 5, your stake is returned.</p></div>
+      <div class="info-note" style="text-align:center;color:#c4b27f;font-size:12px">Live bets open once the escrow contract and game server are deployed. Demo coins have no cash value.</div>
+      <button class="cyber-action-btn btn-primary-clash w-full justify-center" onclick="closeRules()">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- Generic message -->
+  <div id="info-modal">
+    <div class="modal-panel">
+      <h2 id="info-title" class="font-orbitron text-lg font-black text-white mb-3"></h2>
+      <div id="info-body"></div>
+      <button class="cyber-action-btn btn-primary-clash w-full justify-center" onclick="document.getElementById('info-modal').classList.remove('active')" id="info-ok">OK</button>
+    </div>
+  </div>
+
+  <!-- End of 5-Round Match Modal -->
+  <div id="match-modal">
+    <div class="modal-panel">
+      <div class="font-orbitron text-xs tracking-widest text-cyan-300 uppercase mb-1" id="modal-kicker">5-ROUND P2P DUEL COMPLETE</div>
+      <h2 id="modal-headline" class="font-orbitron text-2xl font-black text-white mb-2">P2P VICTORY</h2>
+      <p id="modal-body" class="text-slate-200 text-sm sm:text-base mb-4"></p>
+      <div class="grid grid-cols-3 gap-2 bg-slate-950/85 border border-cyan-500/35 rounded-xl p-3 mb-5">
+        <div>
+          <div class="text-[10px] font-orbitron text-slate-400">SCORE</div>
+          <div id="modal-score-val" class="font-orbitron font-bold text-cyan-300 text-base">0 - 0</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-orbitron text-slate-400">XP</div>
+          <div id="modal-xp-val" class="font-orbitron font-bold text-emerald-300 text-base">0 XP</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-orbitron text-slate-400">BALANCE</div>
+          <div id="modal-eth-val" class="font-orbitron font-bold text-amber-300 text-base">0.00</div>
+        </div>
+      </div>
+      <button class="cyber-action-btn btn-primary-clash w-full justify-center" onclick="game.rematch()">
+        ⚡ PLAY AGAIN
+      </button>
+      <button class="cyber-action-btn w-full justify-center" style="margin-top:8px" onclick="game.toLobby()">LOBBY</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. PROCEDURAL WEB AUDIO API SOUND SYNTHESIZER
+     *    Synthesizes emitter pulse sweeps, holographic flip chimes, countdown ticks,
+     *    stake lock clicks, plasma spark impacts, and victory/defeat chords.
+     * ============================================================================
+     */
+    class CyberSynthAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.ambientStarted = false;
+        this.masterGain = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.45;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        if (!this.ambientStarted) {
+          this.startCardEnergyHum();
+          this.ambientStarted = true;
+        }
+      }
+
+      toggleMute() {
+        this.unlock();
+        this.muted = !this.muted;
+        if (this.masterGain) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, this.ctx.currentTime, 0.04);
+        }
+        return !this.muted;
+      }
+
+      startCardEnergyHum() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const oscLow = this.ctx.createOscillator();
+        const oscSub = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const humGain = this.ctx.createGain();
+
+        oscLow.type = 'sawtooth';
+        oscLow.frequency.setValueAtTime(55, now);
+        oscSub.type = 'triangle';
+        oscSub.frequency.setValueAtTime(110, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(145, now);
+        humGain.gain.setValueAtTime(0.055, now);
+
+        oscLow.connect(filter);
+        oscSub.connect(filter);
+        filter.connect(humGain);
+        humGain.connect(this.masterGain);
+
+        oscLow.start();
+        oscSub.start();
+      }
+
+      playServoAndHydraulic() {
+        this.unlock();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const servoOsc = this.ctx.createOscillator();
+        const servoGain = this.ctx.createGain();
+        servoOsc.type = 'sawtooth';
+        servoOsc.frequency.setValueAtTime(140, now);
+        servoOsc.frequency.exponentialRampToValueAtTime(460, now + 0.24);
+        servoOsc.frequency.exponentialRampToValueAtTime(185, now + 0.42);
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(720, now);
+
+        servoGain.gain.setValueAtTime(0.001, now);
+        servoGain.gain.linearRampToValueAtTime(0.24, now + 0.05);
+        servoGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+        servoOsc.connect(bp);
+        bp.connect(servoGain);
+        servoGain.connect(this.masterGain);
+        servoOsc.start(now);
+        servoOsc.stop(now + 0.46);
+
+        const bufferSize = this.ctx.sampleRate * 0.22;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(2800, now + 0.16);
+
+        const hissGain = this.ctx.createGain();
+        hissGain.gain.setValueAtTime(0.001, now + 0.16);
+        hissGain.gain.linearRampToValueAtTime(0.11, now + 0.2);
+        hissGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        noise.connect(hp);
+        hp.connect(hissGain);
+        hissGain.connect(this.masterGain);
+        noise.start(now + 0.16);
+      }
+
+      playHoloFlipShimmer() {
+        this.unlock();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const notes = [659.25, 987.77, 1318.51, 1760.0];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.22, now + idx * 0.035 + 0.2);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.035);
+          gain.gain.linearRampToValueAtTime(0.15, now + idx * 0.035 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + idx * 0.035);
+          osc.stop(now + idx * 0.035 + 0.27);
+        });
+      }
+
+      playCountdownTick(urgent = false) {
+        this.unlock();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = urgent ? 'square' : 'sine';
+        osc.frequency.setValueAtTime(urgent ? 1020 : 680, now);
+        gain.gain.setValueAtTime(urgent ? 0.11 : 0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      playStakeLock() {
+        this.unlock();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.setValueAtTime(720, now + 0.05);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      playVictoryChord() {
+        this.unlock();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        chord.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+
+          gain.gain.setValueAtTime(0.001, now + i * 0.055);
+          gain.gain.linearRampToValueAtTime(0.22, now + i * 0.055 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.46);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.48);
+        });
+
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(140, now);
+        sub.frequency.exponentialRampToValueAtTime(36, now + 0.45);
+        subGain.gain.setValueAtTime(0.35, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        sub.connect(subGain);
+        subGain.connect(this.masterGain);
+        sub.start(now);
+        sub.stop(now + 0.5);
+      }
+
+      playDefeatDrop() {
+        this.unlock();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const freqs = [235, 178, 122];
+        freqs.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          osc.frequency.linearRampToValueAtTime(freq * 0.7, now + i * 0.11 + 0.28);
+
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(480, now);
+
+          gain.gain.setValueAtTime(0.18, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.32);
+
+          osc.connect(lp);
+          lp.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.34);
+        });
+      }
+    }
+
+    const audio = new CyberSynthAudio();
+
+    /**
+     * ============================================================================
+     * 2. THREE.JS STUDIO ENVIRONMENT (PMREM), UNREALBLOOMPASS & PBR LIGHTING
+     * ============================================================================
+     */
+    const canvasEl = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.90;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x101014);
+    scene.fog = new THREE.FogExp2(0x101014, 0.025);
+
+    function buildStudioEnvMap(webglRenderer) {
+      const pmrem = new THREE.PMREMGenerator(webglRenderer);
+      pmrem.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x16161c);
+
+      const cyanSoftbox = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffcd4d, side: THREE.DoubleSide })
+      );
+      cyanSoftbox.position.set(-14, 4, 6);
+      cyanSoftbox.lookAt(0, 0, 0);
+      envScene.add(cyanSoftbox);
+
+      const redSoftbox = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 12),
+        new THREE.MeshBasicMaterial({ color: 0xff465a, side: THREE.DoubleSide })
+      );
+      redSoftbox.position.set(14, 4, 6);
+      redSoftbox.lookAt(0, 0, 0);
+      envScene.add(redSoftbox);
+
+      const topRimPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 6),
+        new THREE.MeshBasicMaterial({ color: 0xebfaff, side: THREE.DoubleSide })
+      );
+      topRimPanel.position.set(0, 15, 2);
+      topRimPanel.rotation.x = Math.PI / 2;
+      envScene.add(topRimPanel);
+
+      const envRT = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return envRT.texture;
+    }
+
+    scene.environment = buildStudioEnvMap(renderer);
+
+    // Camera & Exact Bounding-Box Responsive Auto-Framer (Mobile Portrait & Desktop)
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    const baseCameraPos = new THREE.Vector3(0, 1.0, 10.6);
+
+    function autoFrameSceneToViewport() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const aspect = w / h;
+      camera.aspect = aspect;
+
+      const targetHalfWidth = 4.65;
+      const targetHalfHeight = 3.85;
+
+      const vFovDeg = aspect < 0.75 ? 48 : (aspect < 1.2 ? 43 : 40);
+      camera.fov = vFovDeg;
+      const vFovRad = THREE.MathUtils.degToRad(vFovDeg);
+      const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
+
+      const distForHeight = targetHalfHeight / Math.tan(vFovRad / 2);
+      const distForWidth = targetHalfWidth / Math.tan(hFovRad / 2);
+
+      const optimalZ = Math.max(distForHeight, distForWidth, 9.6);
+      baseCameraPos.set(0, 1.0, optimalZ);
+      camera.updateProjectionMatrix();
+    }
+
+    autoFrameSceneToViewport();
+    camera.position.copy(baseCameraPos);
+    camera.lookAt(0, 0.25, 0);
+
+    // EffectComposer + RenderPass + Tuned UnrealBloomPass
+    // Threshold 1.15 guarantees standard card surfaces (<= 1.0) NEVER blow out into white glare!
+    const composer = new THREE.EffectComposer(renderer);
+    const renderPass = new THREE.RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    const bloomPass = new THREE.UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.30,  // Controlled bloom strength for HDR neon rings & sparks only
+      0.42,  // Bloom radius
+      1.15   // High HDR threshold prevents any white washout on playing cards
+    );
+    composer.addPass(bloomPass);
+
+    // Balanced Studio & Arena Lighting (no front-facing glare)
+    const ambientLight = new THREE.AmbientLight(0x685628, 1.05);
+    scene.add(ambientLight);
+
+    const leftCyanPoint = new THREE.PointLight(0xffc847, 1.4, 16);
+    leftCyanPoint.position.set(-4.6, 2.4, -0.4);
+    scene.add(leftCyanPoint);
+
+    const rightCrimsonPoint = new THREE.PointLight(0xff3b3b, 1.4, 16);
+    rightCrimsonPoint.position.set(4.6, 2.4, -0.4);
+    scene.add(rightCrimsonPoint);
+
+    const centerClashPoint = new THREE.PointLight(0xffe8a6, 1.6, 10);
+    centerClashPoint.position.set(0, -0.4, 0.8);
+    scene.add(centerClashPoint);
+
+    const topKeyLight = new THREE.DirectionalLight(0xeef6ff, 0.62);
+    topKeyLight.position.set(0, 8, 3.2);
+    scene.add(topKeyLight);
+
+    /**
+     * ============================================================================
+     * 3. CYBER-ARENA FLOOR, HOLOGRAPHIC EMITTER RINGS & OCTAGONAL PODIUM
+     * ============================================================================
+     */
+    const arenaFloor = new THREE.Mesh(
+      new THREE.CircleGeometry(30, 64),
+      new THREE.MeshStandardMaterial({ color: 0x131318, metalness: 0.9, roughness: 0.22 })
+    );
+    arenaFloor.rotation.x = -Math.PI / 2;
+    arenaFloor.position.y = -2.35;
+    scene.add(arenaFloor);
+
+    [4.6, 6.8, 9.2, 12.5].forEach((radius, idx) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(radius - 0.035, radius, 96),
+        new THREE.MeshBasicMaterial({
+          color: 0xffc847,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.45 - idx * 0.08
+        })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -2.33;
+      scene.add(ring);
+    });
+
+    function addVolumetricShaft(x, z, colorHex, tiltZ) {
+      const shaftGeo = new THREE.CylinderGeometry(0.6, 2.8, 14, 24, 1, true);
+      const shaftMat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.045,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+      shaft.position.set(x, 3.2, z);
+      shaft.rotation.z = tiltZ;
+      scene.add(shaft);
+    }
+    addVolumetricShaft(-5.5, -5.0, 0xffc847, -0.22);
+    addVolumetricShaft(5.5, -5.0, 0xff3b3b, 0.22);
+
+    // Octagonal Dual-Lit Podium Table
+    const podiumGroup = new THREE.Group();
+    podiumGroup.position.set(0, -1.68, 0.2);
+    scene.add(podiumGroup);
+
+    const podiumBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.25, 3.92, 0.78, 8),
+      new THREE.MeshStandardMaterial({ color: 0x24242e, metalness: 0.92, roughness: 0.2 })
+    );
+    podiumGroup.add(podiumBody);
+
+    const podiumTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.08, 3.08, 0.08, 8),
+      new THREE.MeshStandardMaterial({ color: 0x17171d, metalness: 0.94, roughness: 0.16 })
+    );
+    podiumTop.position.y = 0.41;
+    podiumGroup.add(podiumTop);
+
+    // Left Cyan & Right Crimson Recessed Octagonal Emitter Pads
+    const leftEmitterPad = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.34, 6),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.1, 1.45, 1.75), toneMapped: false, side: THREE.DoubleSide })
+    );
+    leftEmitterPad.rotation.x = -Math.PI / 2;
+    leftEmitterPad.position.set(-1.62, 0.46, 0.14);
+    podiumGroup.add(leftEmitterPad);
+
+    const rightEmitterPad = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.34, 6),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.75, 0.25, 0.32), toneMapped: false, side: THREE.DoubleSide })
+    );
+    rightEmitterPad.rotation.x = -Math.PI / 2;
+    rightEmitterPad.position.set(1.62, 0.46, 0.14);
+    podiumGroup.add(rightEmitterPad);
+
+    // Podium Left Cyan & Right Crimson Rim Arcs
+    const leftRimArc = new THREE.Mesh(
+      new THREE.TorusGeometry(3.1, 0.045, 12, 32, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0xffc847 })
+    );
+    leftRimArc.rotation.x = Math.PI / 2;
+    leftRimArc.rotation.z = Math.PI / 2;
+    leftRimArc.position.y = 0.45;
+    podiumGroup.add(leftRimArc);
+
+    const rightRimArc = new THREE.Mesh(
+      new THREE.TorusGeometry(3.1, 0.045, 12, 32, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0xff3b3b })
+    );
+    rightRimArc.rotation.x = Math.PI / 2;
+    rightRimArc.rotation.z = -Math.PI / 2;
+    rightRimArc.position.y = 0.45;
+    podiumGroup.add(rightRimArc);
+
+    const podiumDivider = new THREE.Mesh(
+      new THREE.BoxGeometry(0.055, 0.06, 5.9),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    podiumDivider.position.y = 0.45;
+    podiumGroup.add(podiumDivider);
+
+    // Floating Holographic Emitter Rings & Upward Projection Beams beneath each Card
+    function createCardEmitterRig(xPos, isCyan) {
+      const rig = new THREE.Group();
+      rig.position.set(xPos, -1.16, 0.34);
+      const hdrRingColor = isCyan
+        ? new THREE.Color(0.12, 1.55, 1.85)
+        : new THREE.Color(1.85, 0.25, 0.35);
+
+      const innerRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.68, 0.76, 48),
+        new THREE.MeshBasicMaterial({
+          color: hdrRingColor,
+          toneMapped: false,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.92
+        })
+      );
+      innerRing.rotation.x = -Math.PI / 2;
+      rig.add(innerRing);
+
+      const outerHalo = new THREE.Mesh(
+        new THREE.RingGeometry(1.02, 1.07, 64),
+        new THREE.MeshBasicMaterial({
+          color: hdrRingColor,
+          toneMapped: false,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.7
+        })
+      );
+      outerHalo.rotation.x = -Math.PI / 2;
+      outerHalo.position.y = 0.08;
+      rig.add(outerHalo);
+
+      const projBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.08, 0.68, 1.65, 32, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: isCyan ? 0xffc847 : 0xff3b3b,
+          transparent: true,
+          opacity: 0.075,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      projBeam.position.y = 0.85;
+      rig.add(projBeam);
+
+      scene.add(rig);
+      return { rig, innerRing, outerHalo, projBeam };
+    }
+
+    const leftEmitterRig = createCardEmitterRig(-1.62, true);
+    const rightEmitterRig = createCardEmitterRig(1.62, false);
+
+    const verticalClashBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.14, 2.6, 16, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0xdffbff,
+        transparent: true,
+        opacity: 0.38,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    verticalClashBeam.position.set(0, 0.05, 0.35);
+    scene.add(verticalClashBeam);
+
+    // Background Neon Arena Signage
+    function createArenaSign(title, subtitle, iconType, accentHex, x, y, z, rotY) {
+      const c = document.createElement('canvas');
+      c.width = 400;
+      c.height = 220;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = 'rgba(27, 27, 34, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(14, 14, 372, 192, 24);
+      ctx.fill();
+
+      ctx.shadowColor = accentHex;
+      ctx.shadowBlur = 24;
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = accentHex;
+      if (iconType === 'dice') {
+        ctx.strokeRect(172, 32, 56, 56);
+        ctx.beginPath();
+        ctx.arc(188, 48, 5, 0, Math.PI * 2);
+        ctx.arc(212, 72, 5, 0, Math.PI * 2);
+        ctx.arc(200, 60, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (iconType === 'cards') {
+        ctx.strokeRect(170, 34, 38, 52);
+        ctx.strokeRect(192, 28, 38, 52);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(200, 30);
+        ctx.lineTo(226, 60);
+        ctx.lineTo(200, 90);
+        ctx.lineTo(174, 60);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 40px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 200, 142);
+
+      ctx.fillStyle = accentHex;
+      ctx.font = '700 22px Rajdhani, sans-serif';
+      ctx.fillText(subtitle, 200, 178);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.3, 1.8),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.52 })
+      );
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = rotY;
+      scene.add(mesh);
+    }
+
+    createArenaSign('DICE DUEL', 'HIGH STAKES', 'dice', '#ffc847', -7.8, 1.55, -5.6, 0.48);
+    createArenaSign('DICE DUEL', 'CYBER ARENA', 'dice', '#ffcb47', -7.6, -0.35, -4.8, 0.48);
+    createArenaSign('HILO STREAK', 'LIVE P2P', 'diamond', '#ff4258', 5.8, 1.6, -6.2, -0.42);
+    createArenaSign('MEMORY', 'NEURAL GRID', 'cards', '#ffc847', 8.4, 1.8, -5.0, -0.55);
+    createArenaSign('MEMORY', 'BONUS XP', 'cards', '#ff485e', 8.2, -0.15, -4.5, -0.55);
+
+    /**
+     * ============================================================================
+     * 4. TACTILE BEVELED 3D PLAYING CARDS (ZERO GLARE, WARM LINEN PARCHMENT)
+     * ============================================================================
+     */
+    function createLinenGrainTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let y = 0; y < 256; y += 4) {
+        for (let x = 0; x < 256; x += 4) {
+          const check = ((x + y) / 4) % 2 === 0;
+          ctx.fillStyle = check ? '#969696' : '#6c6c6c';
+          ctx.fillRect(x, y, 3, 2);
+          ctx.fillStyle = check ? '#6a6a6a' : '#949494';
+          ctx.fillRect(x, y + 2, 2, 2);
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 12);
+      return tex;
+    }
+
+    const cardLinenBumpTex = createLinenGrainTexture();
+
+    const SUITS = [
+      { key: 'S', symbol: '♠', name: 'SPADES', isRed: false },
+      { key: 'H', symbol: '♥', name: 'HEARTS', isRed: true },
+      { key: 'D', symbol: '♦', name: 'DIAMONDS', isRed: true },
+      { key: 'C', symbol: '♣', name: 'CLUBS', isRed: false }
+    ];
+
+    const RANKS = [
+      { value: 2, label: '2', word: 'TWO' },
+      { value: 3, label: '3', word: 'THREE' },
+      { value: 4, label: '4', word: 'FOUR' },
+      { value: 5, label: '5', word: 'FIVE' },
+      { value: 6, label: '6', word: 'SIX' },
+      { value: 7, label: '7', word: 'SEVEN' },
+      { value: 8, label: '8', word: 'EIGHT' },
+      { value: 9, label: '9', word: 'NINE' },
+      { value: 10, label: '10', word: 'TEN' },
+      { value: 11, label: 'J', word: 'JACK' },
+      { value: 12, label: 'Q', word: 'QUEEN' },
+      { value: 13, label: 'K', word: 'KING' },
+      { value: 14, label: 'A', word: 'ACE' }
+    ];
+
+    function paintCircuitTraces(ctx, strokeStyle) {
+      ctx.save();
+      ctx.strokeStyle = strokeStyle;
+      ctx.fillStyle = strokeStyle;
+      ctx.lineWidth = 3.0;
+
+      const paths = [
+        [[64, 340], [64, 660], [104, 710], [104, 1140]],
+        [[960, 360], [960, 700], [920, 750], [920, 1180]],
+        [[250, 56], [470, 56], [512, 92], [770, 92]],
+        [[250, 1480], [490, 1480], [532, 1444], [770, 1444]]
+      ];
+
+      paths.forEach(pts => {
+        ctx.beginPath();
+        pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.stroke();
+
+        const p0 = pts[0];
+        const p1 = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.arc(p0[0], p0[1], 6.5, 0, Math.PI * 2);
+        ctx.arc(p1[0], p1[1], 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawStandardPips(ctx, card, pipColor) {
+      const sym = card.suit.symbol;
+      const val = card.rank.value;
+
+      const layouts = {
+        2: [[0, -0.72, false], [0, 0.72, true]],
+        3: [[0, -0.75, false], [0, 0, false], [0, 0.75, true]],
+        4: [[-0.48, -0.72, false], [0.48, -0.72, false], [-0.48, 0.72, true], [0.48, 0.72, true]],
+        5: [[-0.48, -0.72, false], [0.48, -0.72, false], [0, 0, false], [-0.48, 0.72, true], [0.48, 0.72, true]],
+        6: [[-0.48, -0.72, false], [0.48, -0.72, false], [-0.48, 0, false], [0.48, 0, false], [-0.48, 0.72, true], [0.48, 0.72, true]],
+        7: [[-0.48, -0.72, false], [0.48, -0.72, false], [0, -0.36, false], [-0.48, 0, false], [0.48, 0, false], [-0.48, 0.72, true], [0.48, 0.72, true]],
+        8: [[-0.48, -0.72, false], [0.48, -0.72, false], [0, -0.36, false], [-0.48, 0, false], [0.48, 0, false], [0, 0.36, true], [-0.48, 0.72, true], [0.48, 0.72, true]],
+        9: [[-0.48, -0.76, false], [0.48, -0.76, false], [-0.48, -0.26, false], [0.48, -0.26, false], [0, 0, false], [-0.48, 0.26, true], [0.48, 0.26, true], [-0.48, 0.76, true], [0.48, 0.76, true]],
+        10: [[-0.48, -0.76, false], [0.48, -0.76, false], [0, -0.51, false], [-0.48, -0.26, false], [0.48, -0.26, false], [-0.48, 0.26, true], [0.48, 0.26, true], [0, 0.51, true], [-0.48, 0.76, true], [0.48, 0.76, true]]
+      };
+
+      const coords = layouts[val] || [];
+      ctx.save();
+      ctx.fillStyle = pipColor;
+      ctx.font = val >= 8 ? '122px sans-serif' : '142px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      coords.forEach(([nx, ny, inv]) => {
+        ctx.save();
+        ctx.translate(nx * 255, ny * 415);
+        if (inv) ctx.rotate(Math.PI);
+        ctx.fillText(sym, 0, 0);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function drawRoyalCourtPortrait(ctx, card, tintHex) {
+      const rankVal = card.rank.value;
+      const primaryRoyal = card.suit.isRed ? '#d92638' : '#454558';
+      const secondaryRoyal = card.suit.isRed ? '#f5c345' : '#ffca47';
+
+      ctx.strokeStyle = '#f8d87f';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(-256, -446, 512, 892);
+
+      ctx.strokeStyle = tintHex;
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(-234, -424, 468, 848);
+
+      const bgGrad = ctx.createLinearGradient(-230, -420, 230, 420);
+      bgGrad.addColorStop(0, '#1e1e26');
+      bgGrad.addColorStop(0.5, primaryRoyal);
+      bgGrad.addColorStop(1, '#1e1e26');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(-232, -422, 464, 844);
+
+      [-1, 1].forEach(dir => {
+        ctx.save();
+        ctx.scale(1, dir);
+
+        ctx.fillStyle = secondaryRoyal;
+        ctx.beginPath();
+        ctx.moveTo(-195, -18);
+        ctx.lineTo(-135, -155);
+        ctx.lineTo(135, -155);
+        ctx.lineTo(195, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#f9df94';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f7d26e';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-165, -35);
+        ctx.lineTo(-165, -245);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-165, -255, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#dfc8f4';
+        ctx.beginPath();
+        ctx.ellipse(0, -210, 56, 66, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2a2a36';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f7ce62';
+        ctx.beginPath();
+        if (rankVal === 13) {
+          ctx.moveTo(-66, -258);
+          ctx.lineTo(-82, -338);
+          ctx.lineTo(-36, -296);
+          ctx.lineTo(0, -356);
+          ctx.lineTo(36, -296);
+          ctx.lineTo(82, -338);
+          ctx.lineTo(66, -258);
+        } else if (rankVal === 12) {
+          ctx.moveTo(-62, -256);
+          ctx.lineTo(-72, -322);
+          ctx.lineTo(-28, -288);
+          ctx.lineTo(0, -342);
+          ctx.lineTo(28, -288);
+          ctx.lineTo(72, -322);
+          ctx.lineTo(62, -256);
+        } else {
+          ctx.moveTo(-64, -256);
+          ctx.lineTo(-76, -310);
+          ctx.lineTo(0, -326);
+          ctx.lineTo(76, -310);
+          ctx.lineTo(64, -256);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = card.suit.isRed ? '#ff4d64' : '#ffdb7a';
+        ctx.font = '76px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(card.suit.symbol, 168, -334);
+        ctx.fillText(card.suit.symbol, -168, -110);
+
+        ctx.restore();
+      });
+
+      ctx.fillStyle = 'rgba(25, 25, 32, 0.88)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 118, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f8d87f';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 148px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(card.rank.label, 0, -8);
+
+      ctx.fillStyle = card.suit.isRed ? '#ff546b' : '#ffda74';
+      ctx.font = '82px sans-serif';
+      ctx.fillText(card.suit.symbol, 0, 88);
+    }
+
+    function generateCardTexture(card, theme = 'cyan', faceDown = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1536;
+      const ctx = canvas.getContext('2d');
+
+      const isCyan = theme === 'cyan';
+      const glowHex = isCyan ? '#ffc847' : '#ff3b3b';
+      const tintHex = isCyan ? '#ffe69e' : '#ff9aa8';
+
+      ctx.clearRect(0, 0, 1024, 1536);
+
+      if (faceDown) {
+        ctx.beginPath();
+        ctx.roundRect(16, 16, 992, 1504, 58);
+        const backGrad = ctx.createLinearGradient(0, 0, 1024, 1536);
+        backGrad.addColorStop(0, '#191920');
+        backGrad.addColorStop(0.5, isCyan ? '#333342' : '#35101c');
+        backGrad.addColorStop(1, '#191920');
+        ctx.fillStyle = backGrad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = '#f8d67a';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(44, 44, 936, 1448, 42);
+        ctx.strokeStyle = glowHex;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(62, 62, 900, 1412, 34);
+        ctx.clip();
+        ctx.strokeStyle = isCyan ? 'rgba(255, 210, 92, 0.16)' : 'rgba(255, 92, 114, 0.18)';
+        ctx.lineWidth = 2;
+        for (let d = -1500; d < 2600; d += 36) {
+          ctx.beginPath();
+          ctx.moveTo(d, 0);
+          ctx.lineTo(d + 1536, 1536);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(d, 1536);
+          ctx.lineTo(d + 1536, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(512, 768);
+        for (let r = 340; r >= 110; r -= 58) {
+          ctx.strokeStyle = r % 116 === 0 ? '#f8d67a' : tintHex;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let k = 0; k < 12; k++) {
+            const ang = (Math.PI * 2 * k) / 12;
+            const rad = k % 2 === 0 ? r : r * 0.78;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#1c1c24';
+        ctx.beginPath();
+        ctx.arc(0, 0, 118, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f8d67a';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 66px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HILO', 0, -18);
+        ctx.font = '700 32px Orbitron, sans-serif';
+        ctx.fillStyle = tintHex;
+        ctx.fillText('STREAK', 0, 34);
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = 4;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Outer Dark Frame + Warm Natural Linen Parchment Inner Card Face (#efe9dc -> #e5dec9)
+      ctx.beginPath();
+      ctx.roundRect(16, 16, 992, 1504, 58);
+      const faceGrad = ctx.createLinearGradient(0, 0, 1024, 1536);
+      faceGrad.addColorStop(0, isCyan ? '#282833' : '#240d18');
+      faceGrad.addColorStop(0.5, isCyan ? '#353544' : '#301120');
+      faceGrad.addColorStop(1, isCyan ? '#202029' : '#1e0a13');
+      ctx.fillStyle = faceGrad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(58, 58, 908, 1420, 40);
+      const parchmentGrad = ctx.createLinearGradient(58, 58, 966, 1478);
+      parchmentGrad.addColorStop(0, '#efe9dc');
+      parchmentGrad.addColorStop(0.5, '#eae2d0');
+      parchmentGrad.addColorStop(1, '#e5dec9');
+      ctx.fillStyle = parchmentGrad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = glowHex;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.roundRect(22, 22, 980, 1492, 54);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#c89d3c';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.roundRect(54, 54, 916, 1428, 42);
+      ctx.stroke();
+      ctx.restore();
+
+      paintCircuitTraces(
+        ctx,
+        isCyan ? 'rgba(255, 200, 71, 0.72)' : 'rgba(255, 72, 96, 0.72)'
+      );
+
+      // Deep High-Contrast Ink (#14141a Obsidian Black / #c8102e Deep Crimson)
+      const pipInk = card.suit.isRed ? '#c8102e' : '#14141a';
+
+      ctx.save();
+      ctx.fillStyle = pipInk;
+      ctx.textAlign = 'center';
+
+      ctx.font = '900 132px Orbitron, sans-serif';
+      ctx.fillText(card.rank.label, 144, 198);
+      ctx.font = '106px sans-serif';
+      ctx.fillText(card.suit.symbol, 144, 304);
+
+      ctx.save();
+      ctx.translate(880, 1338);
+      ctx.rotate(Math.PI);
+      ctx.font = '900 132px Orbitron, sans-serif';
+      ctx.fillText(card.rank.label, 0, -76);
+      ctx.font = '106px sans-serif';
+      ctx.fillText(card.suit.symbol, 0, 30);
+      ctx.restore();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(512, 768);
+
+      if (card.rank.value >= 11 && card.rank.value <= 13) {
+        drawRoyalCourtPortrait(ctx, card, tintHex);
+      } else if (card.rank.value === 14) {
+        ctx.strokeStyle = '#b89234';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 275, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = pipInk;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([16, 12]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 308, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let a = 0; a < 12; a++) {
+          ctx.save();
+          ctx.rotate((Math.PI / 6) * a);
+          ctx.strokeStyle = 'rgba(184,146,52, 0.85)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -230, 36, 0, Math.PI);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.fillStyle = pipInk;
+        ctx.font = '440px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(card.suit.symbol, 0, 16);
+        ctx.restore();
+
+        ctx.strokeStyle = '#e5ba4b';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(0, 12, 76, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        drawStandardPips(ctx, card, pipInk);
+      }
+
+      ctx.restore();
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.encoding = THREE.sRGBEncoding;
+      texture.anisotropy = 4;
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function createRoundedCardSlabGeometry(width, height, radius, depth) {
+      const shape = new THREE.Shape();
+      const x = -width / 2;
+      const y = -height / 2;
+      shape.moveTo(x + radius, y);
+      shape.lineTo(x + width - radius, y);
+      shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+      shape.lineTo(x + width, y + height - radius);
+      shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      shape.lineTo(x + radius, y + height);
+      shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+      shape.lineTo(x, y + radius);
+      shape.quadraticCurveTo(x, y, x + radius, y);
+
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: depth,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: 0.014,
+        bevelThickness: 0.012
+      });
+      extrudeGeo.center();
+      return extrudeGeo;
+    }
+
+    function createCard3DMesh(theme = 'cyan') {
+      const group = new THREE.Group();
+      const width = 2.48;
+      const height = 3.56;
+      const depth = 0.044;
+      const cornerRadius = 0.16;
+
+      // Extruded Beveled 3D Metallic Foil Edge Slab (HDR > 1.15 rim glow)
+      const slabGeo = createRoundedCardSlabGeometry(width, height, cornerRadius, depth);
+      const foilEdgeMat = new THREE.MeshStandardMaterial({
+        color: theme === 'cyan' ? 0xffcb47 : 0xff455a,
+        emissive: theme === 'cyan' ? new THREE.Color(0.08, 1.15, 1.35) : new THREE.Color(1.35, 0.16, 0.24),
+        emissiveIntensity: 1.0,
+        toneMapped: false,
+        metalness: 0.85,
+        roughness: 0.22
+      });
+      const slabMesh = new THREE.Mesh(slabGeo, foilEdgeMat);
+      group.add(slabMesh);
+
+      // Matte-Satin Linen Card Face Materials (roughness 0.58, envMapIntensity 0.25 -> zero white glare)
+      const frontMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        transparent: false,
+        metalness: 0.04,
+        roughness: 0.58,
+        envMapIntensity: 0.25,
+        emissive: 0x000000,
+        emissiveIntensity: 0.0,
+        bumpMap: cardLinenBumpTex,
+        bumpScale: 0.004,
+        side: THREE.FrontSide
+      });
+
+      const backMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        transparent: false,
+        metalness: 0.18,
+        roughness: 0.42,
+        envMapIntensity: 0.35,
+        emissive: 0x000000,
+        emissiveIntensity: 0.0,
+        bumpMap: cardLinenBumpTex,
+        bumpScale: 0.005,
+        side: THREE.FrontSide
+      });
+
+      const zOffset = depth * 0.5 + 0.0135;
+      const frontPlane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), frontMat);
+      frontPlane.position.z = zOffset;
+      group.add(frontPlane);
+
+      const backPlane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), backMat);
+      backPlane.rotation.y = Math.PI;
+      backPlane.position.z = -zOffset;
+      group.add(backPlane);
+
+      return { group, frontMat, backMat, foilEdgeMat };
+    }
+
+    function getCardRestX() {
+      return window.innerWidth < 680 ? 1.52 : 1.62;
+    }
+
+    const leftCardMesh = createCard3DMesh('cyan');
+    leftCardMesh.group.position.set(-getCardRestX(), 0.44, 0.58);
+    leftCardMesh.group.rotation.y = 0.16;
+    scene.add(leftCardMesh.group);
+
+    const rightCardMesh = createCard3DMesh('red');
+    rightCardMesh.group.position.set(getCardRestX(), 0.44, 0.58);
+    rightCardMesh.group.rotation.y = -0.16;
+    scene.add(rightCardMesh.group);
+
+    // Center Plasma Spark Burst Particles
+    const sparkCount = 210;
+    const sparkGeo = new THREE.BufferGeometry();
+    const sparkPos = new Float32Array(sparkCount * 3);
+    const sparkCol = new Float32Array(sparkCount * 3);
+    const sparkVel = [];
+
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPos[i * 3] = (Math.random() - 0.5) * 0.65;
+      sparkPos[i * 3 + 1] = -1.1 + Math.random() * 1.85;
+      sparkPos[i * 3 + 2] = 0.35 + (Math.random() - 0.5) * 0.55;
+
+      sparkVel.push({
+        vx: (Math.random() - 0.5) * 0.028,
+        vy: 0.014 + Math.random() * 0.038,
+        vz: (Math.random() - 0.5) * 0.028
+      });
+
+      const mode = i % 3;
+      sparkCol[i * 3] = mode === 0 ? 0.35 : 1.0;
+      sparkCol[i * 3 + 1] = mode === 0 ? 0.96 : (mode === 1 ? 0.88 : 0.42);
+      sparkCol[i * 3 + 2] = mode === 0 ? 1.0 : (mode === 1 ? 0.45 : 0.55);
+    }
+
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
+
+    const sparkMat = new THREE.PointsMaterial({
+      size: 0.095,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.94,
+      blending: THREE.AdditiveBlending
+    });
+    const sparkSystem = new THREE.Points(sparkGeo, sparkMat);
+    scene.add(sparkSystem);
+
+    /**
+     * ============================================================================
+     * 5. P2P HIGHEST-CARD-WINS MULTIPLIER GAMEPLAY CONTROLLER
+     * ============================================================================
+     */
+    const MULTIPLIER_STEPS = [1.0, 1.5, 2.0, 3.0, 4.0, 5.0];
+
+    /**
+     * ============================================================================
+     * 4b. DEMO / LIVE, WALLET, LOBBY, RULES (shared with the other Onyx games)
+     * ============================================================================
+     */
+    const $g = id => document.getElementById(id);
+    const FEE = 0.05;
+    const NAMES = ['Tunde_92', 'Chidi_X', 'Amara', 'Kola_Tap', 'Zainab', 'Emeka_07', 'Ify_Fast', 'Bayo', 'Nkem', 'Seyi_Gold'];
+    const LSX = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+    const TARGET_CHAIN = { hex: '0x4115', name: '0G Chain', symbol: '0G', rpc: ['https://evmrpc.0g.ai'], explorer: 'https://chainscan.0g.ai' };
+    // Fill both in after deploying. While either is empty, Live stays "open soon".
+    const ESCROW = '0x90228d1551c844a543784017305c212e478efbcb';
+    const SERVER = '';
+    const LIVE_OK = () => !!ESCROW && !!SERVER;
+    const LIVE_STAKES = [0.05, 0.1, 0.5], DEMO_STAKES = [1, 5, 10];
+    let gmode = 'demo', wallet = null, walletFull = null, liveBal = null, chainHex = null, demoBal = LSX.get('onyx_bal', 100);
+
+    function info(title, lines, btn) {
+      $g('info-title').textContent = title;
+      const b = $g('info-body'); b.replaceChildren();
+      lines.forEach(t => { const p = document.createElement('p'); p.className = 'info-note'; p.textContent = t; b.append(p); });
+      $g('info-ok').textContent = btn || 'OK';
+      $g('info-modal').classList.add('active');
+    }
+    function openRules() { $g('rules-modal').classList.add('active'); }
+    function closeRules() { $g('rules-modal').classList.remove('active'); }
+
+    function provider() {
+      if (window.ethereum) return window.ethereum;
+      try { if (window.parent && window.parent.ethereum) return window.parent.ethereum; } catch (e) {}
+      try { if (window.top && window.top.ethereum) return window.top.ethereum; } catch (e) {}
+      return null;
+    }
+    const shortAddr = a => { try { const n = window.top.OnyxIdentity && window.top.OnyxIdentity.nameFor(a); if (n) return n; } catch (e) {} return a.slice(0, 6) + '…' + a.slice(-4); };
+    async function refreshBalance() {
+      const eth = provider(); liveBal = null;
+      if (!eth || !walletFull) return;
+      try {
+        chainHex = await eth.request({ method: 'eth_chainId' });
+        if (chainHex !== TARGET_CHAIN.hex) return;
+        const wei = BigInt(await eth.request({ method: 'eth_getBalance', params: [walletFull, 'latest'] }));
+        liveBal = Number(wei / 10n ** 14n) / 1e4;
+      } catch (e) { liveBal = null; }
+    }
+    async function ensureChain(eth) {
+      try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: TARGET_CHAIN.hex }] }); }
+      catch (e) {
+        if (e && (e.code === 4902 || e.code === -32603)) {
+          await eth.request({ method: 'wallet_addEthereumChain', params: [{ chainId: TARGET_CHAIN.hex, chainName: TARGET_CHAIN.name,
+            nativeCurrency: { name: TARGET_CHAIN.symbol, symbol: TARGET_CHAIN.symbol, decimals: 18 },
+            rpcUrls: TARGET_CHAIN.rpc, blockExplorerUrls: [TARGET_CHAIN.explorer] }] });
+        } else throw e;
+      }
+    }
+    async function setAccount(addr) {
+      walletFull = addr || null; wallet = addr ? shortAddr(addr) : null;
+      await refreshBalance(); lobbyRender(); if (window.game) game.syncHUD();
+    }
+    async function connectWallet() {
+      const eth = provider();
+      if (!eth) return info('No wallet found', ['Install MetaMask (or another browser wallet), then reload this page and tap Connect wallet again.']);
+      try {
+        const accts = await eth.request({ method: 'eth_requestAccounts' });
+        await ensureChain(eth);
+        await setAccount(accts && accts[0]);
+      } catch (e) {
+        if (e && e.code === 4001) return;
+        info('Could not connect', [(e && e.message) ? e.message : 'The wallet request failed.']);
+      }
+    }
+    (function wireWallet() {
+      const eth = provider(); if (!eth) return;
+      try { eth.request({ method: 'eth_accounts' }).then(a => { if (a && a[0]) setAccount(a[0]); }).catch(() => {}); } catch (e) {}
+      if (eth.on) {
+        eth.on('accountsChanged', a => setAccount(a && a[0]));
+        eth.on('chainChanged', () => refreshBalance().then(() => { lobbyRender(); game.syncHUD(); }));
+      }
+    })();
+
+    function lobbyShow() { $g('lobby-panel').classList.remove('busy'); lobbyRender(); $g('lobby').classList.add('active'); }
+    function lobbyRender() {
+      const live = gmode === 'live', g = window.game;
+      $g('lb-seg').classList.toggle('live', live);
+      document.querySelectorAll('#lb-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === gmode));
+      $g('lb-blab').textContent = live ? 'wallet balance, ' + TARGET_CHAIN.symbol : 'test coins';
+      $g('lb-bal').textContent = live ? (liveBal === null ? '0.0000' : liveBal.toFixed(4)) : demoBal.toFixed(2);
+      $g('lb-wallet').textContent = wallet || 'Connect wallet';
+      $g('lb-wallet').classList.toggle('on', !!wallet);
+      const stakes = live ? LIVE_STAKES : DEMO_STAKES, cur = g ? g.stakeAmount : stakes[0];
+      const chips = $g('lb-chips'); chips.replaceChildren();
+      stakes.forEach(v => { const c = document.createElement('button'); c.className = 'lb-chip' + (v === cur ? ' on' : ''); c.textContent = v; c.onclick = () => g.setStake(v); chips.append(c); });
+      $g('lb-pot').textContent = (cur * 2).toFixed(live ? 3 : 2);
+      $g('lb-go').textContent = live ? (wallet ? (LIVE_OK() ? 'FIND MATCH' : 'LIVE BETS OPEN SOON') : 'CONNECT WALLET') : 'FIND OPPONENT';
+      $g('lb-go').classList.toggle('off', live && !!wallet && !LIVE_OK());
+      $g('lb-topup').style.display = live ? 'none' : 'block';
+      $g('lb-note').textContent = live
+        ? (!wallet ? 'Connect your wallet to see your ' + TARGET_CHAIN.symbol + ' balance.' : (chainHex && chainHex !== TARGET_CHAIN.hex ? 'Switch your wallet to ' + TARGET_CHAIN.name + ' to see your ' + TARGET_CHAIN.symbol + ' balance.' : 'Wallet connected on ' + TARGET_CHAIN.name + (LIVE_OK() ? '. Stakes are held in escrow until the match ends.' : '. Live bets open once the escrow contract and game server are deployed.')))
+        : 'Demo uses free test coins. They have no cash value.';
+      LSX.set('onyx_bal', demoBal);
+    }
+    $g('lb-wallet').onclick = () => { if (!wallet) connectWallet(); };
+    $g('lb-topup').onclick = () => { demoBal = 100; lobbyRender(); game.syncHUD(); };
+    document.querySelectorAll('#lb-seg button').forEach(b => b.onclick = () => {
+      gmode = b.dataset.m;
+      game.stakeAmount = (gmode === 'live' ? LIVE_STAKES : DEMO_STAKES)[0];
+      game.currentPot = Number((game.stakeAmount * 2).toFixed(4));
+      game.syncHUD(); game.renderDockStakes(); lobbyRender();
+      if (gmode === 'live' && !LIVE_OK()) info('Live mode', ['Live mode uses your real wallet. Connect it with the button at the top to see your balance.', 'Live bets open once the escrow contract and game server are deployed. Until then, switch back to Demo to play with test coins.']);
+    });
+    $g('lb-go').onclick = () => {
+      if (gmode === 'live') {
+        if (!wallet) return connectWallet();
+        if (!LIVE_OK()) return info('Live bets open soon', ['The escrow contract and game server are not deployed yet. Use Demo mode to play for now.']);
+        return info('Live match', ['Live matchmaking is handled by the game server.']);
+      }
+      findMatch();
+    };
+    function findMatch() {
+      if (game.ethBalance < game.stakeAmount) return info('Not enough coins', ['Pick a smaller stake or get free test coins.']);
+      $g('lobby-panel').classList.add('busy');
+      $g('lb-find-txt').textContent = 'FINDING OPPONENT…';
+      setTimeout(() => {
+        game.oppName = NAMES[Math.floor(Math.random() * NAMES.length)];
+        $g('lb-find-txt').textContent = game.oppName.toUpperCase() + ' JOINED';
+        setTimeout(() => { $g('lobby').classList.remove('active'); game.startNewMatch(); }, 700);
+      }, 1200 + Math.random() * 1200);
+    }
+
+
+    class HiLoP2PGame {
+      constructor() {
+        this.totalRounds = 5;
+        this.currentRound = 1;
+        this.playerWins = 0;
+        this.opponentWins = 0;
+        this.xp = LSX.get('hl3d_xp', 0);
+        this.streak = 0;
+        this.oppName = '—';
+        this.potFunded = false;
+
+        this.stakeAmount = DEMO_STAKES[0];
+        this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+        this.multIdx = 0;
+
+        this.deck = [];
+        this.playerCard = null;
+        this.opponentCard = null;
+        this.phase = 'LOBBY';
+
+        this.secondsLeft = 11;
+        this.timerHandle = null;
+
+        this.leftTargetRotY = Math.PI + 0.16;
+        this.leftCurrRotY = Math.PI + 0.16;
+        this.rightTargetRotY = Math.PI - 0.16;
+        this.rightCurrRotY = Math.PI - 0.16;
+        this.leftWinLift = 0.0;
+        this.rightWinLift = 0.0;
+        this.cardSpread = 0;
+        this.sparkBurst = 0;
+        this.camShake = 0;
+
+        this.shuffleFreshDeck();
+        this.initIdleCards();
+        this.renderDockStakes();
+      }
+
+      initIdleCards() {
+        this.playerCard = this.pullCard();
+        this.opponentCard = this.pullCard();
+        leftCardMesh.frontMat.map = generateCardTexture(this.playerCard, 'cyan', false);
+        leftCardMesh.frontMat.needsUpdate = true;
+        leftCardMesh.backMat.map = generateCardTexture(this.playerCard, 'cyan', true);
+        leftCardMesh.backMat.needsUpdate = true;
+        rightCardMesh.frontMat.map = generateCardTexture(this.opponentCard, 'red', false);
+        rightCardMesh.frontMat.needsUpdate = true;
+        rightCardMesh.backMat.map = generateCardTexture(this.opponentCard, 'red', true);
+        rightCardMesh.backMat.needsUpdate = true;
+        this.leftTargetRotY = Math.PI + 0.16;
+        this.rightTargetRotY = Math.PI - 0.16;
+        this.syncHUD();
+      }
+
+      unit() { return gmode === 'live' ? TARGET_CHAIN.symbol : 'coins'; }
+      fmt(n) { return Number(n).toFixed(gmode === 'live' ? 3 : 2); }
+      net(p) { const k = gmode === 'live' ? 10000 : 100; return Math.floor(p * (1 - FEE) * k + 1e-6) / k; }
+      get ethBalance() { return gmode === 'live' ? (liveBal || 0) : demoBal; }
+      set ethBalance(v) { if (gmode === 'live') { liveBal = v; } else { demoBal = Number(Number(v).toFixed(2)); LSX.set('onyx_bal', demoBal); } }
+
+      renderDockStakes() {
+        const wrap = document.getElementById('stake-wrap');
+        wrap.querySelectorAll('.stake-btn').forEach(b => b.remove());
+        (gmode === 'live' ? LIVE_STAKES : DEMO_STAKES).forEach(v => {
+          const b = document.createElement('button');
+          b.className = 'stake-btn' + (v === this.stakeAmount ? ' active' : '');
+          b.textContent = v;
+          b.onclick = () => this.setStake(v, b);
+          wrap.append(b);
+        });
+      }
+
+      resetBoard() {
+        this.currentRound = 1; this.playerWins = 0; this.opponentWins = 0; this.streak = 0; this.multIdx = 0; this.potFunded = false;
+        this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+        document.getElementById('round-tag').textContent = `ROUND 1 / ${this.totalRounds}`;
+        document.getElementById('you-card-label').textContent = '—';
+        document.getElementById('opp-card-label').textContent = '—';
+        document.getElementById('you-wins-label').textContent = 'WINS: 0';
+        document.getElementById('opp-wins-label').textContent = 'WINS: 0';
+        document.getElementById('clash-top-label').textContent = 'READY';
+        const h = document.getElementById('clash-hero-text'); h.className = 'clash-hero'; h.textContent = 'FIND AN OPPONENT TO START';
+        const bl = document.getElementById('clash-bottom-label'); bl.className = 'clash-label text-cyan-200'; bl.textContent = 'HIGHEST CARD WINS';
+        document.getElementById('primary-actions-wrap').innerHTML = '';
+        document.getElementById('timer-digits').textContent = '0:11';
+        document.getElementById('timer-digits').classList.remove('timer-urgent');
+        this.leftTargetRotY = Math.PI + 0.16; this.rightTargetRotY = Math.PI - 0.16;
+        this.leftWinLift = 0; this.rightWinLift = 0;
+      }
+
+      toLobby() {
+        clearInterval(this.timerHandle);
+        document.getElementById('match-modal').classList.remove('active');
+        this.phase = 'LOBBY';
+        this.oppName = '—';
+        this.resetBoard();
+        this.syncHUD();
+        this.renderDockStakes();
+        lobbyShow();
+      }
+
+      rematch() {
+        document.getElementById('match-modal').classList.remove('active');
+        this.resetBoard();
+        lobbyShow();
+        findMatch();
+      }
+
+      getMultiplier() {
+        return MULTIPLIER_STEPS[Math.min(this.multIdx, MULTIPLIER_STEPS.length - 1)];
+      }
+
+      setStake(val, btn) {
+        if (val > this.ethBalance) { info('Not enough ' + this.unit(), ['Pick a smaller stake.']); return; }
+        audio.playStakeLock();
+        this.stakeAmount = val;
+        if (!this.potFunded) {
+          this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+        }
+        this.renderDockStakes();
+        this.syncHUD();
+        lobbyRender();
+      }
+
+      shuffleFreshDeck() {
+        this.deck = [];
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            this.deck.push({ rank: r, suit: s });
+          }
+        }
+        for (let i = this.deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
+        }
+      }
+
+      pullCard() {
+        if (this.deck.length < 4) this.shuffleFreshDeck();
+        return this.deck.pop();
+      }
+
+      formatCard(card) {
+        return `${card.rank.word} (${card.rank.label}${card.suit.symbol})`;
+      }
+
+      startNewMatch() {
+        document.getElementById('match-modal').classList.remove('active');
+        this.currentRound = 1;
+        this.playerWins = 0;
+        this.opponentWins = 0;
+        this.streak = 0;
+        this.multIdx = 0;
+        this.potFunded = false;
+        this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+        this.shuffleFreshDeck();
+        this.beginRound(false);
+      }
+
+      beginRound(silent = false) {
+        if (!this.potFunded && this.ethBalance < this.stakeAmount) {
+          clearInterval(this.timerHandle);
+          this.phase = 'LOBBY';
+          info('Not enough ' + this.unit(), ['Pick a smaller stake or get free test coins.']);
+          this.toLobby();
+          return;
+        }
+        this.phase = 'ENCRYPTED';
+        this.secondsLeft = 11;
+        this.renderTimer();
+
+        if (!silent) {
+          audio.playServoAndHydraulic();
+          this.cardSpread = 0.34;
+        }
+
+        this.playerCard = this.pullCard();
+        this.opponentCard = this.pullCard();
+
+        leftCardMesh.frontMat.map = generateCardTexture(this.playerCard, 'cyan', false);
+        leftCardMesh.frontMat.needsUpdate = true;
+        leftCardMesh.backMat.map = generateCardTexture(this.playerCard, 'cyan', true);
+        leftCardMesh.backMat.needsUpdate = true;
+
+        rightCardMesh.frontMat.map = generateCardTexture(this.opponentCard, 'red', false);
+        rightCardMesh.frontMat.needsUpdate = true;
+        rightCardMesh.backMat.map = generateCardTexture(this.opponentCard, 'red', true);
+        rightCardMesh.backMat.needsUpdate = true;
+
+        this.leftTargetRotY = Math.PI + 0.16;
+        this.rightTargetRotY = Math.PI - 0.16;
+        this.leftWinLift = 0;
+        this.rightWinLift = 0;
+        leftCardMesh.foilEdgeMat.emissive.setRGB(0.08, 1.15, 1.35);
+        rightCardMesh.foilEdgeMat.emissive.setRGB(1.35, 0.16, 0.24);
+
+        const mult = this.getMultiplier();
+        document.getElementById('round-tag').textContent = `ROUND ${this.currentRound} / ${this.totalRounds}`;
+        document.getElementById('you-card-label').textContent = 'ENCRYPTED (??)';
+        document.getElementById('opp-card-label').textContent = 'ENCRYPTED (??)';
+        document.getElementById('you-wins-label').textContent = `WINS: ${this.playerWins}`;
+        document.getElementById('opp-wins-label').textContent = `WINS: ${this.opponentWins}`;
+
+        const topLbl = document.getElementById('clash-top-label');
+        const heroTxt = document.getElementById('clash-hero-text');
+        const botLbl = document.getElementById('clash-bottom-label');
+
+        topLbl.textContent = `LIVE POT: ${this.fmt(this.currentPot)} ${this.unit()}`;
+        heroTxt.className = 'clash-hero';
+        heroTxt.textContent = 'TAP DRAW & CLASH TO REVEAL';
+        botLbl.className = 'clash-label text-cyan-200';
+        botLbl.textContent = `HIGHEST CARD WINS • ${mult.toFixed(1)}x MULTIPLIER`;
+
+        const actionsWrap = document.getElementById('primary-actions-wrap');
+        let html = `
+          <button class="cyber-action-btn btn-primary-clash" onclick="game.drawAndClash()">
+            ⚡ DRAW &amp; CLASH (${mult.toFixed(1)}x)
+          </button>
+        `;
+        if (this.streak > 0 && this.currentPot > this.stakeAmount * 2) {
+          html += `
+            <button class="cyber-action-btn btn-cashout-green" onclick="game.cashOutPot()">
+              💰 CASH OUT ${this.fmt(this.net(this.currentPot))} ${this.unit()}
+            </button>
+          `;
+        }
+        actionsWrap.innerHTML = html;
+
+        this.syncHUD();
+        this.runCountdown();
+      }
+
+      runCountdown() {
+        clearInterval(this.timerHandle);
+        this.timerHandle = setInterval(() => {
+          if (this.phase !== 'ENCRYPTED') {
+            clearInterval(this.timerHandle);
+            return;
+          }
+          this.secondsLeft--;
+          this.renderTimer();
+
+          if (this.secondsLeft <= 4 && this.secondsLeft > 0) {
+            audio.playCountdownTick(true);
+          }
+
+          if (this.secondsLeft <= 0) {
+            clearInterval(this.timerHandle);
+            this.drawAndClash();
+          }
+        }, 1000);
+      }
+
+      renderTimer() {
+        const el = document.getElementById('timer-digits');
+        const s = Math.max(0, this.secondsLeft);
+        el.textContent = `0:${s < 10 ? '0' + s : s}`;
+        if (s <= 4 && this.phase === 'ENCRYPTED') {
+          el.classList.add('timer-urgent');
+        } else {
+          el.classList.remove('timer-urgent');
+        }
+      }
+
+      drawAndClash() {
+        if (this.phase !== 'ENCRYPTED') return;
+        this.phase = 'REVEALED';
+        clearInterval(this.timerHandle);
+        document.getElementById('timer-digits').classList.remove('timer-urgent');
+
+        if (!this.potFunded) {
+          this.potFunded = true;
+          this.ethBalance = Math.max(0, Number((this.ethBalance - this.stakeAmount).toFixed(4)));
+          this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+        }
+
+        audio.playHoloFlipShimmer();
+        this.leftTargetRotY = 0.16;
+        this.rightTargetRotY = -0.16;
+        this.cardSpread = -0.12;
+
+        const pVal = this.playerCard.rank.value;
+        const oVal = this.opponentCard.rank.value;
+
+        const topLbl = document.getElementById('clash-top-label');
+        const heroTxt = document.getElementById('clash-hero-text');
+        const botLbl = document.getElementById('clash-bottom-label');
+
+        topLbl.textContent = 'ROUND RESULT';
+
+        if (pVal > oVal) {
+          this.playerWins++;
+          this.streak++;
+          const mult = this.getMultiplier();
+          this.currentPot = Number((this.currentPot * mult).toFixed(4));
+          if (this.multIdx < MULTIPLIER_STEPS.length - 1) this.multIdx++;
+          this.xp += Math.round(150 * mult);
+
+          this.leftWinLift = 0.16;
+          this.rightWinLift = -0.04;
+          leftCardMesh.foilEdgeMat.emissive.setRGB(0.2, 1.55, 1.75);
+          rightCardMesh.foilEdgeMat.emissive.setRGB(0.65, 0.1, 0.15);
+
+          heroTxt.className = 'clash-hero outcome-win';
+          heroTxt.textContent = `${this.playerCard.rank.word} HIGHER! — YOU WIN!`;
+          botLbl.className = 'clash-label text-emerald-300';
+          botLbl.textContent = `POT: ${this.fmt(this.currentPot)} ${this.unit()} (${mult.toFixed(1)}x STREAK)`;
+          this.sparkBurst = 1.0;
+          this.camShake = 0.16;
+          setTimeout(() => audio.playVictoryChord(), 110);
+        } else if (oVal > pVal) {
+          this.opponentWins++;
+          this.streak = 0;
+          this.multIdx = 0;
+          this.potFunded = false;
+          this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+
+          this.leftWinLift = -0.04;
+          this.rightWinLift = 0.16;
+          leftCardMesh.foilEdgeMat.emissive.setRGB(0.05, 0.55, 0.65);
+          rightCardMesh.foilEdgeMat.emissive.setRGB(1.75, 0.25, 0.35);
+
+          heroTxt.className = 'clash-hero outcome-lose';
+          heroTxt.textContent = `${this.opponentCard.rank.word} HIGHER! — YOU LOSE!`;
+          botLbl.className = 'clash-label text-rose-400';
+          botLbl.textContent = `STREAK RESET • NEXT POT ${this.fmt(this.currentPot)} ${this.unit()}`;
+          this.sparkBurst = 0.72;
+          this.camShake = 0.14;
+          setTimeout(() => audio.playDefeatDrop(), 110);
+        } else {
+          this.xp += 50;
+          this.leftWinLift = 0.06;
+          this.rightWinLift = 0.06;
+          heroTxt.className = 'clash-hero outcome-tie';
+          heroTxt.textContent = `${this.playerCard.rank.word} TIED! — P2P DRAW!`;
+          botLbl.className = 'clash-label text-amber-300';
+          botLbl.textContent = `POT HELD: ${this.fmt(this.currentPot)} ${this.unit()}`;
+          this.sparkBurst = 0.5;
+        }
+
+        document.getElementById('you-card-label').textContent = this.formatCard(this.playerCard);
+        document.getElementById('opp-card-label').textContent = this.formatCard(this.opponentCard);
+        document.getElementById('you-wins-label').textContent = `WINS: ${this.playerWins}`;
+        document.getElementById('opp-wins-label').textContent = `WINS: ${this.opponentWins}`;
+        this.syncHUD();
+
+        const actionsWrap = document.getElementById('primary-actions-wrap');
+        if (this.currentRound < this.totalRounds) {
+          let html = `
+            <button class="cyber-action-btn btn-primary-clash" onclick="game.nextRound()">
+              ${this.streak > 0 ? `🔥 LET IT RIDE (${this.getMultiplier().toFixed(1)}x)` : `NEXT ROUND (${this.currentRound + 1} / ${this.totalRounds})`} ➔
+            </button>
+          `;
+          if (this.streak > 0) {
+            html += `
+              <button class="cyber-action-btn btn-cashout-green" onclick="game.cashOutPot()">
+                💰 CASH OUT ${this.fmt(this.net(this.currentPot))} ${this.unit()}
+              </button>
+            `;
+          }
+          actionsWrap.innerHTML = html;
+        } else {
+          if (this.streak > 0) {
+            this.ethBalance = Number((this.ethBalance + this.net(this.currentPot)).toFixed(4));
+            this.potFunded = false;
+            this.syncHUD();
+          } else if (this.potFunded) {
+            this.ethBalance = Number((this.ethBalance + this.stakeAmount).toFixed(4));
+            this.potFunded = false;
+            this.syncHUD();
+          }
+          actionsWrap.innerHTML = `
+            <button class="cyber-action-btn btn-primary-clash" onclick="game.openMatchModal()">
+              🏆 VIEW P2P MATCH SUMMARY
+            </button>
+          `;
+        }
+      }
+
+      cashOutPot() {
+        if (this.streak <= 0) return;
+        audio.playVictoryChord();
+        const payout = this.net(this.currentPot);
+        this.ethBalance = Number((this.ethBalance + payout).toFixed(4));
+        this.streak = 0;
+        this.multIdx = 0;
+        this.potFunded = false;
+        this.currentPot = Number((this.stakeAmount * 2).toFixed(4));
+        this.syncHUD();
+
+        document.getElementById('clash-top-label').textContent = 'ESCROW PAID';
+        const heroTxt = document.getElementById('clash-hero-text');
+        heroTxt.className = 'clash-hero outcome-win';
+        heroTxt.textContent = `CASHED OUT! +${this.fmt(payout)} ${this.unit()}`;
+        document.getElementById('clash-bottom-label').textContent = gmode === 'live' ? 'WALLET CREDITED (5% FEE)' : 'COINS CREDITED (5% FEE)';
+
+        if (this.phase === 'ENCRYPTED') {
+          this.beginRound(true);
+        } else if (this.currentRound < this.totalRounds) {
+          document.getElementById('primary-actions-wrap').innerHTML = `
+            <button class="cyber-action-btn btn-primary-clash" onclick="game.nextRound()">
+              NEXT ROUND (${this.currentRound + 1} / ${this.totalRounds}) ➔
+            </button>
+          `;
+        }
+      }
+
+      nextRound() {
+        if (this.currentRound >= this.totalRounds) {
+          this.startNewMatch();
+          return;
+        }
+        this.currentRound++;
+        this.beginRound(false);
+      }
+
+      openMatchModal() {
+        this.phase = 'FINISHED';
+        const modal = document.getElementById('match-modal');
+        const headline = document.getElementById('modal-headline');
+        const body = document.getElementById('modal-body');
+        const opp = this.oppName;
+
+        const won = this.playerWins > this.opponentWins, tied = this.playerWins === this.opponentWins;
+        headline.textContent = won ? 'P2P VICTORY ACHIEVED' : (tied ? 'MATCH DRAWN' : `${opp.toUpperCase()} TOOK THE SET`);
+        headline.style.color = won ? '#ffd76c' : (tied ? '#f8d471' : '#ff677a');
+        body.textContent = won
+          ? `You beat ${opp} ${this.playerWins} - ${this.opponentWins}. Any live pot was paid out after the 5% fee.`
+          : (tied ? `You and ${opp} finished ${this.playerWins} - ${this.opponentWins}.`
+                  : `${opp} took the set ${this.opponentWins} - ${this.playerWins}. Pick a stake and try again.`);
+
+        document.getElementById('modal-score-val').textContent = `${this.playerWins} - ${this.opponentWins}`;
+        document.getElementById('modal-xp-val').textContent = `${this.xp} XP`;
+        document.getElementById('modal-eth-val').textContent = `${this.fmt(this.ethBalance)} ${this.unit()}`;
+
+        modal.classList.add('active');
+      }
+
+      syncHUD() {
+        const mult = this.getMultiplier();
+        document.getElementById('xp-text').textContent = `${this.xp} XP`;
+        document.getElementById('streak-text').textContent = this.streak > 0 ? `Streak ${mult.toFixed(1)}x` : 'Streak 1.0x';
+        document.getElementById('player-name').textContent = (gmode === 'live' && wallet) ? wallet : 'You';
+        document.getElementById('eth-main-text').textContent = `${this.fmt(this.ethBalance)} ${this.unit()}`;
+        document.getElementById('eth-sub-text').textContent = `vs ${this.oppName}`;
+        document.getElementById('mode-tag').textContent = gmode === 'live' ? 'LIVE DUEL' : 'DEMO DUEL';
+        LSX.set('hl3d_xp', this.xp);
+      }
+    }
+
+    const game = new HiLoP2PGame();
+    window.game = game;
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    if (SRV) {
+      const $ = id => document.getElementById(id);
+      $('lobby').classList.remove('active'); $('eth-main-text').parentElement.style.display = 'none'; $('streak-text').parentElement.style.display = 'none';
+      const paint = (c, mesh, theme) => { mesh.frontMat.map = generateCardTexture(c, theme, false); mesh.frontMat.needsUpdate = true; };
+      let tick;
+      const draw = () => { clearInterval(tick); $('primary-actions-wrap').textContent = 'Waiting for rival'; window.parent.vaultSend({ t: 'pick', value: 0 }); };
+      window.liveMsg = (m, me) => {
+        if (m.t !== 'round') return;
+        clearInterval(tick);
+        const mine = m.history.filter(w => w === me).length, theirs = m.history.filter(w => w && w !== me).length;
+        $('round-tag').textContent = 'ROUND ' + m.round + ' / ' + m.rounds;
+        $('you-wins-label').textContent = 'WINS: ' + mine; $('opp-wins-label').textContent = 'WINS: ' + theirs;
+        $('clash-top-label').textContent = m.ended ? 'ROUND RESULT' : 'LIVE DUEL'; $('clash-bottom-label').textContent = 'HIGHEST CARD WINS';
+        game.leftWinLift = game.rightWinLift = 0;
+        if (!m.ended) {
+          game.leftTargetRotY = Math.PI + 0.16; game.rightTargetRotY = Math.PI - 0.16;
+          $('you-card-label').textContent = $('opp-card-label').textContent = 'ENCRYPTED (??)';
+          $('clash-hero-text').className = 'clash-hero'; $('clash-hero-text').textContent = 'TAP DRAW & CLASH';
+          const b = document.createElement('button'); b.className = 'cyber-action-btn btn-primary-clash'; b.textContent = '⚡ DRAW & CLASH'; b.onclick = draw;
+          $('primary-actions-wrap').replaceChildren(b);
+          let s = 11; const show = () => { $('timer-digits').textContent = '0:' + String(s).padStart(2, '0'); };
+          show(); tick = setInterval(() => { s--; show(); if (s <= 0) draw(); }, 1000);
+          return;
+        }
+        const card = a => ({ rank: RANKS[m.cards[a][0] - 2], suit: SUITS[m.cards[a][1]] });
+        const you = card(me), opp = card(Object.keys(m.cards).find(a => a !== me));
+        paint(you, leftCardMesh, 'cyan'); paint(opp, rightCardMesh, 'red');
+        game.leftTargetRotY = 0.16; game.rightTargetRotY = -0.16;
+        $('primary-actions-wrap').textContent = '';
+        $('you-card-label').textContent = game.formatCard(you); $('opp-card-label').textContent = game.formatCard(opp);
+        const d = you.rank.value - opp.rank.value;
+        $('clash-hero-text').textContent = d > 0 ? 'YOU TAKE THE ROUND' : d < 0 ? 'RIVAL TAKES THE ROUND' : 'DRAW';
+      };
+      window.parent.liveReady();
+    } else {
+    lobbyRender();
+    if (!LSX.get("hl3d_seen", false)) { LSX.set("hl3d_seen", true); setTimeout(openRules, 400); }
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTERACTIVE CAMERA PARALLAX, TOUCH CONTROLS & BLOOM RENDER LOOP
+     * ============================================================================
+     */
+    let isPointerDown = false;
+    let lastPointer = { x: 0, y: 0 };
+    let targetOffset = { x: 0, y: 0 };
+    let currentOffset = { x: 0, y: 0 };
+
+    window.addEventListener('mousedown', (e) => {
+      audio.unlock();
+      if (e.target.tagName === 'BUTTON') return;
+      isPointerDown = true;
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mouseup', () => {
+      isPointerDown = false;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+
+      if (isPointerDown) {
+        const dx = (e.clientX - lastPointer.x) * 0.006;
+        const dy = (e.clientY - lastPointer.y) * 0.004;
+        targetOffset.x = THREE.MathUtils.clamp(targetOffset.x - dx, -1.8, 1.8);
+        targetOffset.y = THREE.MathUtils.clamp(targetOffset.y + dy, -0.6, 1.2);
+        lastPointer = { x: e.clientX, y: e.clientY };
+      } else {
+        targetOffset.x = THREE.MathUtils.lerp(targetOffset.x, nx * 0.32, 0.06);
+        targetOffset.y = THREE.MathUtils.lerp(targetOffset.y, -ny * 0.18, 0.06);
+      }
+    });
+
+    window.addEventListener('touchstart', (e) => {
+      audio.unlock();
+      if (e.touches.length === 1 && e.target.tagName !== 'BUTTON') {
+        isPointerDown = true;
+        lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isPointerDown || e.touches.length !== 1) return;
+      const dx = (e.touches[0].clientX - lastPointer.x) * 0.007;
+      const dy = (e.touches[0].clientY - lastPointer.y) * 0.005;
+      targetOffset.x = THREE.MathUtils.clamp(targetOffset.x - dx, -1.6, 1.6);
+      targetOffset.y = THREE.MathUtils.clamp(targetOffset.y + dy, -0.5, 1.0);
+      lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      isPointerDown = false;
+    });
+
+    document.getElementById('sfx-btn').addEventListener('click', () => {
+      const enabled = audio.toggleMute();
+      document.getElementById('sfx-icon').textContent = enabled ? '🔊' : '🔇';
+      document.getElementById('sfx-lbl').textContent = enabled ? 'SFX' : 'OFF';
+    });
+
+    window.addEventListener('resize', () => {
+      autoFrameSceneToViewport();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      bloomPass.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      game.cardSpread = THREE.MathUtils.lerp(game.cardSpread, 0, 0.1);
+      const restX = getCardRestX();
+      const hoverLeftY = Math.sin(t * 2.0) * 0.055;
+      const hoverRightY = Math.cos(t * 1.9) * 0.055;
+
+      leftCardMesh.group.position.set(-restX - game.cardSpread, 0.44 + game.leftWinLift + hoverLeftY, 0.58);
+      rightCardMesh.group.position.set(restX + game.cardSpread, 0.44 + game.rightWinLift + hoverRightY, 0.58);
+
+      leftEmitterRig.outerHalo.position.y = 0.08 + Math.sin(t * 2.8) * 0.03;
+      rightEmitterRig.outerHalo.position.y = 0.08 + Math.cos(t * 2.8) * 0.03;
+      leftEmitterRig.projBeam.material.opacity = 0.075 + Math.sin(t * 3.5) * 0.02;
+      rightEmitterRig.projBeam.material.opacity = 0.075 + Math.cos(t * 3.5) * 0.02;
+
+      game.leftCurrRotY = THREE.MathUtils.lerp(game.leftCurrRotY, game.leftTargetRotY, 0.14);
+      game.rightCurrRotY = THREE.MathUtils.lerp(game.rightCurrRotY, game.rightTargetRotY, 0.14);
+
+      leftCardMesh.group.rotation.y = game.leftCurrRotY + Math.cos(t * 1.4) * 0.035;
+      leftCardMesh.group.rotation.z = Math.sin(t * 1.2) * 0.015;
+      rightCardMesh.group.rotation.y = game.rightCurrRotY + Math.sin(t * 1.3) * 0.035;
+      rightCardMesh.group.rotation.z = -Math.sin(t * 1.2) * 0.015;
+
+      const posAttr = sparkGeo.attributes.position;
+      const speedMult = 1 + game.sparkBurst * 3.8;
+      sparkMat.size = 0.095 + game.sparkBurst * 0.065;
+
+      for (let i = 0; i < sparkCount; i++) {
+        let px = posAttr.getX(i) + sparkVel[i].vx * speedMult;
+        let py = posAttr.getY(i) + sparkVel[i].vy * speedMult;
+        let pz = posAttr.getZ(i) + sparkVel[i].vz * speedMult;
+
+        if (py > 1.85 || Math.abs(px) > 1.65) {
+          px = (Math.random() - 0.5) * 0.48;
+          py = -1.18;
+          pz = 0.35 + (Math.random() - 0.5) * 0.45;
+        }
+        posAttr.setXYZ(i, px, py, pz);
+      }
+      posAttr.needsUpdate = true;
+
+      verticalClashBeam.material.opacity = 0.35 + Math.sin(t * 6.0) * 0.08 + game.sparkBurst * 0.35;
+
+      if (game.sparkBurst > 0) {
+        centerClashPoint.intensity = 3.4 + game.sparkBurst * 6.0;
+        game.sparkBurst = Math.max(0, game.sparkBurst - 0.018);
+      }
+
+      currentOffset.x = THREE.MathUtils.lerp(currentOffset.x, targetOffset.x, 0.08);
+      currentOffset.y = THREE.MathUtils.lerp(currentOffset.y, targetOffset.y, 0.08);
+
+      let sx = 0;
+      let sy = 0;
+      if (game.camShake > 0) {
+        sx = (Math.random() - 0.5) * game.camShake;
+        sy = (Math.random() - 0.5) * game.camShake;
+        game.camShake = Math.max(0, game.camShake - 0.01);
+      }
+
+      camera.position.set(
+        baseCameraPos.x + currentOffset.x + sx,
+        baseCameraPos.y + currentOffset.y + sy,
+        baseCameraPos.z
+      );
+      camera.lookAt(0, 0.28, 0);
+
+      composer.render();
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

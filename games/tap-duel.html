@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tap Duel 3D — Energy Fist Clash Arena</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --panel: rgba(22, 22, 28, 0.92);
+      --panel-soft: rgba(33, 33, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --cyan: #f8c545;
+      --gold: #f3c044;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #030304;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1140px;
+      background: linear-gradient(180deg, #0d0d11 0%, #050506 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 85px rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      background: rgba(17, 17, 22, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .nav-pill {
+      background: rgba(42, 42, 54, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+
+    .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(248, 197, 69, 0.16);
+    }
+
+    .wallet-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-pill {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .deposit-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .withdraw-btn {
+      background: linear-gradient(135deg, #ec4899, #f6cc5c);
+    }
+
+    .balance-box {
+      background: rgba(31, 31, 40, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-box .name {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .balance-box .amount {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #f6c74e;
+    }
+
+    /* History Strip */
+    .history-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: rgba(10, 10, 13, 0.96);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(42, 42, 54, 0.8);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .chip.win {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.38);
+      background: rgba(20, 83, 45, 0.32);
+    }
+
+    .chip.mid {
+      color: #f8c545;
+      border-color: rgba(248, 197, 69, 0.35);
+    }
+
+    .chip.loss {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.38);
+      background: rgba(127, 29, 29, 0.32);
+    }
+
+    .live-strip {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .live-strip .live {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    /* 3D Arena Stage */
+    .stage-3d {
+      position: relative;
+      height: 470px;
+      background: radial-gradient(circle at 50% 48%, #1c1c24 0%, #030304 82%);
+      overflow: hidden;
+    }
+
+    #tap-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top HUD Elements */
+    .top-center-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      text-align: center;
+      pointer-events: none;
+      width: 100%;
+      max-width: 560px;
+      padding: 0 12px;
+    }
+
+    .mult-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mult-value {
+      font-size: clamp(2.3rem, 5.2vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #22c55e;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px rgba(34, 197, 94, 0.55);
+      transition: transform 0.08s ease, color 0.12s ease;
+    }
+
+    .mult-value.bust {
+      color: #ef4444;
+      text-shadow: 0 0 28px rgba(239, 68, 68, 0.6);
+    }
+
+    .mult-value.hit {
+      transform: scale(1.12);
+    }
+
+    .sub-hud-line {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-hud-line span {
+      color: var(--cyan);
+    }
+
+    /* Live Tug of War Meter */
+    .tug-meter-box {
+      position: absolute;
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      width: 260px;
+      pointer-events: none;
+      background: rgba(20, 20, 26, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .tug-bar {
+      height: 8px;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .tug-blue {
+      background: linear-gradient(90deg, #c79c38, #f8c545);
+      width: 50%;
+      transition: width 0.1s cubic-bezier(0.1, 0.8, 0.2, 1);
+      box-shadow: 0 0 10px rgba(248, 197, 69, 0.7);
+    }
+
+    .tug-gold {
+      background: linear-gradient(90deg, #f4c144, #f2be44);
+      width: 50%;
+      transition: width 0.1s cubic-bezier(0.1, 0.8, 0.2, 1);
+      box-shadow: 0 0 10px rgba(242,190,68, 0.7);
+    }
+
+    /* VS Badge between fists */
+    .vs-badge {
+      position: absolute;
+      top: 63%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+      text-shadow: 0 0 18px rgba(248, 197, 69, 0.8), 0 0 28px rgba(243,192,68, 0.7);
+    }
+
+    /* Left & Right HUD overlays */
+    .side-left,
+    .side-right {
+      position: absolute;
+      top: 18px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .side-left {
+      left: 18px;
+    }
+
+    .side-right {
+      right: 18px;
+      align-items: flex-end;
+    }
+
+    .glass-card {
+      background: rgba(22, 22, 28, 0.84);
+      border: 1px solid rgba(248, 197, 69, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 155px;
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-card.rival {
+      border-color: rgba(242,190,68, 0.4);
+      text-align: right;
+    }
+
+    .glass-card .who {
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .glass-card .online {
+      font-size: 0.72rem;
+      color: var(--green);
+      margin-top: 2px;
+    }
+
+    .stat-mini {
+      background: rgba(22, 22, 28, 0.84);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 155px;
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-mini .k {
+      font-size: 0.66rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-mini .v {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #f8fafc;
+      line-height: 1.35;
+    }
+
+    /* Stats Labels overlay above Twin Energy Columns */
+    .fighter-tag {
+      position: absolute;
+      top: 48px;
+      z-index: 4;
+      font-weight: 900;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+    }
+
+    .fighter-tag.left-tag {
+      left: calc(50% - 285px);
+      color: var(--cyan);
+    }
+
+    .fighter-tag.right-tag {
+      right: calc(50% - 285px);
+      text-align: right;
+      color: #f4c144;
+    }
+
+    .fighter-sub {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .column-meter-bar {
+      width: 110px;
+      height: 6px;
+      background: rgba(33, 33, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .column-meter-fill-left {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #c79c38, #f8c545);
+      transition: width 0.1s ease;
+    }
+
+    .column-meter-fill-right {
+      height: 100%;
+      width: 10%;
+      margin-left: auto;
+      background: linear-gradient(90deg, #f2be44, #f6c74e);
+      transition: width 0.1s ease;
+    }
+
+    /* Bottom Controls & Lobby */
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: 1fr 315px;
+      gap: 14px;
+      padding: 15px 18px 18px;
+      background: rgba(18, 18, 23, 0.98);
+      border-top: 1px solid var(--border);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.15fr auto 1.4fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .num-input {
+      width: 100%;
+      background: rgba(9, 9, 12, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-cluster {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: rgba(42, 42, 54, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn.selected {
+      background: rgba(248, 197, 69, 0.22);
+      border-color: var(--cyan);
+      color: #fdecba;
+    }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.85fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tap-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #c79c38 0%, #f8c545 50%, #10b981 100%);
+      box-shadow: 0 10px 25px rgba(248, 197, 69, 0.32);
+      transition: transform 0.06s ease, filter 0.06s ease;
+    }
+
+    .tap-btn:active {
+      transform: scale(0.97);
+      filter: brightness(1.15);
+    }
+
+    .cashout-btn {
+      width: 100%;
+      padding: 14px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .cashout-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .auto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lobby {
+      background: rgba(12, 12, 15, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 155px;
+    }
+
+    .lobby-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .lobby-head .active {
+      color: var(--green);
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 92px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      background: rgba(33, 33, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+
+    .chat-form button {
+      background: rgba(248, 197, 69, 0.22);
+      border: 1px solid rgba(248, 197, 69, 0.45);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .controls-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cta-row {
+        grid-template-columns: 1fr;
+      }
+      .bottom-dock {
+        grid-template-columns: 1fr;
+      }
+      .side-left,
+      .side-right {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 6px; }
+      .stage-3d { height: 420px; }
+      .fighter-tag { top: auto; bottom: 8px; font-size: 0.66rem; }
+      .fighter-tag.left-tag { left: 10px; }
+      .fighter-tag.right-tag { right: 10px; }
+      .column-meter-bar { width: 84px; }
+      .tug-meter-box { top: 92px; width: 200px; }
+      .sub-hud-line { font-size: 0.66rem; }
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-tabs">
+        <div class="brand">TAP DUEL 3D <span>ENERGY FIST CLASH</span></div>
+        <button class="nav-pill active" type="button">TAP DUEL</button>
+        <button class="nav-pill active" id="sound-btn" type="button">SOUND: ON</button>
+      </div>
+      <div class="wallet-bar">
+        <button class="action-pill deposit-btn" id="deposit-btn" type="button">DEPOSIT +$100</button>
+        <button class="action-pill withdraw-btn" id="withdraw-btn" type="button">RESET $500</button>
+        <div class="balance-box">
+          <div class="name">Player_1</div>
+          <div class="amount" id="balance-display">$500.00</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="history-bar">
+      <div class="chips" id="history-chips"></div>
+      <div class="live-strip"><span class="live">● DEMO</span> • ROUNDS RUN LOCALLY</div>
+    </div>
+
+    <section class="stage-3d" id="stage-3d">
+      <canvas id="tap-canvas"></canvas>
+
+      <div class="side-left">
+        <div class="glass-card">
+          <div class="who">Player_1</div>
+          <div class="online">● Online</div>
+        </div>
+        <div class="stat-mini">
+          <div class="k">Wager & Target</div>
+          <div class="v" id="hud-bet-details">Bet: $50.00<br />Target: 3.00x<br />Current: 1.00x</div>
+        </div>
+      </div>
+
+      <div class="top-center-hud">
+        <div class="mult-label">TAP MULTIPLIER</div>
+        <div class="mult-value" id="top-mult-value">1.00x</div>
+        <div class="sub-hud-line">
+          TAP SPEED: <span id="cps-span">0.0 CPS</span> &nbsp;|&nbsp; YOUR SURGE: <span id="surge-span">0%</span> &nbsp;|&nbsp; TARGET: <span id="target-span">3.00x</span>
+        </div>
+      </div>
+
+      <div class="tug-meter-box">
+        <div class="tug-bar">
+          <div class="tug-blue" id="tug-blue"></div>
+          <div class="tug-gold" id="tug-gold"></div>
+        </div>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <div class="fighter-tag left-tag">
+        PLAYER 1: <span id="p1-clicks">0</span> TAPS
+        <div class="fighter-sub"><span id="p1-cps">0.0 CPS</span> • <span id="p1-payout">+$50.00 | 1.00x</span></div>
+        <div class="column-meter-bar"><div class="column-meter-fill-left" id="p1-col-bar"></div></div>
+      </div>
+
+      <div class="fighter-tag right-tag">
+        DICEMASTER: <span id="p2-clicks">0</span> TAPS
+        <div class="fighter-sub"><span id="p2-cps">0.0 CPS</span> • <span id="p2-status">1.80x (TARGET)</span></div>
+        <div class="column-meter-bar"><div class="column-meter-fill-right" id="p2-col-bar"></div></div>
+      </div>
+
+      <div class="side-right">
+        <div class="glass-card rival">
+          <div class="who">DiceMaster</div>
+          <div class="online">● Online (bot)</div>
+        </div>
+        <div class="stat-mini">
+          <div class="k">Rival Status</div>
+          <div class="v" id="rival-box-stat">1.80x (+$90.00)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-dock">
+      <div class="controls-col">
+        <div class="controls-row">
+          <div class="field">
+            <label for="bet-input">Bet Amount ($)</label>
+            <input class="num-input" id="bet-input" type="number" min="1" step="1" value="50" />
+          </div>
+
+          <div class="field">
+            <label>Quick Bet</label>
+            <div class="btn-cluster">
+              <button class="mini-btn" id="min-btn" type="button">Min</button>
+              <button class="mini-btn" id="x2-btn" type="button">2x</button>
+              <button class="mini-btn" id="max-btn" type="button">Max</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Target Multiplier</label>
+            <div class="btn-cluster">
+              <button class="mini-btn" data-target="1.50" type="button">1.50x</button>
+              <button class="mini-btn" data-target="2.00" type="button">2.00x</button>
+              <button class="mini-btn" data-target="2.50" type="button">2.50x</button>
+              <button class="mini-btn selected" data-target="3.00" type="button">3.00x</button>
+              <button class="mini-btn" data-target="5.00" type="button">5.00x</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Auto-Tap Rate</label>
+            <div class="btn-cluster">
+              <button class="mini-btn" id="rate-minus" type="button">-</button>
+              <span class="mini-btn" id="rate-val" style="cursor:default;">10 CPS</span>
+              <button class="mini-btn" id="rate-plus" type="button">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button class="tap-btn" id="tap-btn" type="button">TAP NOW! &nbsp;&nbsp; $50.00</button>
+          <button class="cashout-btn" id="cashout-btn" type="button" disabled>CASH OUT</button>
+          <label class="auto-toggle">
+            <input type="checkbox" id="auto-check" />
+            <span>AUTO-TAP</span>
+          </label>
+        </div>
+      </div>
+
+      <aside class="lobby">
+        <div>
+          <div class="lobby-head">
+            <span>ROUND LOG</span>
+            <span class="active">● Demo</span>
+          </div>
+          <div class="chat-feed" id="chat-feed"></div>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" type="text" placeholder="Message here..." maxlength="90" />
+          <button type="submit">Send</button>
+        </form>
+      </aside>
+    </section>
+  </div>
+
+  <script type="module">
+    const THREE = await (async () => {
+      for (const u of ["../vendor/three-0.169.0/three.module.js", "../vendor/three-0.169.0/three.module.js"]) {
+        try { return await import(u); } catch (e) { /* try next mirror */ }
+      }
+      document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#050506;color:#f8fafc;font:700 14px system-ui,sans-serif;text-align:center;padding:24px">3D engine could not load.<br>Check your connection and reopen the game.</div>');
+      throw new Error("three.js failed to load");
+    })();
+
+    const state = {
+      balance: (() => { try { const b = Number(JSON.parse(localStorage.getItem("onyx_bal"))); return Number.isFinite(b) && b >= 0 ? b : 500; } catch (e) { return 500; } })(),
+      bet: 50,
+      target: 3.0,
+      multiplier: 1.0,
+      rivalMultiplier: 1.0,
+      roundActive: false,
+      busted: false,
+      p1Taps: 0,
+      p2Taps: 0,
+      p1Cps: 0,
+      p2Cps: 0,
+      tapTimestamps: [],
+      rivalTapTimestamps: [],
+      autoRate: 10,
+      autoTimer: null,
+      soundOn: true,
+      history: [1.24, 4.10, 1.80, 2.11, 5.00, 1.85, 3.10]
+    };
+
+    const el = {
+      stage: document.getElementById("stage-3d"),
+      canvas: document.getElementById("tap-canvas"),
+      balanceDisplay: document.getElementById("balance-display"),
+      historyChips: document.getElementById("history-chips"),
+      hudBetDetails: document.getElementById("hud-bet-details"),
+      topMultValue: document.getElementById("top-mult-value"),
+      cpsSpan: document.getElementById("cps-span"),
+      surgeSpan: document.getElementById("surge-span"),
+      targetSpan: document.getElementById("target-span"),
+      tugBlue: document.getElementById("tug-blue"),
+      tugGold: document.getElementById("tug-gold"),
+      p1Clicks: document.getElementById("p1-clicks"),
+      p1Cps: document.getElementById("p1-cps"),
+      p1Payout: document.getElementById("p1-payout"),
+      p1ColBar: document.getElementById("p1-col-bar"),
+      p2Clicks: document.getElementById("p2-clicks"),
+      p2Cps: document.getElementById("p2-cps"),
+      p2Status: document.getElementById("p2-status"),
+      p2ColBar: document.getElementById("p2-col-bar"),
+      rivalBoxStat: document.getElementById("rival-box-stat"),
+      betInput: document.getElementById("bet-input"),
+      minBtn: document.getElementById("min-btn"),
+      x2Btn: document.getElementById("x2-btn"),
+      maxBtn: document.getElementById("max-btn"),
+      targetBtns: Array.from(document.querySelectorAll("[data-target]")),
+      rateMinus: document.getElementById("rate-minus"),
+      rateVal: document.getElementById("rate-val"),
+      ratePlus: document.getElementById("rate-plus"),
+      tapBtn: document.getElementById("tap-btn"),
+      cashoutBtn: document.getElementById("cashout-btn"),
+      autoCheck: document.getElementById("auto-check"),
+      soundBtn: document.getElementById("sound-btn"),
+      depositBtn: document.getElementById("deposit-btn"),
+      withdrawBtn: document.getElementById("withdraw-btn"),
+      chatFeed: document.getElementById("chat-feed"),
+      chatForm: document.getElementById("chat-form"),
+      chatInput: document.getElementById("chat-input")
+    };
+
+    // --- Sound Synthesis ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(freq, endFreq, dur, type = "sine", vol = 0.05, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.01);
+    }
+
+    function sfxTap(mult) {
+      const pitch = Math.min(780, 320 + (mult - 1) * 95);
+      playSound(pitch, pitch * 0.65, 0.075, "triangle", 0.06);
+    }
+
+    function sfxClash() {
+      playSound(150, 44, 0.16, "sawtooth", 0.07);
+    }
+
+    function sfxWin() {
+      playSound(523.25, null, 0.11, "triangle", 0.08, 0);
+      playSound(659.25, null, 0.12, "triangle", 0.08, 0.06);
+      playSound(1046.5, null, 0.24, "triangle", 0.09, 0.12);
+    }
+
+    function sfxLose() {
+      playSound(240, 52, 0.38, "sawtooth", 0.08);
+    }
+
+    // --- 3D Scene: Twin Energy Columns, Central Reactor Pad & Sculpted Clashing Fists ---
+    const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.32;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050506);
+
+    const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 100);
+    camera.position.set(0, 2.55, 8.6);
+    camera.lookAt(0, -0.05, 0);
+
+    const ambient = new THREE.AmbientLight(0x94a3b8, 0.72);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(0, 7, 5);
+    scene.add(keyLight);
+
+    const blueSpotlight = new THREE.PointLight(0xf8c545, 6.5, 9);
+    blueSpotlight.position.set(-3.1, 1.4, 0.5);
+    scene.add(blueSpotlight);
+
+    const goldSpotlight = new THREE.PointLight(0xfacc15, 6.5, 9);
+    goldSpotlight.position.set(3.1, 1.4, 0.5);
+    scene.add(goldSpotlight);
+
+    const clashCenterLight = new THREE.PointLight(0xffffff, 3.5, 6);
+    clashCenterLight.position.set(0, 0.25, 0.2);
+    scene.add(clashCenterLight);
+
+    // Subtle Dark Floor Grid
+    const gridHelper = new THREE.GridHelper(20, 28, 0x2e2e3b, 0x191920);
+    gridHelper.position.y = -0.85;
+    scene.add(gridHelper);
+
+    // Central VS Energy Pad
+    const padGroup = new THREE.Group();
+    padGroup.position.set(0, -0.78, 0);
+    scene.add(padGroup);
+
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x1e1e26,
+      metalness: 0.78,
+      roughness: 0.28
+    });
+
+    const cyanGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xf8c545,
+      emissive: 0xc79c38,
+      emissiveIntensity: 1.4,
+      metalness: 0.3,
+      roughness: 0.2
+    });
+
+    const goldGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xd97706,
+      emissiveIntensity: 1.4,
+      metalness: 0.3,
+      roughness: 0.2
+    });
+
+    const outerPad = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.48, 0.16, 36), darkMetalMat);
+    padGroup.add(outerPad);
+
+    const cyanPadRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.06, 0.035, 14, 48),
+      cyanGlowMat
+    );
+    cyanPadRing.rotation.x = Math.PI / 2;
+    cyanPadRing.position.y = 0.09;
+    padGroup.add(cyanPadRing);
+
+    const goldPadRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.76, 0.035, 14, 48),
+      goldGlowMat
+    );
+    goldPadRing.rotation.x = Math.PI / 2;
+    goldPadRing.position.y = 0.1;
+    padGroup.add(goldPadRing);
+
+    // Twin Energy Columns (Left Cyan Cylinder, Right Gold Cylinder)
+    function createEnergyColumn(xPos, isCyan) {
+      const group = new THREE.Group();
+      group.position.set(xPos, -0.82, -0.35);
+
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.78, 0.24, 24), darkMetalMat);
+      base.position.y = 0.12;
+      group.add(base);
+
+      const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.64, 0.14, 24), darkMetalMat);
+      topCap.position.y = 2.58;
+      group.add(topCap);
+
+      // Outer Glass Tube
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: isCyan ? 0xfdecba : 0xfef08a,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.12,
+        metalness: 0.1
+      });
+      const glassTube = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 2.35, 24), glassMat);
+      glassTube.position.y = 1.38;
+      group.add(glassTube);
+
+      // Inner Plasma Core (scales vertically with surge)
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: isCyan ? 0xf8c545 : 0xfacc15,
+        emissive: isCyan ? 0xc79c38 : 0xd97706,
+        emissiveIntensity: 1.6,
+        transparent: true,
+        opacity: 0.88
+      });
+      const coreGeo = new THREE.CylinderGeometry(0.36, 0.36, 2.25, 20);
+      coreGeo.translate(0, 1.125, 0); // pivot at bottom
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      coreMesh.position.y = 0.24;
+      coreMesh.scale.y = 0.25;
+      group.add(coreMesh);
+
+      scene.add(group);
+      return { group, coreMesh };
+    }
+
+    const leftColumn = createEnergyColumn(-3.2, true);
+    const rightColumn = createEnergyColumn(3.2, false);
+
+    // Sculpted Multi-Segment Energy Fists (Forearm + Wrist Cuff + Palm + 4 Articulated Fingers + Thumb)
+    function createSculptedFist(isLeft) {
+      const root = new THREE.Group();
+      const dir = isLeft ? 1 : -1;
+
+      const skinEnergyMat = new THREE.MeshStandardMaterial({
+        color: isLeft ? 0xf8c545 : 0xfbbf24,
+        emissive: isLeft ? 0xa17e2d : 0xb45309,
+        emissiveIntensity: 0.95,
+        roughness: 0.28,
+        metalness: 0.35
+      });
+
+      const wireAuraMat = new THREE.MeshBasicMaterial({
+        color: isLeft ? 0xfcda7d : 0xfef08a,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+      });
+
+      // Muscular Forearm Tapered Cylinder
+      const forearmGeo = new THREE.CylinderGeometry(0.28, 0.2, 1.55, 20);
+      forearmGeo.rotateZ((Math.PI / 2) * dir);
+      const forearm = new THREE.Mesh(forearmGeo, skinEnergyMat);
+      forearm.position.set(-0.98 * dir, -0.04, 0);
+      root.add(forearm);
+
+      const forearmAura = new THREE.Mesh(forearmGeo, wireAuraMat);
+      forearmAura.scale.set(1.06, 1.06, 1.06);
+      forearmAura.position.copy(forearm.position);
+      root.add(forearmAura);
+
+      // Gauntlet / Wrist Energy Ring
+      const cuff = new THREE.Mesh(
+        new THREE.TorusGeometry(0.24, 0.045, 12, 24),
+        isLeft ? cyanGlowMat : goldGlowMat
+      );
+      cuff.rotation.y = Math.PI / 2;
+      cuff.position.set(-0.34 * dir, 0.02, 0);
+      root.add(cuff);
+
+      // Sculpted Palm / Metacarpal Block
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.44, 0.48), skinEnergyMat);
+      palm.position.set(0.02 * dir, 0.08, 0);
+      root.add(palm);
+
+      // 4 Curled Fingers with Knuckle Capsules
+      for (let i = 0; i < 4; i++) {
+        const zOff = -0.17 + i * 0.115;
+        const fingerGroup = new THREE.Group();
+        fingerGroup.position.set(0.26 * dir, 0.12 - Math.abs(i - 1.5) * 0.015, zOff);
+
+        const knuckle = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), skinEnergyMat);
+        fingerGroup.add(knuckle);
+
+        const curlSeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.095), skinEnergyMat);
+        curlSeg.position.set(0.04 * dir, -0.1, 0);
+        curlSeg.rotation.z = -0.22 * dir;
+        fingerGroup.add(curlSeg);
+
+        root.add(fingerGroup);
+      }
+
+      // Opposable Curled Thumb across Front/Bottom
+      const thumbGroup = new THREE.Group();
+      thumbGroup.position.set(0.12 * dir, -0.08, 0.23);
+      const thumbBase = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.18, 8, 12), skinEnergyMat);
+      thumbBase.rotation.z = (-Math.PI / 2.6) * dir;
+      thumbBase.rotation.x = 0.35;
+      thumbGroup.add(thumbBase);
+      root.add(thumbGroup);
+
+      root.position.set(isLeft ? -1.45 : 1.45, 0.06, 0.18);
+      scene.add(root);
+      return root;
+    }
+
+    const fistLeft = createSculptedFist(true);
+    const fistRight = createSculptedFist(false);
+
+    // Lightning Arcs & Clash Sparks
+    const sparkCount = 70;
+    const sparkPositions = new Float32Array(sparkCount * 3);
+    const sparkColors = new Float32Array(sparkCount * 3);
+    const sparkVelocities = [];
+    const sparkGeo = new THREE.BufferGeometry();
+
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPositions[i * 3] = 0;
+      sparkPositions[i * 3 + 1] = 0.08;
+      sparkPositions[i * 3 + 2] = 0.18;
+      const isCyan = i % 2 === 0;
+      sparkColors[i * 3] = isCyan ? 0.22 : 0.98;
+      sparkColors[i * 3 + 1] = isCyan ? 0.74 : 0.8;
+      sparkColors[i * 3 + 2] = isCyan ? 0.97 : 0.08;
+      sparkVelocities.push(new THREE.Vector3(0, 0, 0));
+    }
+
+    sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPositions, 3));
+    sparkGeo.setAttribute("color", new THREE.BufferAttribute(sparkColors, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      size: 0.09,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending
+    });
+    const sparks = new THREE.Points(sparkGeo, sparkMat);
+    scene.add(sparks);
+
+    function triggerSparks() {
+      const posAttr = sparkGeo.getAttribute("position");
+      for (let i = 0; i < sparkCount; i++) {
+        posAttr.setXYZ(i, (Math.random() - 0.5) * 0.2, 0.08, 0.18);
+        sparkVelocities[i].set(
+          (Math.random() - 0.5) * 5.6,
+          Math.random() * 4.2 + 1.0,
+          (Math.random() - 0.5) * 4.6
+        );
+      }
+      posAttr.needsUpdate = true;
+      clashCenterLight.intensity = 10.5;
+    }
+
+    function updateSparks(dt) {
+      const posAttr = sparkGeo.getAttribute("position");
+      for (let i = 0; i < sparkCount; i++) {
+        const x = posAttr.getX(i) + sparkVelocities[i].x * dt;
+        const y = posAttr.getY(i) + sparkVelocities[i].y * dt;
+        const z = posAttr.getZ(i) + sparkVelocities[i].z * dt;
+        sparkVelocities[i].y -= 10.5 * dt;
+        posAttr.setXYZ(i, x, y, z);
+      }
+      posAttr.needsUpdate = true;
+      clashCenterLight.intensity = THREE.MathUtils.lerp(clashCenterLight.intensity, 2.2, dt * 8);
+    }
+
+    function resizeStage() {
+      const w = el.stage.clientWidth;
+      const h = el.stage.clientHeight;
+      if (w < 2 || h < 2) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", resizeStage);
+    if (window.ResizeObserver) new ResizeObserver(resizeStage).observe(el.stage);
+    resizeStage();
+
+    // --- State & UI Synchronization ---
+    function fmtMoney(n) {
+      return `$${Number(n).toFixed(2)}`;
+    }
+
+    function addLog(author, text, color = "#cbd5e1") {
+      const line = document.createElement("div");
+      const a = document.createElement("strong");
+      a.style.color = color;
+      a.textContent = author + ":";
+      const s = document.createElement("span");
+      s.textContent = " " + text;
+      line.append(a, s);
+      el.chatFeed.appendChild(line);
+      el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+    }
+
+    function renderHistory() {
+      el.historyChips.innerHTML = "";
+      state.history.slice(0, 8).forEach((item) => {
+        const chip = document.createElement("span");
+        if (item === "BUST") {
+          chip.className = "chip loss";
+          chip.textContent = "BUST";
+        } else {
+          const val = Number(item);
+          chip.className = `chip ${val >= 2.5 ? "win" : "mid"}`;
+          chip.textContent = `${val.toFixed(2)}x`;
+        }
+        el.historyChips.appendChild(chip);
+      });
+    }
+
+    function computeRollingCps(timestamps, now) {
+      while (timestamps.length > 0 && now - timestamps[0] > 1000) {
+        timestamps.shift();
+      }
+      return timestamps.length;
+    }
+
+    function syncUI() {
+      el.balanceDisplay.textContent = fmtMoney(state.balance);
+      try { localStorage.setItem("onyx_bal", JSON.stringify(state.balance)); } catch (e) { /* storage blocked */ }
+      el.hudBetDetails.innerHTML = `Bet: ${fmtMoney(state.bet)}<br />Target: ${state.target.toFixed(2)}x<br />Current: ${state.multiplier.toFixed(2)}x`;
+
+      el.topMultValue.classList.toggle("bust", state.busted);
+      el.topMultValue.textContent = state.busted ? "OVERLOAD!" : `${state.multiplier.toFixed(2)}x`;
+
+      el.cpsSpan.textContent = `${state.p1Cps.toFixed(1)} CPS`;
+      const surgePercent = Math.min(100, Math.round(((state.multiplier - 1) / Math.max(0.1, state.target - 1)) * 100));
+      el.surgeSpan.textContent = `${Math.max(0, surgePercent)}%`;
+      el.targetSpan.textContent = `${state.target.toFixed(2)}x`;
+
+      const liveValue = state.bet * state.multiplier;
+      el.p1Clicks.textContent = String(state.p1Taps);
+      el.p1Cps.textContent = `${state.p1Cps.toFixed(1)} CPS`;
+      el.p1Payout.textContent = `+${fmtMoney(liveValue)} | ${state.multiplier.toFixed(2)}x`;
+      el.p1ColBar.style.width = `${Math.max(8, surgePercent)}%`;
+
+      const rivalTarget = 1.8;
+      const rivalPct = Math.min(100, Math.round(((state.rivalMultiplier - 1) / (rivalTarget - 1)) * 100));
+      el.p2Clicks.textContent = String(state.p2Taps);
+      el.p2Cps.textContent = `${state.p2Cps.toFixed(1)} CPS`;
+      el.p2Status.textContent = state.rivalMultiplier >= rivalTarget ? "1.80x (CASHED)" : `${state.rivalMultiplier.toFixed(2)}x`;
+      el.p2ColBar.style.width = `${Math.max(8, rivalPct)}%`;
+
+      // Scale 3D Twin Energy Columns
+      leftColumn.coreMesh.scale.y = 0.18 + (Math.max(0, surgePercent) / 100) * 0.82;
+      rightColumn.coreMesh.scale.y = 0.18 + (Math.max(0, rivalPct) / 100) * 0.82;
+
+      const totalTaps = Math.max(1, state.p1Taps + state.p2Taps);
+      const p1Ratio = Math.max(14, Math.min(86, (state.p1Taps / totalTaps) * 100));
+      el.tugBlue.style.width = `${p1Ratio}%`;
+      el.tugGold.style.width = `${100 - p1Ratio}%`;
+
+      el.rateVal.textContent = `${state.autoRate} CPS`;
+      el.tapBtn.innerHTML = state.roundActive
+        ? `TAP SURGE! &nbsp;&nbsp; (${state.multiplier.toFixed(2)}x)`
+        : `TAP NOW! &nbsp;&nbsp; ${fmtMoney(state.bet)}`;
+
+      el.cashoutBtn.disabled = !state.roundActive || state.multiplier <= 1.02;
+      el.cashoutBtn.textContent =
+        state.roundActive && state.multiplier > 1.02
+          ? `CASH OUT +${fmtMoney(liveValue)}`
+          : "CASH OUT";
+
+      el.targetBtns.forEach((btn) => {
+        btn.classList.toggle("selected", Math.abs(Number(btn.dataset.target) - state.target) < 0.01);
+      });
+
+      el.betInput.disabled = state.roundActive;
+      el.targetBtns.forEach((b) => (b.disabled = state.roundActive));
+    }
+
+    // --- Duel & Surge Logic ---
+    let leftClashAnim = 0;
+    let rightClashAnim = 0;
+    let overloadThreshold = 100;
+
+    function startRound() {
+      const betVal = Math.floor(Number(el.betInput.value));
+      if (!Number.isFinite(betVal) || betVal < 1 || betVal > state.balance) {
+        addLog("System", "Invalid bet or insufficient balance.", "#f87171");
+        el.autoCheck.checked = false;
+        stopAutoTap();
+        return;
+      }
+
+      state.bet = betVal;
+      state.balance = Number((state.balance - betVal).toFixed(2));
+      state.roundActive = true;
+      state.busted = false;
+      state.p1Taps = 0;
+      state.p2Taps = 0;
+      state.p1Cps = 0;
+      state.p2Cps = 0;
+      state.tapTimestamps = [];
+      state.rivalTapTimestamps = [];
+      state.multiplier = 1.0;
+      state.rivalMultiplier = 1.0;
+
+      // Dynamic overload risk scaled by target multiplier
+      const winProb = Math.min(0.88, 0.94 / state.target);
+      const willSurviveToTarget = Math.random() < winProb;
+      overloadThreshold = willSurviveToTarget
+        ? state.target + 5
+        : Number((1.12 + Math.random() * (state.target - 1.15)).toFixed(2));
+
+      addLog("System", `Duel started: ${fmtMoney(state.bet)} bet • Target ${state.target.toFixed(2)}x!`, "#f8c545");
+      syncUI();
+    }
+
+    function triggerLeftPunch() {
+      const now = performance.now();
+      leftClashAnim = 1.0;
+      state.p1Taps += 1;
+      state.tapTimestamps.push(now);
+      state.p1Cps = computeRollingCps(state.tapTimestamps, now);
+
+      const stepGain = 0.03 + Math.min(0.04, state.p1Cps * 0.0025);
+      state.multiplier = Number((state.multiplier + stepGain).toFixed(2));
+
+      el.topMultValue.classList.remove("hit");
+      void el.topMultValue.offsetWidth;
+      el.topMultValue.classList.add("hit");
+
+      sfxTap(state.multiplier);
+      triggerSparks();
+
+      if (state.multiplier >= overloadThreshold) {
+        finishRound(false, true);
+        return;
+      }
+
+      if (state.multiplier >= state.target) {
+        finishRound(true, false, state.target);
+        return;
+      }
+
+      syncUI();
+    }
+
+    function triggerRightPunch() {
+      const now = performance.now();
+      rightClashAnim = 1.0;
+      state.p2Taps += 1;
+      state.rivalTapTimestamps.push(now);
+      state.p2Cps = computeRollingCps(state.rivalTapTimestamps, now);
+      if (state.rivalMultiplier < 1.8) {
+        state.rivalMultiplier = Number(Math.min(1.8, state.rivalMultiplier + 0.04).toFixed(2));
+      }
+      sfxClash();
+      triggerSparks();
+      syncUI();
+    }
+
+    function cashOutEarly() {
+      if (!state.roundActive || state.multiplier <= 1.02) return;
+      finishRound(true, false, state.multiplier);
+    }
+
+    function finishRound(win, overloaded = false, settledMult = state.multiplier) {
+      state.roundActive = false;
+      state.busted = overloaded;
+      stopAutoTap();
+      el.autoCheck.checked = false;
+
+      if (win) {
+        const payout = Number((state.bet * settledMult).toFixed(2));
+        state.balance = Number((state.balance + payout).toFixed(2));
+        state.multiplier = settledMult;
+        state.history.unshift(settledMult);
+        renderHistory();
+        sfxWin();
+        addLog(
+          "System",
+          `Player_1 cashed out @ ${settledMult.toFixed(2)}x (+${fmtMoney(payout)})!`,
+          "#4ade80"
+        );
+      } else {
+        state.history.unshift("BUST");
+        renderHistory();
+        sfxLose();
+        addLog(
+          "System",
+          `Core overloaded at ${state.multiplier.toFixed(2)}x! Lost ${fmtMoney(state.bet)}.`,
+          "#f87171"
+        );
+      }
+
+      syncUI();
+    }
+
+    function handleTap() {
+      if (SRV) {                                   // lobby live round: the server counts the taps
+        if (!liveOpen) return;
+        window.parent.vaultSend({ t: 'tap' });
+        leftClashAnim = 1.0; sfxTap(1); triggerSparks();
+        return;
+      }
+      if (!state.roundActive) {
+        startRound();
+      }
+      if (state.roundActive) {
+        triggerLeftPunch();
+      }
+    }
+
+    function startAutoTap() {
+      stopAutoTap();
+      const intervalMs = Math.max(40, Math.round(1000 / state.autoRate));
+      state.autoTimer = setInterval(() => {
+        if (state.roundActive) {
+          triggerLeftPunch();
+        } else {
+          stopAutoTap();
+          el.autoCheck.checked = false;
+        }
+      }, intervalMs);
+    }
+
+    function stopAutoTap() {
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+    }
+
+    // --- Animation & Physics Loop ---
+    let lastTime = performance.now();
+    let p2TapTimer = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      cyanPadRing.rotation.z += dt * 0.8;
+      goldPadRing.rotation.z -= dt * 1.1;
+
+      if (state.roundActive) {
+        p2TapTimer += dt;
+        if (p2TapTimer > 0.14 + Math.random() * 0.12) {
+          p2TapTimer = 0;
+          triggerRightPunch();
+        }
+        state.p1Cps = computeRollingCps(state.tapTimestamps, now);
+        state.p2Cps = computeRollingCps(state.rivalTapTimestamps, now);
+      }
+
+      // Left Fist Clash Spring
+      if (leftClashAnim > 0) {
+        leftClashAnim = Math.max(0, leftClashAnim - dt * 7.2);
+        const punch = Math.sin(leftClashAnim * Math.PI);
+        fistLeft.position.x = -1.35 + punch * 0.88;
+        fistLeft.rotation.z = punch * 0.24;
+      } else {
+        fistLeft.position.x = THREE.MathUtils.lerp(fistLeft.position.x, -1.35, dt * 8);
+        fistLeft.rotation.z = THREE.MathUtils.lerp(fistLeft.rotation.z, 0, dt * 8);
+      }
+
+      // Right Fist Clash Spring
+      if (rightClashAnim > 0) {
+        rightClashAnim = Math.max(0, rightClashAnim - dt * 7.2);
+        const punch = Math.sin(rightClashAnim * Math.PI);
+        fistRight.position.x = 1.35 - punch * 0.88;
+        fistRight.rotation.z = -punch * 0.24;
+      } else {
+        fistRight.position.x = THREE.MathUtils.lerp(fistRight.position.x, 1.35, dt * 8);
+        fistRight.rotation.z = THREE.MathUtils.lerp(fistRight.rotation.z, 0, dt * 8);
+      }
+
+      updateSparks(dt);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    var SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search)), liveOpen = false;
+    if (SRV) {
+      let tick = null;
+      const label = (text) => { el.tapBtn.textContent = text; };
+      [el.autoCheck.parentElement, el.betInput.parentElement, el.cashoutBtn].forEach(x => { if (x) x.style.display = 'none'; });
+      label('GET READY');
+      window.liveMsg = (m, me) => {
+        if (m.t === 'countdown') label('GET READY');
+        if (m.t === 'go') {
+          liveOpen = true; let left = 10; label('TAP! ' + left + 's');
+          tick = setInterval(() => { left -= 1; if (left > 0) label('TAP! ' + left + 's'); else { liveOpen = false; clearInterval(tick); label('TIME! WAITING FOR RESULT'); } }, 1000);
+        }
+        if (m.t === 'state') {
+          const mine = m.players.find(p => p.address === me);
+          const rival = Math.max(0, ...m.players.filter(p => p.address !== me).map(p => p.taps || 0));
+          if (rival > state.p2Taps) rightClashAnim = 1.0;
+          state.p1Taps = (mine && mine.taps) || 0; state.p2Taps = rival;
+          el.p1Clicks.textContent = String(state.p1Taps); el.p2Clicks.textContent = String(state.p2Taps);
+          const share = Math.max(14, Math.min(86, state.p1Taps / Math.max(1, state.p1Taps + rival) * 100));
+          el.tugBlue.style.width = share + '%'; el.tugGold.style.width = (100 - share) + '%';
+        }
+      };
+      window.parent.liveReady();
+    }
+
+    // --- Event Listeners ---
+    el.tapBtn.addEventListener("click", handleTap);
+    el.cashoutBtn.addEventListener("click", cashOutEarly);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "BUTTON", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        handleTap();
+      }
+    });
+
+    el.autoCheck.addEventListener("change", () => {
+      if (el.autoCheck.checked) {
+        if (!state.roundActive) startRound();
+        if (state.roundActive) startAutoTap();
+      } else {
+        stopAutoTap();
+      }
+    });
+
+    el.betInput.addEventListener("input", () => {
+      state.bet = Math.max(1, Math.floor(Number(el.betInput.value) || 1));
+      syncUI();
+    });
+
+    el.minBtn.addEventListener("click", () => {
+      state.bet = state.balance >= 1 ? 1 : 0;
+      el.betInput.value = String(state.bet);
+      syncUI();
+    });
+
+    el.x2Btn.addEventListener("click", () => {
+      state.bet = Math.min(state.balance, Math.max(1, state.bet * 2));
+      el.betInput.value = String(state.bet);
+      syncUI();
+    });
+
+    el.maxBtn.addEventListener("click", () => {
+      state.bet = Math.max(0, Math.floor(state.balance));
+      el.betInput.value = String(state.bet);
+      syncUI();
+    });
+
+    el.targetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.roundActive) return;
+        state.target = Number(btn.dataset.target);
+        syncUI();
+      });
+    });
+
+    el.rateMinus.addEventListener("click", () => {
+      state.autoRate = Math.max(2, state.autoRate - 2);
+      if (el.autoCheck.checked && state.roundActive) startAutoTap();
+      syncUI();
+    });
+
+    el.ratePlus.addEventListener("click", () => {
+      state.autoRate = Math.min(24, state.autoRate + 2);
+      if (el.autoCheck.checked && state.roundActive) startAutoTap();
+      syncUI();
+    });
+
+    el.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      el.soundBtn.textContent = state.soundOn ? "SOUND: ON" : "SOUND: MUTED";
+      el.soundBtn.classList.toggle("active", state.soundOn);
+    });
+
+    el.depositBtn.addEventListener("click", () => {
+      state.balance = Number((state.balance + 100).toFixed(2));
+      addLog("System", "Deposited +$100.00 to Player_1", "#f8c545");
+      syncUI();
+    });
+
+    el.withdrawBtn.addEventListener("click", () => {
+      stopAutoTap();
+      el.autoCheck.checked = false;
+      state.balance = 500;
+      state.roundActive = false;
+      state.busted = false;
+      state.p1Taps = 0;
+      state.p2Taps = 0;
+      state.multiplier = 1.0;
+      state.rivalMultiplier = 1.0;
+      addLog("System", "Balance reset to $500.00", "#fcdc84");
+      syncUI();
+    });
+
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = el.chatInput.value.trim();
+      if (!msg) return;
+      addLog("Player_1", msg, "#f8c545");
+      el.chatInput.value = "";
+    });
+
+    renderHistory();
+    addLog("System", "Tap Duel 3D ready — tap TAP NOW! (or press Space) and Cash Out before overload!", "#f3c044");
+    syncUI();
+  </script>
+<script>/* How to play */
+(function(){var R=["Set your bet and target, then tap to raise the multiplier.", "Cash out before the core overloads to win bet × multiplier.", "If it overloads first, you lose the bet."];
+var b=document.createElement('button');b.type='button';b.textContent='?';b.setAttribute('aria-label','How to play');
+b.style.cssText='position:fixed;left:0;top:50%;z-index:2147483000;width:32px;height:40px;border:1px solid #ffd25c;border-left:0;border-radius:0 10px 10px 0;background:#18181f;color:#fff;font:700 18px sans-serif';
+var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:20px';
+var c=document.createElement('div');c.style.cssText='max-width:360px;max-height:80vh;overflow:auto;background:#18181f;color:#eee;border:1px solid #ffd25c;border-radius:14px;padding:18px;font:15px/1.5 sans-serif';
+var h=document.createElement('h3');h.textContent='How to play';h.style.cssText='margin:0 0 8px;font-size:18px';c.appendChild(h);
+R.concat('Demo coins and amounts shown here have no cash value.').forEach(function(t){var p=document.createElement('p');p.textContent=t;p.style.margin='0 0 8px';c.appendChild(p)});
+var k=document.createElement('button');k.type='button';k.textContent='Got it';k.style.cssText='width:100%;padding:10px;border:0;border-radius:10px;background:#ffd25c;color:#fff;font-weight:700';c.appendChild(k);
+o.appendChild(c);document.body.appendChild(o);document.body.appendChild(b);
+b.onclick=function(){o.style.display='flex'};k.onclick=function(){o.style.display='none'};})();</script>
+<script src="../assets/onyx-lang.js" defer></script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Plinko Duel | Onyx Capital</title>
+  <style>
+    :root { --cy:#ffd76c; --vi:#f7d26e; --ok:#4ef5a6; --mut:#c4b27f; --txt:#eafaff; --line:rgba(255,209,88,.28); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    html, body { height: 100%; }
+    body { background: radial-gradient(120% 80% at 50% 0%, #323240 0%, #15151b 55%, #0a0a0d 100%); color: var(--txt); display: flex; justify-content: center; padding: env(safe-area-inset-top) 10px calc(10px + env(safe-area-inset-bottom)); }
+    .app { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(160deg, rgba(45,45,58,.98), rgba(22,22,28,.99)); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+    .ttl { font-weight: 900; font-size: 16px; letter-spacing: .5px; line-height: 1.15; }
+    .ttl span { display: block; font-size: 10px; letter-spacing: 2px; color: var(--cy); font-weight: 800; }
+    .pot { text-align: right; } .pot small { display: block; font-size: 9.5px; letter-spacing: 2px; color: var(--mut); font-weight: 800; } .pot b { font-size: 20px; color: var(--ok); font-weight: 900; }
+
+    .stage { position: relative; height: clamp(320px, 50vh, 460px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1e1e26 0%, #0c0c10 78%); }
+    #cv { width: 100%; height: 100%; display: block; }
+    .mid-hud { position: absolute; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none; }
+    #timer { font-size: 34px; font-weight: 900; line-height: 1; text-shadow: 0 3px 16px rgba(0,0,0,.9); font-variant-numeric: tabular-nums; }
+    #timer.hot { color: #ff6b81; }
+    #hint { margin-top: 3px; font-size: 10.5px; letter-spacing: 2px; color: var(--cy); font-weight: 800; }
+    .buckets { position: absolute; left: 0; right: 0; bottom: 8px; height: 26px; pointer-events: none; }
+    .bk { position: absolute; top: 0; text-align: center; padding: 4px 0; border-radius: 7px; font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; background: rgba(17,17,22,.92); border: 1px solid rgba(255,211,94,.35); color: #ffeebd; transition: transform .12s, filter .12s; }
+    .bk.e { color: #ffb3c0; border-color: rgba(255,107,129,.8); box-shadow: 0 0 10px rgba(255,107,129,.3); }
+    .bk.m { color: #ffedb8; border-color: rgba(247,210,110,.8); }
+    .bk.hit { transform: translateY(-5px) scale(1.12); filter: brightness(1.5); }
+    .pop { position: absolute; bottom: 38px; font-weight: 900; font-size: 18px; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.95); animation: popup 1.1s ease-out forwards; transform: translateX(-50%); }
+    @keyframes popup { from { opacity: 1; margin-bottom: 0; } to { opacity: 0; margin-bottom: 46px; } }
+
+    .roster { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .rc { display: flex; align-items: center; gap: 8px; background: rgba(31,31,40,.9); border: 1px solid rgba(255,209,88,.2); border-radius: 12px; padding: 7px 10px; min-width: 0; }
+    .rc.you { border-color: #f7d26e; background: rgba(55,55,70,.7); }
+    .rc .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+    .rc .nm { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rc .nm small { display: block; font-size: 10px; color: var(--mut); font-weight: 700; }
+    .rc .pt { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .rc.lead .pt { color: var(--ok); }
+
+    .dock { display: flex; flex-direction: column; gap: 8px; }
+    .dbl { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid rgba(247,210,110,.6); background: rgba(55,55,70,.55); color: #e6ccff; font-weight: 900; font-size: 13px; letter-spacing: 1px; cursor: pointer; }
+    .dbl.armed { background: linear-gradient(135deg, #f472b6, #f7d26e); color: #fff; box-shadow: 0 0 16px rgba(244,114,182,.5); }
+    .dbl:disabled { opacity: .4; }
+    .drop { width: 100%; padding: 16px 0; border: 0; border-radius: 14px; background: linear-gradient(135deg, #f8d471, #f0be43); color: #fff; font-weight: 900; font-size: 15px; letter-spacing: 1.5px; cursor: pointer; box-shadow: 0 0 22px rgba(246,199,79,.4); }
+    .drop:disabled { opacity: .45; box-shadow: none; } .drop:active:not(:disabled) { transform: translateY(1px); }
+    .row2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .row2 button { padding: 10px 0; border-radius: 10px; border: 1px solid var(--line); background: rgba(39,39,50,.8); color: #ffeebd; font-weight: 800; font-size: 12px; letter-spacing: 1px; cursor: pointer; }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="ttl">PLINKO DUEL<span id="round-txt">6-PLAYER PEG PYRAMID</span></div>
+      <div class="pot"><small>WINNER TAKES</small><b id="pot">0.00</b></div>
+    </header>
+
+    <section class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="mid-hud"><div id="timer"></div><div id="hint"></div></div>
+      <div class="buckets" id="buckets"></div>
+    </section>
+
+    <section class="roster" id="roster"></section>
+
+    <section class="dock">
+      <button class="dbl" id="dbl" type="button">×2 DOUBLE BALL · 1 LEFT</button>
+      <button class="drop" id="drop" type="button" disabled>DROP BALL</button>
+      <div class="row2">
+        <button id="b-rules" type="button">RULES</button>
+        <button id="b-sfx" type="button">SFX 🔊</button>
+        <button id="b-leave" type="button">LEAVE</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/duel-shell.js"></script>
+  <script type="module">
+    const THREE = await (async () => {
+      try { return await import("../vendor/three-0.169.0/three.module.js"); } catch (e) {
+        document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#050506;color:#f8fafc;font:700 14px system-ui;text-align:center;padding:24px">3D engine failed to load. Check your connection and reload.</div>');
+        throw e;
+      }
+    })();
+
+    /* ---------------------------------------------------------------- rules + constants */
+    const ROWS = 12, ROUNDS = 5, ROUND_TIME = 10, SPEED = 6.2;
+    const POINTS = [12, 8, 5, 3, 2, 1, 1, 1, 2, 3, 5, 8, 12];          // 13 slots for 12 rows: edges are rare and worth the most
+    const COLORS = [0xfde047, 0xf8c545, 0xf472b6, 0x4ade80, 0xfb923c, 0xfadd8b];
+    const hex = (c) => "#" + c.toString(16).padStart(6, "0");
+
+    const shell = DuelShell.create({
+      id: "plinko", title: "PLINKO DUEL", subtitle: "6-PLAYER PEG PYRAMID", players: 6,
+      rules: [
+        { h: "Winner-takes-all pot", t: "All 6 players pay the same stake when the match starts, so the pot is 6× the stake. The player with the most points wins the pot minus a 5% fee. Everyone else loses their stake." },
+        { h: "5 rounds", t: "In every round you drop one ball (tap DROP BALL, or it drops by itself when the 10 second timer ends). Your 5 rivals drop theirs at the same time." },
+        { h: "Points, not multipliers", t: "The slot a ball lands in decides its points: the two edge slots give 12, the centre gives 1. Nobody is paid a multiplier; you are racing the other players for one pot." },
+        { h: "Chance game", t: "Where a ball lands is random and nothing you do changes the odds. Your only decision is when to use your ×2." },
+        { h: "×2 Double ball", t: "Once per match, tap ×2 DOUBLE BALL before you drop to double that ball's points." },
+        { h: "Ties", t: "If players tie on points, the best single ball wins. If that is tied too, the match is a draw and everyone gets their stake back with no fee." },
+        { h: "Demo or Live", t: "Demo uses free test coins. Live uses your wallet on 0G and opens once the escrow contract and game server are deployed." },
+      ],
+      onStart: (ctx) => startMatch(ctx),
+    });
+
+    /* ---------------------------------------------------------------- audio */
+    let audioCtx = null, sfxOn = true;
+    function ensureAudio() {
+      if (!sfxOn) return null;
+      if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    shell.unlock = ensureAudio;
+    function tone(f, f2, dur, type = "sine", vol = 0.05, delay = 0) {
+      const c = ensureAudio(); if (!c) return;
+      const t0 = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t0);
+      if (f2 !== null) o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    const sfxDrop = () => tone(460, 290, 0.09, "sine", 0.05);
+    const sfxPeg = (i) => tone(920 + i * 42, (920 + i * 42) * 0.82, 0.035, "triangle", 0.025);
+    const sfxLand = (pts) => { if (pts >= 8) { tone(587, null, .12, "triangle", .08); tone(880, null, .14, "triangle", .08, .07); tone(1174, null, .24, "triangle", .09, .14); } else if (pts >= 3) tone(523, 659, .14, "triangle", .06); else tone(260, 175, .16, "sine", .045); };
+
+    /* ---------------------------------------------------------------- 3D board */
+    const $ = (id) => document.getElementById(id);
+    const stageEl = $("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas: $("cv"), antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0c0c10);
+    const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 100);
+    camera.position.set(0, 5.4, 9.6); camera.lookAt(0, -0.45, 0);
+    scene.add(new THREE.AmbientLight(0x9fb3c8, 0.8));
+    const spot = new THREE.SpotLight(0xffffff, 38, 28, Math.PI / 4, 0.55, 1.3); spot.position.set(0, 11, 4.5); scene.add(spot);
+    const glow = new THREE.PointLight(0xf7d26e, 4.2, 7); glow.position.set(0, 1.2, -3.5); scene.add(glow);
+    const board = new THREE.Group(); scene.add(board);
+
+    const deckShape = new THREE.Shape(); deckShape.moveTo(0, 3.85); deckShape.lineTo(-4.45, -3.55); deckShape.lineTo(4.45, -3.55); deckShape.closePath();
+    const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 0.35, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3 }); deckGeo.rotateX(-Math.PI / 2);
+    const deck = new THREE.Mesh(deckGeo, new THREE.MeshStandardMaterial({ color: 0x1e1e26, metalness: 0.55, roughness: 0.42 })); deck.position.y = -0.35; board.add(deck);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 16, 36), new THREE.MeshStandardMaterial({ color: 0xf7d26e, emissive: 0xedbd42, emissiveIntensity: 0.7, metalness: 0.85, roughness: 0.18 }));
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.35, -3.45); board.add(ring);
+
+    const pegMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.88, roughness: 0.18 });
+    const pegFlash = new THREE.MeshStandardMaterial({ color: 0xffd76c, emissive: 0xffd76c, emissiveIntensity: 1.4, metalness: 0.5, roughness: 0.2 });
+    const pegGeo = new THREE.CylinderGeometry(0.085, 0.1, 0.34, 16);
+    const pegPos = (row, col) => ({ x: (col - row / 2) * (7.4 / (ROWS + 1)), z: -2.75 + (row / (ROWS - 1)) * 5.4 });
+    const bucketPos = (i) => ({ x: (i - ROWS / 2) * (7.4 / (ROWS + 1)), z: 3.22 });
+    const pegs = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < r + 3; c++) {
+      const p = pegPos(r, c - 1), m = new THREE.Mesh(pegGeo, pegMat); m.position.set(p.x, 0.14, p.z); board.add(m); pegs.push({ m, t: 0 });
+    }
+    function flashPeg(x, z) { let best = null, bd = 0.55; for (const p of pegs) { const d = Math.hypot(p.m.position.x - x, p.m.position.z - z); if (d < bd) { bd = d; best = p; } } if (best) { best.t = 0.16; best.m.material = pegFlash; } }
+
+    /* bucket labels, projected from the 3D slot positions so they line up under the board */
+    const bkWrap = $("buckets"), bks = POINTS.map((p, i) => { const d = document.createElement("div"); d.className = "bk" + (p >= 8 ? " e" : p >= 3 ? " m" : ""); d.textContent = p; bkWrap.append(d); return d; });
+    const tmpV = new THREE.Vector3();
+    function layoutBuckets() {
+      const w = stageEl.clientWidth, h = stageEl.clientHeight;
+      const xs = POINTS.map((_, i) => { const b = bucketPos(i); tmpV.set(b.x, 0.14, b.z).project(camera); return (tmpV.x * 0.5 + 0.5) * w; });
+      const bw = Math.max(18, Math.abs(xs[1] - xs[0]) * 0.9);
+      bks.forEach((d, i) => { d.style.width = bw + "px"; d.style.left = (xs[i] - bw / 2) + "px"; });
+      bkWrap.dataset.xs = JSON.stringify(xs);
+    }
+    function fitCamera() {
+      const w = stageEl.clientWidth, h = stageEl.clientHeight; if (w < 2 || h < 2) return;
+      const aspect = w / h; camera.aspect = aspect;
+      if (aspect < 1.35) {                                   // phones: look almost straight down so the pyramid fills the stage
+        camera.fov = 40; const half = camera.fov * Math.PI / 360;
+        const needW = 4.9 / (Math.tan(half) * aspect), needH = 4.3 / Math.tan(half), dist = Math.max(needW, needH);
+        camera.position.set(0, dist * 0.96, 0.15 + dist * 0.28); camera.lookAt(0, 0, 0.15);
+      } else { camera.fov = 38; camera.position.set(0, 5.4, 9.6); camera.lookAt(0, -0.45, 0); }
+      camera.updateProjectionMatrix(); camera.updateMatrixWorld(); renderer.setSize(w, h, false); layoutBuckets();
+    }
+    addEventListener("resize", fitCamera); if (window.ResizeObserver) new ResizeObserver(fitCamera).observe(stageEl); fitCamera();
+
+    /* ---------------------------------------------------------------- balls */
+    const ballGeo = new THREE.SphereGeometry(1, 24, 24), matCache = new Map();
+    const ballMat = (c, dbl) => { const k = c + (dbl ? "d" : ""); if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: dbl ? 1.4 : 0.7, metalness: 0.8, roughness: 0.15 })); return matCache.get(k); };
+    const balls = [];
+    function randBit() { try { const a = new Uint8Array(1); crypto.getRandomValues(a); return a[0] & 1; } catch (e) { return Math.random() < 0.5 ? 1 : 0; } }
+
+    function spawnBall(player, dbl, bits) {
+      const wps = [{ x: 0, y: 0.42, z: -3.45 }]; let right = 0;
+      for (let r = 0; r < ROWS; r++) { const p = pegPos(r, right); wps.push({ x: p.x, y: 0.22, z: p.z + 0.12 }); right += bits ? bits[r] : randBit(); }
+      const e = bucketPos(right); wps.push({ x: e.x, y: 0.14, z: e.z });
+      const size = player.you ? (dbl ? 0.24 : 0.19) : 0.15;
+      const mesh = new THREE.Mesh(ballGeo, ballMat(player.color, dbl)); mesh.scale.setScalar(size); mesh.position.set(0, 0.42, -3.45); board.add(mesh);
+      const trail = Array.from({ length: 14 }, () => new THREE.Vector3(0, 0.42, -3.45));
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(trail), new THREE.LineBasicMaterial({ color: player.color, transparent: true, opacity: player.you ? 0.85 : 0.4 }));
+      line.frustumCulled = false; board.add(line);
+      balls.push({ mesh, line, trail, wps, seg: 0, prog: 0, player, bucket: right, dbl });
+      if (player.you) sfxDrop();
+    }
+    function land(b) {
+      board.remove(b.mesh); board.remove(b.line); b.line.geometry.dispose(); b.line.material.dispose();
+      const pts = POINTS[b.bucket] * (b.dbl ? 2 : 1), p = b.player;
+      p.pts += pts; p.best = Math.max(p.best, pts); p.last = pts;
+      const d = bks[b.bucket]; d.classList.add("hit"); setTimeout(() => d.classList.remove("hit"), 260);
+      const xs = JSON.parse(bkWrap.dataset.xs || "[]"), pop = document.createElement("div");
+      pop.className = "pop"; pop.style.left = (xs[b.bucket] || 0) + "px"; pop.style.color = hex(p.color); pop.textContent = (p.you ? "+" : p.name.slice(0, 4) + " +") + pts; stageEl.append(pop); setTimeout(() => pop.remove(), 1150);
+      if (p.you) sfxLand(pts);
+      renderRoster();
+      if (--M.pending === 0) setTimeout(afterRound, 1100);
+    }
+
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    function livePick() {
+      if (!M || M.phase !== "aim") return;
+      clearInterval(M.tid); M.phase = "sent"; hintEl.textContent = "WAITING FOR RIVALS…"; paintTimer(); syncDock();
+      window.parent.vaultSend({ t: 'pick', value: M.armed && M.players[0].dbl > 0 ? 1 : 0 });
+    }
+
+    /* ---------------------------------------------------------------- match */
+    let M = null;      // current match
+    const timerEl = $("timer"), hintEl = $("hint"), dropBtn = $("drop"), dblBtn = $("dbl");
+    function startMatch(ctx) {
+      clearInterval(M && M.tid);
+      balls.splice(0).forEach(b => { board.remove(b.mesh); board.remove(b.line); });
+      const names = ctx.names;
+      M = { ctx, round: 0, phase: "idle", pending: 0, armed: false, tid: null, left: 0,
+            players: [{ name: "You", you: true, color: COLORS[0], pts: 0, best: 0, last: 0, dbl: 1 }].concat(names.map((n, i) => ({ name: n, color: COLORS[i + 1], pts: 0, best: 0, last: 0, dbl: 1 }))) };
+      $("pot").textContent = ctx.net.toFixed(2); renderRoster(); nextRound();
+    }
+    function nextRound() {
+      M.round++; M.phase = "aim"; M.armed = false; M.left = ROUND_TIME;
+      $("round-txt").textContent = `ROUND ${M.round} / ${ROUNDS}`; hintEl.textContent = "YOUR DROP"; paintTimer(); syncDock();
+      clearInterval(M.tid); M.tid = setInterval(() => { M.left--; paintTimer(); if (M.left <= 0) dropYou(); }, 1000);
+    }
+    function paintTimer() { timerEl.textContent = M.phase === "aim" ? String(Math.max(0, M.left)) : ""; timerEl.classList.toggle("hot", M.phase === "aim" && M.left <= 3); }
+    function syncDock() {
+      const you = M && M.players[0], aim = M && M.phase === "aim";
+      dropBtn.disabled = !aim; dblBtn.disabled = !aim || !you || you.dbl < 1;
+      dblBtn.classList.toggle("armed", !!(M && M.armed));
+      dblBtn.textContent = !you ? "×2 DOUBLE BALL · 1 LEFT" : M.armed ? "×2 ARMED: NEXT BALL COUNTS DOUBLE" : you.dbl > 0 ? "×2 DOUBLE BALL · 1 LEFT" : "×2 DOUBLE BALL · USED";
+    }
+    function dropYou() {
+      if (SRV) return livePick();
+      if (!M || M.phase !== "aim") return;
+      clearInterval(M.tid); M.phase = "drop"; hintEl.textContent = "BALLS FALLING…"; paintTimer();
+      const you = M.players[0], dbl = M.armed && you.dbl > 0; if (dbl) you.dbl--; M.armed = false; syncDock();
+      const mine = M; M.pending = M.players.length; spawnBall(you, dbl);
+      M.players.slice(1).forEach((p) => {                                  // rivals drop a moment after you; they use their ×2 on a late round
+        const useDbl = p.dbl > 0 && ((M.round >= 3 && Math.random() < 0.3) || (M.round === ROUNDS && Math.random() < 0.6)); if (useDbl) p.dbl--;
+        setTimeout(() => { if (M === mine && M.phase === "drop") spawnBall(p, useDbl); }, 120 + Math.random() * 900);
+      });
+    }
+    function afterRound() { if (SRV) return; if (!M || M.phase !== "drop") return; M.round < ROUNDS ? nextRound() : finish(); }
+    function ranking() { return M.players.slice().sort((a, b) => b.pts - a.pts || b.best - a.best); }
+    function finish() {
+      M.phase = "done"; syncDock(); paintTimer(); hintEl.textContent = "";
+      const r = ranking(), draw = r[0].pts === r[1].pts && r[0].best === r[1].best, you = M.players[0], rank = r.indexOf(you) + 1, ctx = M.ctx;
+      $("round-txt").textContent = "MATCH COMPLETE";
+      if (draw) { shell.pay(ctx.stake); shell.outcome({ tag: "MATCH COMPLETE", title: "DRAW", color: "#ffd870", desc: "The top players tied on points and best ball. Everyone gets their stake back, no fee.", stats: [{ k: "RANK", v: "TIE" }, { k: "POINTS", v: String(you.pts), color: "#f7d26e" }, { k: "REFUND", v: ctx.stake.toFixed(2), color: "#4ef5a6" }] }); }
+      else if (rank === 1) { shell.pay(ctx.net); shell.outcome({ tag: "MATCH COMPLETE", title: "YOU WIN THE POT!", color: "#f7d26e", desc: `${you.pts} points beat ${r[1].name}'s ${r[1].pts}. The pot minus the 5% fee is yours.`, stats: [{ k: "RANK", v: `1 / ${r.length}` }, { k: "POINTS", v: String(you.pts), color: "#f7d26e" }, { k: "POT WON", v: ctx.net.toFixed(2), color: "#4ef5a6" }] }); }
+      else { shell.outcome({ tag: "MATCH COMPLETE", title: `${r[0].name.toUpperCase()} TAKES THE POT`, color: "#ff8a9b", desc: `${r[0].name} finished with ${r[0].pts} points. You finished ${rank} of ${r.length}.`, stats: [{ k: "RANK", v: `${rank} / ${r.length}` }, { k: "POINTS", v: String(you.pts), color: "#f7d26e" }, { k: "STAKE LOST", v: ctx.stake.toFixed(2), color: "#ff8a9b" }] }); }
+    }
+    function renderRoster() {
+      const box = $("roster"); box.replaceChildren(); if (!M) return;
+      const r = ranking();
+      r.forEach((p, i) => {
+        const c = document.createElement("div"); c.className = "rc" + (p.you ? " you" : "") + (i === 0 && p.pts > 0 ? " lead" : "");
+        const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = hex(p.color);
+        const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = (i === 0 && p.pts > 0 ? "★ " : "") + p.name;
+        const sm = document.createElement("small"); sm.textContent = p.last ? `last +${p.last} · best ${p.best}` : "no ball yet"; nm.append(sm);
+        const pt = document.createElement("span"); pt.className = "pt"; pt.textContent = p.pts; c.append(dot, nm, pt); box.append(c);
+      });
+    }
+
+    /* ---------------------------------------------------------------- loop */
+    let last = performance.now();
+    (function animate(now) {
+      requestAnimationFrame(animate); const dt = Math.min((now - last) / 1000, 0.05); last = now; ring.rotation.z += dt * 1.1;
+      for (const p of pegs) if (p.t > 0) { p.t -= dt; if (p.t <= 0) p.m.material = pegMat; }
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i]; b.prog += dt * SPEED;
+        if (b.prog >= 1) { b.prog -= 1; b.seg++; if (b.seg < b.wps.length - 1) { const w = b.wps[b.seg]; flashPeg(w.x, w.z); if (b.player.you) sfxPeg(b.seg); } }
+        if (b.seg >= b.wps.length - 1) { balls.splice(i, 1); land(b); continue; }
+        const a = b.wps[b.seg], c = b.wps[b.seg + 1], t = b.prog;
+        const x = a.x + (c.x - a.x) * t, z = a.z + (c.z - a.z) * t, y = a.y + (c.y - a.y) * t + Math.sin(t * Math.PI) * 0.24;
+        b.mesh.position.set(x, y, z); b.trail.pop(); b.trail.unshift(new THREE.Vector3(x, y, z)); b.line.geometry.setFromPoints(b.trail);
+      }
+      renderer.render(scene, camera);
+    })(performance.now());
+
+    /* ---------------------------------------------------------------- controls */
+    dropBtn.onclick = () => { shell.unlock && shell.unlock(); dropYou(); };
+    dblBtn.onclick = () => { if (M && M.phase === "aim" && M.players[0].dbl > 0) { M.armed = !M.armed; syncDock(); } };
+    $("b-rules").onclick = () => shell.openRules();
+    $("b-sfx").onclick = (e) => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "SFX 🔊" : "SFX 🔇"; };
+    $("b-leave").onclick = () => {
+      const leave = () => { if (M) { clearInterval(M.tid); M.phase = "idle"; } balls.splice(0).forEach(b => { board.remove(b.mesh); board.remove(b.line); }); M = null; renderRoster(); syncDock(); paintTimer(); hintEl.textContent = ""; $("round-txt").textContent = "6-PLAYER PEG PYRAMID"; shell.showLobby(); };
+      if (M && M.phase !== "done" && M.phase !== "idle") shell.info("Leave the match?", ["Leaving now forfeits your stake."], "LEAVE", leave); else leave();
+    };
+    addEventListener("keydown", (e) => { if (e.code === "Space" && M && M.phase === "aim") { e.preventDefault(); dropYou(); } });
+
+    $("pot").textContent = shell.net(shell.stake).toFixed(2);
+    shell.onChange = () => {};
+    if (!SRV) shell.showLobby();
+    else {
+      ['b-leave', 'b-rules'].forEach(id => { $(id).style.display = 'none'; });
+      $("pot").parentElement.style.display = 'none';
+      window.liveMsg = (m, me) => {
+        if (m.t !== 'round') return;
+        if (!M) M = { round: 0, phase: 'idle', pending: 0, armed: false, tid: null, left: 0,
+          players: [me].concat(m.players.filter(a => a !== me)).map((a, i) => ({ a, name: i ? 'Rival ' + i : 'You', you: !i, color: COLORS[i], pts: 0, best: 0, last: 0, dbl: 1 })) };
+        M.round = m.round; clearInterval(M.tid);
+        $("round-txt").textContent = `ROUND ${m.round} / ${m.rounds}`;
+        if (!m.ended) {
+          M.phase = "aim"; M.armed = false; M.left = ROUND_TIME; hintEl.textContent = "YOUR DROP";
+          M.tid = setInterval(() => { M.left = Math.max(0, M.left - 1); paintTimer(); if (!M.left) dropYou(); }, 1000);
+        } else {
+          M.phase = "drop"; hintEl.textContent = "BALLS FALLING…"; M.pending = M.players.length;
+          M.players.forEach(p => { const d = m.drops[p.a]; if (d.dbl) p.dbl = 0; spawnBall(p, d.dbl, d.bits); });
+        }
+        paintTimer(); syncDock(); renderRoster();
+      };
+      window.parent.liveReady();
+    }
+  </script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

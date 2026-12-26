@@ -1,0 +1,14 @@
+{
+  "name": "onyxcapital-web",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -c tw-src/games.tailwind.config.js -i tw-src/in.css -o assets/games.css --minify && tailwindcss -c tw-src/chat.tailwind.config.js -i tw-src/in.css -o assets/chat.css --minify && tailwindcss -c tw-src/cyber.tailwind.config.js -i tw-src/in.css -o assets/cyber.css --minify && tailwindcss -c tw-src/penalty.tailwind.config.js -i tw-src/in.css -o assets/penalty.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.4.0",
+    "ws": "^8.23.3"
+  }
+}

@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>REACTION DUEL — 0G Chain Skill Arena</title>
+  <script src="../vendor/three-0.128.0/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style id="tw">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(246,196,69,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(246,196,69,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-0\.5{bottom:.125rem}.bottom-2\.5{bottom:.625rem}.bottom-\[16\%\]{bottom:16%}.left-1\/2{left:50%}.left-3{left:.75rem}.left-\[11\%\]{left:11%}.right-0\.5{right:.125rem}.right-3{right:.75rem}.top-3{top:.75rem}.top-\[55\%\]{top:55%}.z-10{z-index:10}.z-20{z-index:20}.z-50{z-index:50}.order-2{order:2}.order-3{order:3}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:.25rem}.mb-1,.my-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-20{height:5rem}.h-3{height:.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-\[380px\]{height:380px}.h-full{height:100%}.max-h-\[112px\]{max-height:112px}.max-h-\[240px\]{max-height:240px}.min-h-screen{min-height:100vh}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-28{width:7rem}.w-3{width:.75rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-\[92\%\]{width:92%}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[146px\]{min-width:146px}.max-w-\[1380px\]{max-width:1380px}.max-w-\[420px\]{max-width:420px}.max-w-\[440px\]{max-width:440px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.-translate-y-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-white\/\[0\.05\]>:not([hidden])~:not([hidden]){border-color:hsla(0,0%,100%,.05)}.divide-white\/\[0\.06\]>:not([hidden])~:not([hidden]){border-color:hsla(0,0%,100%,.06)}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/35{border-color:rgba(52,211,153,.35)}.border-emerald-400\/40{border-color:rgba(52,211,153,.4)}.border-emerald-400\/50{border-color:rgba(52,211,153,.5)}.border-emerald-400\/80{border-color:rgba(52,211,153,.8)}.border-emerald-500\/35{border-color:rgba(16,185,129,.35)}.border-emerald-500\/40{border-color:rgba(16,185,129,.4)}.border-red-400{--tw-border-opacity:1;border-color:rgb(248 113 113/var(--tw-border-opacity,1))}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.border-white\/5{border-color:hsla(0,0%,100%,.05)}.border-white\/\[0\.06\]{border-color:hsla(0,0%,100%,.06)}.border-white\/\[0\.07\]{border-color:hsla(0,0%,100%,.07)}.border-zinc-500\/60{border-color:hsla(240,4%,46%,.6)}.bg-black\/30{background-color:rgba(0,0,0,.3)}.bg-black\/40{background-color:rgba(0,0,0,.4)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-500\/25{background-color:rgba(16,185,129,.25)}.bg-emerald-950\/70{background-color:rgba(2,44,34,.7)}.bg-emerald-950\/90{background-color:rgba(2,44,34,.9)}.bg-red-500\/10{background-color:rgba(239,68,68,.1)}.bg-red-500\/25{background-color:rgba(239,68,68,.25)}.bg-transparent{background-color:transparent}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/5{background-color:hsla(0,0%,100%,.05)}.bg-white\/\[0\.02\]{background-color:hsla(0,0%,100%,.02)}.bg-white\/\[0\.03\]{background-color:hsla(0,0%,100%,.03)}.bg-white\/\[0\.04\]{background-color:hsla(0,0%,100%,.04)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-emerald-500\/25{--tw-gradient-from:rgba(16,185,129,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(16,185,129,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-zinc-700\/40{--tw-gradient-from:rgba(63,63,70,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(63,63,70,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-zinc-900{--tw-gradient-to:#18181b var(--tw-gradient-to-position)}.p-0\.5{padding:.125rem}.p-2{padding:.5rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pt-1{padding-top:.25rem}.pt-3{padding-top:.75rem}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-\[0\.18em\]{letter-spacing:.18em}.tracking-\[0\.2em\]{letter-spacing:.2em}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-400\/80{color:rgba(52,211,153,.8)}.text-red-300{--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-zinc-100{--tw-text-opacity:1;color:rgb(244 244 245/var(--tw-text-opacity,1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231/var(--tw-text-opacity,1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216/var(--tw-text-opacity,1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170/var(--tw-text-opacity,1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122/var(--tw-text-opacity,1))}.text-zinc-950{--tw-text-opacity:1;color:rgb(9 9 11/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.shadow-\[0_0_10px_\#4ade80\]{--tw-shadow:0 0 10px #4ade80;--tw-shadow-colored:0 0 10px var(--tw-shadow-color)}.shadow-\[0_0_10px_\#4ade80\],.shadow-\[0_0_10px_rgba\(34\2c 197\2c 94\2c 0\.2\)\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_10px_rgba\(34\2c 197\2c 94\2c 0\.2\)\]{--tw-shadow:0 0 10px rgba(34,197,94,.2);--tw-shadow-colored:0 0 10px var(--tw-shadow-color)}.shadow-\[0_0_14px_rgba\(34\2c 197\2c 94\2c 0\.45\)\]{--tw-shadow:0 0 14px rgba(34,197,94,.45);--tw-shadow-colored:0 0 14px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_20px_rgba\(34\2c 197\2c 94\2c 0\.45\)\]{--tw-shadow:0 0 20px rgba(34,197,94,.45);--tw-shadow-colored:0 0 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_8px_rgba\(34\2c 197\2c 94\2c 0\.35\)\]{--tw-shadow:0 0 8px rgba(34,197,94,.35);--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[inset_0_1px_0_rgba\(255\2c 255\2c 255\2c 0\.08\)\]{--tw-shadow:inset 0 1px 0 hsla(0,0%,100%,.08);--tw-shadow-colored:inset 0 1px 0 var(--tw-shadow-color)}.shadow-\[inset_0_1px_0_rgba\(255\2c 255\2c 255\2c 0\.08\)\],.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-\[\#0e1513\]{--tw-ring-opacity:1;--tw-ring-color:rgb(14 21 19/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow-\[0_0_10px_rgba\(255\2c 255\2c 255\2c 0\.2\)\]{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_10px_rgba\(255\2c 255\2c 255\2c 0\.2\)\]{--tw-drop-shadow:drop-shadow(0 0 10px hsla(0,0%,100%,.2))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-blur-sm,.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.selection\:bg-emerald-500\/30 ::-moz-selection{background-color:rgba(16,185,129,.3)}.selection\:bg-emerald-500\/30 ::selection{background-color:rgba(16,185,129,.3)}.selection\:bg-emerald-500\/30::-moz-selection{background-color:rgba(16,185,129,.3)}.selection\:bg-emerald-500\/30::selection{background-color:rgba(16,185,129,.3)}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500\/25:hover{background-color:rgba(16,185,129,.25)}.hover\:bg-white\/10:hover{background-color:hsla(0,0%,100%,.1)}.hover\:text-red-300:hover{--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media not all{.sm\:bottom-4{bottom:1rem}.sm\:bottom-\[15\%\]{bottom:15%}.sm\:left-8{left:2rem}.sm\:left-\[18\%\]{left:18%}.sm\:right-8{right:2rem}.sm\:top-7{top:1.75rem}.sm\:top-\[56\%\]{top:56%}.sm\:order-2{order:2}.sm\:order-3{order:3}.sm\:mx-0{margin-right:0}.sm\:ml-0,.sm\:mx-0{margin-left:0}.sm\:h-11{height:2.75rem}.sm\:h-24{height:6rem}.sm\:h-\[440px\]{height:440px}.sm\:w-11{width:2.75rem}.sm\:w-36{width:9rem}.sm\:w-auto{width:auto}.sm\:min-w-\[172px\]{min-width:172px}.sm\:min-w-\[270px\]{min-width:270px}.sm\:gap-2{gap:.5rem}.sm\:gap-3\.5{gap:.875rem}.sm\:border-t-0{border-top-width:0}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:pb-5{padding-bottom:1.25rem}.sm\:pt-0{padding-top:0}.sm\:pt-4{padding-top:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[13px\]{font-size:13px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media not all{.md\:left-16{left:4rem}.md\:left-\[22\%\]{left:22%}.md\:right-16{right:4rem}.md\:h-\[490px\]{height:490px}}</style>
+  <style>
+    :root {
+      --bg-void: #090d0c;
+      --bg-panel: rgba(14, 21, 19, 0.84);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --emerald: #22c55e;
+      --emerald-bright: #4ade80;
+      --emerald-glow: rgba(34, 197, 94, 0.45);
+      --amber: #f2be44;
+      --crimson: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: #f3f7f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient Studio Arena Background */
+    .arena-bg {
+      background:
+        radial-gradient(circle at 50% 44%, var(--arena-ambient, rgba(34, 197, 94, 0.16)) 0%, rgba(16, 26, 23, 0.45) 38%, #090d0c 78%),
+        linear-gradient(180deg, #0b100f 0%, #080b0a 100%);
+      transition: --arena-ambient 0.25s ease;
+    }
+
+    /* Brushed Metal & Frosted Glass Surfaces */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 30, 27, 0.86) 0%, rgba(12, 18, 16, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .glass-pill {
+      background: rgba(13, 20, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Primary Tactical Trigger Button */
+    .trigger-btn {
+      background: linear-gradient(180deg, rgba(22, 46, 35, 0.92) 0%, rgba(12, 26, 20, 0.96) 100%);
+      border: 1.5px solid rgba(34, 197, 94, 0.65);
+      box-shadow:
+        0 0 24px rgba(34, 197, 94, 0.25),
+        inset 0 1px 0 rgba(134, 239, 172, 0.25);
+      transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .trigger-btn:hover {
+      border-color: #4ade80;
+      box-shadow:
+        0 0 32px rgba(34, 197, 94, 0.42),
+        inset 0 1px 0 rgba(134, 239, 172, 0.35);
+    }
+
+    .trigger-btn:active, .trigger-btn.pressed {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        0 0 14px rgba(34, 197, 94, 0.35),
+        inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .trigger-btn.state-wait {
+      background: linear-gradient(180deg, rgba(55, 32, 14, 0.92) 0%, rgba(28, 16, 8, 0.96) 100%);
+      border-color: rgba(242,190,68, 0.75);
+      box-shadow: 0 0 24px rgba(242,190,68, 0.25), inset 0 1px 0 rgba(246,199,78, 0.2);
+    }
+
+    .trigger-btn.state-go {
+      background: linear-gradient(180deg, rgba(22, 101, 52, 0.96) 0%, rgba(15, 62, 34, 0.98) 100%);
+      border-color: #4ade80;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 0.65), inset 0 1px 0 rgba(187, 247, 208, 0.45);
+    }
+
+    .trigger-btn.state-foul {
+      background: linear-gradient(180deg, rgba(69, 18, 22, 0.94) 0%, rgba(36, 10, 13, 0.98) 100%);
+      border-color: rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
+    }
+
+    /* Digital Display Readout Overlay positioned cleanly over the 3D dome bezel */
+    .dome-readout-bezel {
+      background: linear-gradient(180deg, rgba(10, 15, 14, 0.92) 0%, rgba(16, 23, 21, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.75),
+        inset 0 1px 2px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Subtle LED Pulse */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.92); }
+    }
+    .led-pulse {
+      animation: ledPulse 2s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar for Match Log if needed */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 15, 14, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body class="arena-bg min-h-screen flex flex-col justify-between selection:bg-emerald-500/30">
+
+  <!-- TOP TELEMETRY & MATCH HEADER -->
+  <header class="w-full max-w-[1380px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-2 z-20">
+    <div class="glass-card rounded-2xl px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Left: Brand LED, Title, Network Mode Toggle & Series Format -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-emerald-950/90 border border-emerald-500/40 flex items-center justify-center shadow-[0_0_14px_rgba(34,197,94,0.45)]">
+            <span id="headerLedDot" class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#4ade80] led-pulse"></span>
+          </div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white">REACTION DUEL</h1>
+        </div>
+
+        <!-- Mode Toggle Pill -->
+        <button id="modeToggleBtn" type="button" title="Switch between Demo and Live 0G Chain mode"
+          class="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide uppercase transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="modeBadgeText">DEMO ARENA · TEST COINS</span>
+        </button>
+
+        <!-- Format Selector (Single / Best of 3 / Best of 5) -->
+        <div class="flex items-center bg-black/40 rounded-lg p-0.5 border border-white/10" role="group" aria-label="Match Format">
+          <button type="button" data-format="1" class="format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold tracking-wider text-zinc-400 hover:text-white transition">SINGLE</button>
+          <button type="button" data-format="3" class="format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-bold tracking-wider bg-white/10 text-white shadow-sm transition">BEST OF 3</button>
+          <button type="button" data-format="5" class="format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold tracking-wider text-zinc-400 hover:text-white transition">BEST OF 5</button>
+        </div>
+      </div>
+
+      <!-- Center: Round Counter & Visual Round Track -->
+      <div class="flex flex-col items-center justify-center mx-auto sm:mx-0 order-3 sm:order-2 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-white/5">
+        <div id="roundHeaderLabel" class="text-[11px] font-bold tracking-[0.18em] text-zinc-300 uppercase mb-1">
+          ROUND 1 / 3
+        </div>
+        <div id="roundIndicators" class="flex items-center gap-2">
+          <!-- Dynamically populated round slots -->
+        </div>
+      </div>
+
+      <!-- Right: Balance, Wallet & Audio Mute -->
+      <div class="flex items-center gap-2 order-2 sm:order-3 ml-auto sm:ml-0">
+        <button id="soundToggleBtn" type="button" title="Toggle Sound Effects"
+          class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition flex items-center justify-center">
+          <svg id="soundOnIcon" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-zinc-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+
+        <div id="balancePill" title="Demo: tap for free test coins when you run low" class="px-3 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-500/35 text-emerald-300 font-mono-tech font-bold text-xs sm:text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] cursor-pointer">
+          <span id="balanceDisplay">--</span>
+        </div>
+
+        <div id="walletPill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-300 font-mono-tech text-xs cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="walletBadge">Connect wallet</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN 3D HARDWARE ARENA & FLOATING TELEMETRY CARDS -->
+  <main class="relative flex-1 w-full max-w-[1380px] mx-auto px-3 sm:px-6 flex flex-col justify-center items-center my-1">
+    
+    <!-- Interactive 3D Hardware Stage Container -->
+    <div id="arenaStage" class="relative w-full h-[380px] sm:h-[440px] md:h-[490px] rounded-3xl overflow-hidden flex items-center justify-center">
+      
+      <!-- Three.js WebGL Photorealistic Brushed Aluminum & Smoked Glass Rig -->
+      <canvas id="hardwareCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+      <!-- Floating Player Card (Top-Left of Hardware Deck) -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 absolute top-3 left-3 sm:top-7 sm:left-8 md:left-16 z-10 pointer-events-none">
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500/25 to-zinc-900 border border-emerald-400/35 flex items-center justify-center overflow-hidden shrink-0">
+          <!-- Crisp Vector Cyber-Athlete Avatar -->
+          <svg class="w-7 h-7 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20c1.5-4 4.5-6 7-6s5.5 2 7 6" stroke-linecap="round" />
+          </svg>
+          <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0e1513]"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="playerName" class="text-xs sm:text-sm font-bold text-white tracking-tight">YOU</span>
+          </div>
+          <div class="text-[11px] text-zinc-400 leading-tight">Player · <span id="playerWinsTag" class="text-emerald-400 font-semibold">0 Wins</span></div>
+          <div id="playerAvgDisplay" class="font-mono-tech text-xs sm:text-sm font-bold text-zinc-100 mt-0.5">-- ms avg</div>
+        </div>
+      </div>
+
+      <!-- Floating Rival Card (Top-Right of Hardware Deck) -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 absolute top-3 right-3 sm:top-7 sm:right-8 md:right-16 z-10 pointer-events-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-zinc-700/40 to-zinc-900 border border-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="4" y="6" width="16" height="12" rx="3" />
+            <circle cx="9" cy="12" r="1.5" fill="currentColor" />
+            <circle cx="15" cy="12" r="1.5" fill="currentColor" />
+            <path d="M12 2v4M8 2h8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div id="rivalName" class="text-xs sm:text-sm font-bold text-white tracking-tight">Rival</div>
+          <div class="text-[11px] text-zinc-400 leading-tight"><span id="rivalTypeLabel">Bot Rival</span> · <span id="rivalWinsTag" class="text-zinc-300 font-semibold">0 Wins</span></div>
+          <div id="rivalAvgDisplay" class="font-mono-tech text-xs sm:text-sm font-bold text-zinc-100 mt-0.5">-- ms avg</div>
+        </div>
+      </div>
+
+      <!-- Center Digital Millisecond Readout Bezel (Anchored below Center 3D Dome) -->
+      <div class="dome-readout-bezel rounded-xl px-4 py-1.5 sm:px-5 sm:py-2 flex flex-col items-center justify-center absolute top-[55%] sm:top-[56%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none min-w-[146px] sm:min-w-[172px]">
+        <div id="timerReadout" class="font-mono-tech text-lg sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
+          00:000 ms
+        </div>
+        <div id="domeSubStatus" class="text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-emerald-400 mt-0.5">
+          READY!
+        </div>
+      </div>
+
+      <!-- Interactive Front-Left Hardware Puck Touch Hitbox Overlay -->
+      <button id="leftPuckHitbox" type="button" aria-label="Tap Hardware Trigger Puck"
+        class="absolute left-[11%] sm:left-[18%] md:left-[22%] bottom-[16%] sm:bottom-[15%] w-28 h-20 sm:w-36 sm:h-24 rounded-full bg-transparent cursor-pointer z-10 focus:outline-none"
+        title="Click or press SPACEBAR to trigger">
+      </button>
+
+      <!-- Status Prompt Banner & Main Action Trigger Button -->
+      <div class="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2.5 w-[92%] max-w-[440px]">
+        
+        <!-- Dynamic Phase Prompt Pill -->
+        <div id="statusPromptPill" class="glass-pill rounded-xl px-4 py-1.5 text-center w-full">
+          <span id="statusPromptText" class="text-xs sm:text-[13px] font-semibold tracking-wide text-zinc-200">
+            Ready up — press <span class="text-emerald-400 font-bold">START ROUND</span> or <span class="text-white font-bold">[SPACEBAR]</span>
+          </span>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button id="mainActionBtn" type="button"
+          class="trigger-btn w-full sm:w-auto sm:min-w-[270px] px-7 py-3 rounded-xl font-mono-tech text-sm sm:text-base font-extrabold tracking-wider uppercase text-white cursor-pointer flex items-center justify-center gap-2">
+          <span id="mainActionText">START ROUND [SPACEBAR]</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM STAKE, POT & LIVE ROUND TELEMETRY LOG -->
+  <footer class="w-full max-w-[1380px] mx-auto px-3 sm:px-6 pb-3 sm:pb-5 pt-1 z-20">
+    
+    <!-- Stake & Pot Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="glass-pill rounded-lg px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-zinc-300 flex items-center gap-2">
+          <span class="text-zinc-400">STAKE:</span>
+          <span id="activeStakeLabel" class="font-mono-tech font-bold text-white">--</span>
+        </div>
+        <!-- Stake Quick Chips -->
+        <div id="stakeChipsContainer" class="flex items-center gap-1">
+          <!-- Populated dynamically per Demo/Live mode -->
+        </div>
+        <button id="histBtn" type="button" class="glass-pill rounded-lg px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:text-white cursor-pointer">HISTORY</button>
+        <button id="helpBtn" type="button" aria-label="How to play" class="glass-pill rounded-lg w-7 py-1 text-[11px] font-bold text-zinc-300 hover:text-white cursor-pointer">?</button>
+        <button id="liveActionBtn" type="button" class="hidden glass-pill rounded-lg px-3 py-1 text-[11px] font-semibold text-amber-300 hover:text-white cursor-pointer"></button>
+      </div>
+
+      <!-- Rematch Button (Appears on Match Complete) -->
+      <button id="rematchBtn" type="button"
+        class="hidden px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(34,197,94,0.45)] transition cursor-pointer">
+        NEW MATCH · REMATCH
+      </button>
+    </div>
+
+    <!-- Bottom Log Console Box -->
+    <div class="glass-card rounded-2xl overflow-hidden">
+      <!-- Top Pot Header Row -->
+      <div class="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-sm">💰</span>
+          <span id="potDisplay" class="font-mono-tech text-xs sm:text-sm font-extrabold text-amber-300">-- POT</span>
+          <span class="text-[11px] text-zinc-400">(5% fee)</span>
+        </div>
+        <div id="matchScoreSummary" class="text-[11px] sm:text-xs font-mono-tech font-semibold text-zinc-300">
+          SERIES SCORE: <span class="text-emerald-400">0</span> - <span class="text-zinc-300">0</span> (First to 2)
+        </div>
+      </div>
+
+      <!-- Round History Rows -->
+      <div id="roundHistoryList" class="divide-y divide-white/[0.05] max-h-[112px] overflow-y-auto px-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Persistent Bottom Rule Info Bar -->
+      <div class="px-4 py-2 bg-black/30 border-t border-white/[0.06] flex items-center justify-center text-center">
+        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs text-zinc-400">
+          <span class="w-4 h-4 rounded-full border border-zinc-500/60 text-zinc-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+          <span>Ready up: Wait for <strong class="text-emerald-400 font-semibold">GREEN</strong> lamp, tap instantly! False start &lt; 100ms</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Popup (how to play, history, wallet messages) -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+    <div class="glass-card rounded-2xl w-full max-w-[420px] p-5 flex flex-col gap-3">
+      <h2 id="modalTitle" class="text-base font-extrabold tracking-wide text-white"></h2>
+      <div id="modalBody" class="flex flex-col gap-2.5"></div>
+      <button id="modalOk" type="button" class="mt-1 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tracking-wider uppercase cursor-pointer">Got it</button>
+    </div>
+  </div>
+  <script>
+    // =========================================================================
+    // 4. REAL GAME RULES: wallet, Demo / Live (0G escrow), matchmaking, scoring
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const FEE = 0.05;
+    const NAMES = ['Tunde_92', 'Chidi_X', 'Amara', 'Kola_Tap', 'Zainab', 'Emeka_07', 'Ify_Fast', 'Bayo', 'Nkem', 'Seyi_Gold'];
+    const LS = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+    };
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Stakes are the native 0G token on 0G Chain (Aristotle mainnet, chain 16661) in Live mode.
+    const TARGET_CHAIN = { hex: '0x4115', name: '0G Chain', symbol: '0G', rpc: ['https://evmrpc.0g.ai'], explorer: 'https://chainscan.0g.ai' };
+    const ESCROW = '0x90228d1551c844a543784017305c212e478efbcb';
+    const SERVER = '';   // game server (wss://...). While empty, Live stays "open soon" and Demo works fully.
+    const LIVE_OK = () => !!ESCROW && !!SERVER;
+    const STAKES = {
+      live: [0.05, 0.1, 0.5, 1],
+      demo: [1, 5, 10, 25]
+    };
+
+    const state = {
+      isLiveMode: false,
+      bal: LS.get('onyx_bal', 100),     // demo test coins (persisted)
+      liveBal: null,                     // real 0G wallet balance
+      stakeIndex: 2,
+      totalRounds: 3,
+      currentRound: 1,
+      playerWins: 0,
+      rivalWins: 0,
+      matchActive: false,                // true from stake lock until the match ends
+      phase: 'IDLE',                     // IDLE | SEARCH | WAITING | GREEN | EARLY | TAPPED | BETWEEN | MATCH_OVER
+      greenTimestamp: 0,
+      roundResults: [],
+      myRTs: [], oppRTs: [],
+      soundEnabled: true,
+      puckDepressTarget: 0,
+      puckDepressCurrent: 0,
+      domeColorMode: 'READY'
+    };
+    let wallet = null, walletFull = null, chainHex = null;
+    let oppRevealed = false, oppName = 'Rival', myBest = 0, oppBest = 0, botRT = 300, waitT = 0, botT = 0, nextT = 0, searchT1 = 0, searchT2 = 0;
+    let hist = LS.get('rd_hist', []);
+    let L = null;                        // live room session
+
+    const isLive = () => state.isLiveMode;
+    const need = () => Math.ceil(state.totalRounds / 2);
+    const stakeVal = () => { const l = isLive() ? STAKES.live : STAKES.demo; return l[state.stakeIndex] != null ? l[state.stakeIndex] : l[0]; };
+    const unit = () => isLive() ? TARGET_CHAIN.symbol : 'CHIPS';
+    const prizeOf = b => isLive() ? Math.floor(b * 2 * (1 - FEE) * 1000) / 1000 : Math.floor(b * 2 * (1 - FEE) * 100) / 100;
+    const fmt = n => isLive() ? (Math.round(n * 1000) / 1000).toString() : n.toFixed(2);
+    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+    function rand(min, max) {
+      if (window.crypto && window.crypto.getRandomValues) { const a = new Uint32Array(1); window.crypto.getRandomValues(a); return min + (a[0] / 4294967295) * (max - min); }
+      return min + Math.random() * (max - min);
+    }
+    function formatMsReadout(ms) {
+      const c = Math.max(0, Math.floor(ms)); return String(Math.floor(c / 1000)).padStart(2, '0') + ':' + String(c % 1000).padStart(3, '0') + ' ms';
+    }
+    function saveBal() { LS.set('onyx_bal', state.bal); }
+
+
+    // --- 2. WEB AUDIO API HARDWARE SOUND SYNTHESIZER ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'arm') {
+        // Tactile relay arm click
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } else if (type === 'green') {
+        // High-precision emerald reflex chime
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.09);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else if (type === 'tap') {
+        // Mechanical aluminum switch thock
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.055);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } else if (type === 'foul') {
+        // False start low buzz
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.linearRampToValueAtTime(88, now + 0.28);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      } else if (type === 'win') {
+        // Victory triad chord
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + idx * 0.06);
+          g.gain.setValueAtTime(0.14, now + idx * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.35);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now + idx * 0.06);
+          o.stop(now + idx * 0.06 + 0.36);
+        });
+      }
+    }
+
+    // --- 3. THREE.JS PHOTOREALISTIC BRUSHED ALUMINUM & SMOKED GLASS HARDWARE CONSOLE ---
+    const canvas = document.getElementById('hardwareCanvas');
+    const stage = document.getElementById('arenaStage');
+    let scene, camera, renderer;
+    let domeMesh, domeInnerCore, domeRingMat, domePointLight;
+    let leftPlungerGroup, leftPuckRingMat, leftPuckLight;
+    let consoleGroup;
+
+    // Procedural Brushed Metal Texture Generator
+    function createBrushedMetalTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1b2220';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Fine anisotropic brushed grain
+      for (let i = 0; i < 4500; i++) {
+        const y = Math.random() * 512;
+        const alpha = Math.random() * 0.07;
+        ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha * 1.4})`;
+        ctx.fillRect(0, y, 512, 1);
+      }
+
+      // Subtle concentric radial lathe rings
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 1;
+      for (let r = 20; r < 256; r += 6) {
+        ctx.beginPath();
+        ctx.arc(256, 256, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // Procedural "TAP / SPACE" Crisp Label Texture for Front-Left Plunger Cap
+    function createPlungerCapTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Deep emerald-tinted smoked glass gradient
+      const grad = ctx.createRadialGradient(256, 230, 30, 256, 256, 250);
+      grad.addColorStop(0, '#1e4635');
+      grad.addColorStop(0.7, '#0f261d');
+      grad.addColorStop(1, '#081410');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle inner rim ring
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(256, 256, 228, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crisp Typography
+      ctx.fillStyle = '#eafff3';
+      ctx.font = '800 54px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(34, 197, 94, 0.65)';
+      ctx.shadowBlur = 14;
+      ctx.fillText('TAP / SPACE', 256, 258);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // Procedural Center Calibration Ring Texture (Ticks around Center Dome)
+    function createCalibrationTrackTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 1024);
+
+      const cx = 512, cy = 512;
+      // Outer and inner etched rings
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 440, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 360, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4 Cardinal luminous ticks + 32 minor ticks
+      for (let i = 0; i < 36; i++) {
+        const angle = (i / 36) * Math.PI * 2;
+        const isCardinal = i % 9 === 0;
+        const r1 = isCardinal ? 372 : 395;
+        const r2 = 432;
+        ctx.strokeStyle = isCardinal ? '#4ade80' : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = isCardinal ? 6 : 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+        ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    function init3DHardware() {
+      scene = new THREE.Scene();
+
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+      camera.position.set(0, 6.4, 7.6);
+      camera.lookAt(0, 0.15, 0.25);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const brushedTex = createBrushedMetalTexture();
+
+      // Shared PBR Materials
+      const darkAnodizedMat = new THREE.MeshStandardMaterial({
+        color: 0x1c2422,
+        map: brushedTex,
+        roughness: 0.34,
+        metalness: 0.86
+      });
+
+      const machinedRimMat = new THREE.MeshStandardMaterial({
+        color: 0x333f3c,
+        map: brushedTex,
+        roughness: 0.24,
+        metalness: 0.92
+      });
+
+      const darkDeckMat = new THREE.MeshStandardMaterial({
+        color: 0x121217,
+        map: brushedTex,
+        roughness: 0.48,
+        metalness: 0.72
+      });
+
+      consoleGroup = new THREE.Group();
+      scene.add(consoleGroup);
+
+      // 1. Circular Machined Console Base Deck with Seam Lines
+      const deckGeo = new THREE.CylinderGeometry(5.6, 5.9, 0.35, 96);
+      const deckMesh = new THREE.Mesh(deckGeo, darkDeckMat);
+      deckMesh.position.y = -0.25;
+      consoleGroup.add(deckMesh);
+
+      // Etched Calibration Track around Center Dome
+      const trackTex = createCalibrationTrackTexture();
+      const trackPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.7, 4.7),
+        new THREE.MeshBasicMaterial({ map: trackTex, transparent: true, depthWrite: false })
+      );
+      trackPlane.rotation.x = -Math.PI / 2;
+      trackPlane.position.y = -0.065;
+      consoleGroup.add(trackPlane);
+
+      // Subtle Cross Seam Lines on Deck
+      const seamMat = new THREE.MeshBasicMaterial({ color: 0x060908 });
+      const seamX = new THREE.Mesh(new THREE.PlaneGeometry(11.1, 0.03), seamMat);
+      seamX.rotation.x = -Math.PI / 2;
+      seamX.position.y = -0.068;
+      consoleGroup.add(seamX);
+
+      const seamZ = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 11.1), seamMat);
+      seamZ.rotation.x = -Math.PI / 2;
+      seamZ.position.y = -0.068;
+      consoleGroup.add(seamZ);
+
+      // 2. CENTER SIGNAL DOME HOUSING & TRANSLUCENT HEMISPHERE
+      const centerHousingGroup = new THREE.Group();
+      consoleGroup.add(centerHousingGroup);
+
+      // Outer sloped aluminum collar
+      const collarGeo = new THREE.CylinderGeometry(1.22, 1.56, 0.46, 72);
+      const collarMesh = new THREE.Mesh(collarGeo, darkAnodizedMat);
+      collarMesh.position.y = 0.16;
+      centerHousingGroup.add(collarMesh);
+
+      // Top metallic bezel lip
+      const bezelGeo = new THREE.TorusGeometry(1.18, 0.065, 24, 72);
+      const bezelMesh = new THREE.Mesh(bezelGeo, machinedRimMat);
+      bezelMesh.rotation.x = Math.PI / 2;
+      bezelMesh.position.y = 0.39;
+      centerHousingGroup.add(bezelMesh);
+
+      // Glowing Emissive LED Ring around Dome Base
+      domeRingMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+      const domeLedRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.04, 16, 72), domeRingMat);
+      domeLedRing.rotation.x = Math.PI / 2;
+      domeLedRing.position.y = 0.41;
+      centerHousingGroup.add(domeLedRing);
+
+      // Translucent Glass Signal Dome Hemisphere
+      const domeGeo = new THREE.SphereGeometry(1.08, 64, 40, 0, Math.PI * 2, 0, Math.PI * 0.52);
+      const domeMat = new THREE.MeshPhysicalMaterial({
+        color: 0x22c55e,
+        emissive: 0x16a34a,
+        emissiveIntensity: 0.72,
+        roughness: 0.14,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.92,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08
+      });
+      domeMesh = new THREE.Mesh(domeGeo, domeMat);
+      domeMesh.position.y = 0.38;
+      centerHousingGroup.add(domeMesh);
+
+      // Bright Inner Emitter Core inside Dome
+      const coreGeo = new THREE.SphereGeometry(0.68, 32, 24);
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.75 });
+      domeInnerCore = new THREE.Mesh(coreGeo, coreMat);
+      domeInnerCore.position.y = 0.52;
+      centerHousingGroup.add(domeInnerCore);
+
+      // Dynamic Center Point Light
+      domePointLight = new THREE.PointLight(0x22c55e, 3.2, 11);
+      domePointLight.position.set(0, 1.55, 0.2);
+      centerHousingGroup.add(domePointLight);
+
+      // 3. HELPER TO BUILD MACHINED HARDWARE PUCKS (4 SATELLITES)
+      function buildSatellitePuck(x, z, scale = 1, isInteractiveLeft = false) {
+        const puckGroup = new THREE.Group();
+        puckGroup.position.set(x, 0, z);
+        puckGroup.scale.setScalar(scale);
+
+        // Outer puck base
+        const baseMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.06, 0.24, 64),
+          darkAnodizedMat
+        );
+        baseMesh.position.y = 0.05;
+        puckGroup.add(baseMesh);
+
+        // Machined metallic upper rim
+        const rimMesh = new THREE.Mesh(
+          new THREE.TorusGeometry(0.92, 0.04, 20, 64),
+          machinedRimMat
+        );
+        rimMesh.rotation.x = Math.PI / 2;
+        rimMesh.position.y = 0.17;
+        puckGroup.add(rimMesh);
+
+        if (isInteractiveLeft) {
+          // Glowing Emerald LED Ring
+          leftPuckRingMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+          const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 16, 64), leftPuckRingMat);
+          ledRing.rotation.x = Math.PI / 2;
+          ledRing.position.y = 0.185;
+          puckGroup.add(ledRing);
+
+          // Moving Plunger Group (Depresses on Tap / Space)
+          leftPlungerGroup = new THREE.Group();
+          const plungerCyl = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.71, 0.73, 0.18, 64),
+            machinedRimMat
+          );
+          plungerCyl.position.y = 0.23;
+          leftPlungerGroup.add(plungerCyl);
+
+          const capTex = createPlungerCapTexture();
+          const capDisk = new THREE.Mesh(
+            new THREE.CircleGeometry(0.70, 64),
+            new THREE.MeshStandardMaterial({
+              map: capTex,
+              roughness: 0.2,
+              metalness: 0.3,
+              emissive: 0x14532d,
+              emissiveIntensity: 0.45
+            })
+          );
+          capDisk.rotation.x = -Math.PI / 2;
+          capDisk.position.y = 0.322;
+          leftPlungerGroup.add(capDisk);
+
+          puckGroup.add(leftPlungerGroup);
+
+          leftPuckLight = new THREE.PointLight(0x22c55e, 1.6, 5);
+          leftPuckLight.position.set(0, 0.7, 0);
+          puckGroup.add(leftPuckLight);
+        } else {
+          // Passive brushed aluminum cap
+          const passiveCap = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.72, 0.76, 0.14, 64),
+            machinedRimMat
+          );
+          passiveCap.position.y = 0.20;
+          puckGroup.add(passiveCap);
+
+          const innerDisc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.56, 0.56, 0.155, 64),
+            darkAnodizedMat
+          );
+          innerDisc.position.y = 0.205;
+          puckGroup.add(innerDisc);
+        }
+
+        consoleGroup.add(puckGroup);
+        return puckGroup;
+      }
+
+      // Position the 4 Satellite Pucks exactly matching the studio render layout
+      buildSatellitePuck(-2.85,  1.25, 1.04, true);   // Front-Left Interactive TAP / SPACE Puck
+      buildSatellitePuck( 2.85,  1.25, 1.04, false);  // Front-Right Passive Puck
+      buildSatellitePuck(-2.55, -1.65, 0.78, false);  // Rear-Left Puck (under Player Card)
+      buildSatellitePuck( 2.55, -1.65, 0.78, false);  // Rear-Right Puck (under Rival Card)
+
+      // 4. STUDIO THREE-POINT LIGHTING
+      const ambientLight = new THREE.AmbientLight(0xd1fae5, 0.55);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+      keyLight.position.set(-4, 9, 6);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x6ee7b7, 0.75);
+      rimLight.position.set(5, 6, -5);
+      scene.add(rimLight);
+    }
+
+    // Update 3D Dome Lighting & Colors based on Phase
+    function setDomeVisualState(mode) {
+      state.domeColorMode = mode;
+      if (!domeMesh) return;
+
+      const body = document.body;
+      if (mode === 'READY') {
+        domeMesh.material.color.setHex(0x22c55e);
+        domeMesh.material.emissive.setHex(0x15803d);
+        domeMesh.material.emissiveIntensity = 0.65;
+        domeInnerCore.material.color.setHex(0x86efac);
+        domeRingMat.color.setHex(0x22c55e);
+        domePointLight.color.setHex(0x22c55e);
+        domePointLight.intensity = 2.8;
+        body.style.setProperty('--arena-ambient', 'rgba(34, 197, 94, 0.16)');
+      } else if (mode === 'WAIT') {
+        domeMesh.material.color.setHex(0xf59e0b);
+        domeMesh.material.emissive.setHex(0xb45309);
+        domeMesh.material.emissiveIntensity = 0.75;
+        domeInnerCore.material.color.setHex(0xfde68a);
+        domeRingMat.color.setHex(0xf59e0b);
+        domePointLight.color.setHex(0xf59e0b);
+        domePointLight.intensity = 3.1;
+        body.style.setProperty('--arena-ambient', 'rgba(242,190,68, 0.16)');
+      } else if (mode === 'GREEN') {
+        domeMesh.material.color.setHex(0x4ade80);
+        domeMesh.material.emissive.setHex(0x22c55e);
+        domeMesh.material.emissiveIntensity = 1.45;
+        domeInnerCore.material.color.setHex(0xffffff);
+        domeRingMat.color.setHex(0x4ade80);
+        domePointLight.color.setHex(0x4ade80);
+        domePointLight.intensity = 5.2;
+        body.style.setProperty('--arena-ambient', 'rgba(34, 197, 94, 0.30)');
+      } else if (mode === 'FOUL') {
+        domeMesh.material.color.setHex(0xef4444);
+        domeMesh.material.emissive.setHex(0xb91c1c);
+        domeMesh.material.emissiveIntensity = 1.1;
+        domeInnerCore.material.color.setHex(0xfecaca);
+        domeRingMat.color.setHex(0xef4444);
+        domePointLight.color.setHex(0xef4444);
+        domePointLight.intensity = 4.0;
+        body.style.setProperty('--arena-ambient', 'rgba(239, 68, 68, 0.22)');
+      }
+    }
+
+    // Handle Responsive Resize for 3D Canvas
+    function onWindowResize() {
+      if (!renderer || !camera || !stage) return;
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      camera.aspect = w / h;
+      // Slightly pull camera back on narrow mobile portrait screens so all 4 pucks stay framed
+      if (w < 540) {
+        camera.position.set(0, 7.6, 9.6);
+      } else if (w < 840) {
+        camera.position.set(0, 6.9, 8.4);
+      } else {
+        camera.position.set(0, 6.4, 7.6);
+      }
+      camera.lookAt(0, 0.15, 0.25);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    // Main Render & Real-Time Millisecond Timer Loop
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      // Smooth mechanical plunger spring animation
+      state.puckDepressCurrent += (state.puckDepressTarget - state.puckDepressCurrent) * 0.32;
+      if (leftPlungerGroup) {
+        leftPlungerGroup.position.y = -state.puckDepressCurrent * 0.085;
+      }
+
+      // Live high-precision millisecond timer when lamp is GREEN
+      if (state.phase === 'GREEN') {
+        const elapsed = performance.now() - state.greenTimestamp;
+        document.getElementById('timerReadout').textContent = formatMsReadout(elapsed);
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // ---------- popup ----------
+    let modalCb = null;
+    function modal(title, lines, btn, cb) {
+      $('modalTitle').textContent = title;
+      const b = $('modalBody'); b.replaceChildren();
+      lines.forEach(t => {
+        const m = /^(\d)\.\s(.*)$/.exec(t), r = document.createElement('div'), x = document.createElement('p');
+        r.className = 'flex gap-2.5 text-[13px] leading-snug text-zinc-300';
+        if (m) { const n = document.createElement('b'); n.className = 'w-5 h-5 shrink-0 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] flex items-center justify-center'; n.textContent = m[1]; x.textContent = m[2]; r.append(n, x); }
+        else { x.textContent = t; r.append(x); }
+        b.append(r);
+      });
+      $('modalOk').textContent = btn || 'Got it';
+      modalCb = cb || null;
+      $('modal').classList.remove('hidden'); $('modal').classList.add('flex');
+    }
+    function closeModal() { $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); const cb = modalCb; modalCb = null; if (cb) cb(); }
+    function howTo() {
+      modal('How to play', [
+        '1. Choose Demo (test coins) or Live (your real wallet).',
+        '2. Pick Single, Best of 3 or Best of 5, and your stake.',
+        '3. Press Start and wait while we find a rival.',
+        '4. Watch the lamp. When it turns green, tap as fast as you can. The wait before green is random.',
+        '5. Tap before green and you lose the round. A tap under 100 ms also counts as a false start, because no human is that quick.',
+        '6. Win the most rounds and you take both stakes, minus a 5% fee.'
+      ], 'Got it');
+    }
+    function showHistory() {
+      const n = hist.length, w = hist.filter(h => h.res === 'win').length, net = hist.reduce((a, h) => a + h.net, 0);
+      const b = $('modalBody'); $('modalTitle').textContent = 'Match history'; b.replaceChildren();
+      const top = document.createElement('div'); top.className = 'grid grid-cols-4 gap-2 text-center';
+      [['Played', n], ['Won', w], ['Win rate', n ? Math.round(w / n * 100) + '%' : '0%'], ['Net', (net >= 0 ? '+' : '') + net.toFixed(2)]].forEach(([k, v]) => {
+        const c = document.createElement('div'); c.className = 'rounded-lg bg-white/[0.04] border border-white/10 py-2';
+        const a = document.createElement('div'); a.className = 'font-mono-tech font-bold text-white text-sm'; a.textContent = v;
+        const l = document.createElement('div'); l.className = 'text-[10px] uppercase tracking-wider text-zinc-400'; l.textContent = k; c.append(a, l); top.append(c);
+      });
+      b.append(top);
+      const list = document.createElement('div'); list.className = 'flex flex-col divide-y divide-white/[0.06] max-h-[240px] overflow-y-auto';
+      if (!n) { const e = document.createElement('p'); e.className = 'text-[13px] text-zinc-400 py-3 text-center'; e.textContent = 'No matches yet. Play your first duel.'; list.append(e); }
+      hist.forEach(h => {
+        const row = document.createElement('div'); row.className = 'py-2 flex items-center justify-between gap-2 text-xs';
+        const l = document.createElement('div'); l.className = 'min-w-0';
+        const t = document.createElement('div'); t.className = 'font-semibold text-white truncate'; t.textContent = ({ win: 'Won', lose: 'Lost', tie: 'Draw' })[h.res] + ' vs ' + h.opp;
+        const s = document.createElement('div'); s.className = 'text-[11px] text-zinc-400';
+        s.textContent = [h.mode === 'live' ? 'Live' : 'Demo', h.bet + (h.mode === 'live' ? ' 0G' : ' coins'), h.rounds === 1 ? 'single' : 'best of ' + h.rounds, 'score ' + h.me + '-' + h.ot + (h.best ? ', best ' + h.best + ' ms' : ''), new Date(h.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })].join(' · ');
+        l.append(t, s);
+        const r = document.createElement('div'); r.className = 'font-mono-tech font-bold ' + (h.net > 0 ? 'text-emerald-400' : h.net < 0 ? 'text-red-400' : 'text-zinc-300');
+        r.textContent = (h.net > 0 ? '+' : '') + (Math.round(h.net * 1000) / 1000);
+        row.append(l, r); list.append(row);
+      });
+      b.append(list);
+      if (n) {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'text-[11px] text-zinc-400 hover:text-red-300 underline self-start'; c.textContent = 'Clear history';
+        c.onclick = () => { if (confirm('Clear all match history?')) { hist = []; LS.set('rd_hist', hist); showHistory(); } };
+        b.append(c);
+      }
+      $('modalOk').textContent = 'Close'; modalCb = null;
+      $('modal').classList.remove('hidden'); $('modal').classList.add('flex');
+    }
+
+    // ---------- UI helpers ----------
+    const SUB = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase mt-0.5 ';
+    function setSub(text, color) { const e = $('domeSubStatus'); e.className = SUB + color; e.textContent = text; }
+    function setActionButtonUI(styleClass, label, subStatus, promptHtml) {
+      const btn = $('mainActionBtn');
+      btn.classList.remove('state-wait', 'state-go', 'state-foul');
+      if (styleClass) btn.classList.add(styleClass);
+      $('mainActionText').textContent = label;
+      $('domeSubStatus').textContent = subStatus;
+      $('statusPromptText').innerHTML = promptHtml;
+    }
+    function depressPuckAnimation() {
+      state.puckDepressTarget = 1;
+      const btn = $('mainActionBtn'); btn.classList.add('pressed');
+      setTimeout(() => { state.puckDepressTarget = 0; btn.classList.remove('pressed'); }, 130);
+    }
+    function renderStakeChips() {
+      const box = $('stakeChipsContainer'), list = isLive() ? STAKES.live : STAKES.demo;
+      box.innerHTML = '';
+      list.forEach((val, idx) => {
+        const btn = document.createElement('button'); btn.type = 'button';
+        const active = idx === state.stakeIndex;
+        btn.className = 'px-2.5 py-1 rounded-md font-mono-tech text-[11px] font-bold transition cursor-pointer ' + (active
+          ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 shadow-[0_0_10px_rgba(34,197,94,0.2)]'
+          : 'bg-white/[0.04] text-zinc-400 border border-white/10 hover:text-white hover:bg-white/10');
+        btn.textContent = isLive() ? val + ' 0G' : String(val);
+        btn.disabled = state.matchActive;
+        btn.addEventListener('click', () => { if (state.matchActive) return; state.stakeIndex = idx; playTone('arm'); updateHUD(); });
+        box.appendChild(btn);
+      });
+    }
+    function renderRoundIndicators() {
+      const box = $('roundIndicators'); box.innerHTML = '';
+      for (let r = 1; r <= state.totalRounds; r++) {
+        const res = state.roundResults.find(x => x.round === r), el = document.createElement('div');
+        if (res && res.winner === 'PLAYER') { el.className = 'w-5 h-5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-300 flex items-center justify-center text-[11px] font-extrabold shadow-[0_0_8px_rgba(34,197,94,0.35)]'; el.textContent = '✓'; }
+        else if (res) { el.className = 'w-5 h-5 rounded bg-red-500/25 border border-red-400 text-red-300 flex items-center justify-center text-[11px] font-extrabold'; el.textContent = '✕'; }
+        else if (r === state.currentRound && state.matchActive && state.phase !== 'MATCH_OVER') { el.className = 'w-5 h-5 rounded bg-emerald-500/15 border border-emerald-400/80 flex items-center justify-center'; el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>'; }
+        else el.className = 'w-5 h-5 rounded bg-white/[0.03] border border-white/15';
+        box.appendChild(el);
+      }
+    }
+    function reasonText(r) {
+      if (r.why === 'react') return null;
+      if (r.why === 'me-early') return 'FALSE START (EARLY TAP)';
+      if (r.why === 'me-fast') return 'FALSE START (< 100ms)';
+      return null;
+    }
+    function renderRoundHistory() {
+      const list = $('roundHistoryList'); list.innerHTML = '';
+      if (!state.roundResults.length && !state.matchActive) {
+        list.innerHTML = '<div class="py-2.5 flex items-center justify-between text-xs text-zinc-400"><span>Round 1: <span class="text-zinc-300">Waiting for signal...</span></span><span class="font-mono-tech text-[11px] text-zinc-500">STANDBY</span></div>';
+        return;
+      }
+      state.roundResults.forEach(r => {
+        const row = document.createElement('div'); row.className = 'py-2 flex items-center justify-between gap-2 text-xs';
+        const win = r.winner === 'PLAYER', foul = reasonText(r);
+        const mine = foul ? foul : r.playerMs ? r.playerMs + ' ms' : 'no tap';
+        const theirs = r.why === 'opp-early' ? 'FALSE START' : r.rivalMs ? r.rivalMs + ' ms' : '-';
+        row.innerHTML = '<div class="text-zinc-300"><span class="font-semibold text-white">Round ' + r.round + ':</span> You (<span class="font-mono-tech ' + (win ? 'text-emerald-300' : 'text-red-300') + '">' + esc(mine) + '</span>) vs ' + esc(oppName) + ' (<span class="font-mono-tech text-zinc-200">' + esc(theirs) + '</span>)</div>' +
+          '<span class="font-mono-tech text-[11px] font-extrabold tracking-wider px-2 py-0.5 rounded ' + (win ? 'text-emerald-400 bg-emerald-500/10' : 'text-red-400 bg-red-500/10') + '">' + (win ? 'YOU WON!' : 'RIVAL WON') + '</span>';
+        list.appendChild(row);
+      });
+      if (state.matchActive && state.phase !== 'MATCH_OVER' && state.phase !== 'SEARCH') {
+        const p = document.createElement('div'); p.className = 'py-2 flex items-center justify-between text-xs text-zinc-400';
+        p.innerHTML = '<span><span class="font-semibold text-zinc-200">Round ' + Math.min(state.currentRound, state.totalRounds) + ':</span> Waiting for reaction...</span><span class="font-mono-tech text-[11px] text-emerald-400/80">LIVE</span>';
+        list.appendChild(p);
+      }
+      list.scrollTop = list.scrollHeight;
+    }
+    const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) + ' ms avg' : '-- ms avg';
+    function updateHUD() {
+      const b = stakeVal(), live = isLive();
+      $('modeBadgeText').textContent = live ? 'LIVE MATCH · 0G CHAIN' : 'DEMO ARENA · TEST COINS';
+      $('rivalTypeLabel').textContent = live ? '0G Live Rival' : 'Bot Rival';
+      $('balanceDisplay').textContent = live
+        ? (state.liveBal === null ? '-- 0G' : state.liveBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' 0G')
+        : state.bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' CHIPS';
+      $('activeStakeLabel').textContent = fmt(b) + ' ' + unit();
+      $('potDisplay').textContent = fmt(prizeOf(b)) + ' ' + unit() + ' POT';
+      $('roundHeaderLabel').textContent = 'ROUND ' + (state.phase === 'MATCH_OVER' ? Math.max(1, state.roundResults.length) : Math.min(state.currentRound, state.totalRounds)) + ' / ' + state.totalRounds;
+      $('playerWinsTag').textContent = state.playerWins + (state.playerWins === 1 ? ' Win' : ' Wins');
+      $('rivalWinsTag').textContent = state.rivalWins + (state.rivalWins === 1 ? ' Win' : ' Wins');
+      $('matchScoreSummary').innerHTML = 'SERIES SCORE: <span class="text-emerald-400">' + state.playerWins + '</span> - <span class="text-zinc-200">' + state.rivalWins + '</span> (First to ' + need() + ')';
+      $('playerAvgDisplay').textContent = avg(state.myRTs);
+      $('rivalAvgDisplay').textContent = avg(state.oppRTs);
+      $('rivalName').textContent = (state.matchActive && !oppRevealed) ? 'Searching…' : oppName;
+      $('playerName').textContent = wallet ? 'YOU (' + wallet + ')' : 'YOU';
+      $('walletBadge').textContent = wallet || 'Connect wallet';
+      document.querySelectorAll('.format-btn').forEach(x => {
+        const on = +x.dataset.format === state.totalRounds;
+        x.className = 'format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] tracking-wider transition ' + (on ? 'font-bold bg-white/10 text-white shadow-sm' : 'font-semibold text-zinc-400 hover:text-white');
+      });
+      renderStakeChips(); renderRoundIndicators(); renderRoundHistory();
+    }
+    function idleUI() {
+      state.phase = 'IDLE';
+      $('rematchBtn').classList.add('hidden');
+      $('timerReadout').textContent = '00:000 ms';
+      setDomeVisualState('READY');
+      const live = isLive();
+      if (live && !walletFull) setActionButtonUI('', 'CONNECT WALLET', 'READY!', 'Connect your wallet to see your <span class="text-emerald-400 font-bold">0G</span> balance and play Live.');
+      else if (live && !LIVE_OK()) setActionButtonUI('state-wait', 'LIVE OPENS SOON', 'SOON', 'Live bets open once the escrow contract and game server are deployed. Switch to <span class="text-emerald-400 font-bold">Demo</span> to play now.');
+      else if (live && chainHex && chainHex !== TARGET_CHAIN.hex) setActionButtonUI('', 'START ROUND [SPACEBAR]', 'READY!', 'Your wallet will switch to <span class="text-emerald-400 font-bold">0G Chain</span> when you start.');
+      else setActionButtonUI('', 'START ROUND [SPACEBAR]', 'READY!', 'Ready up — press <span class="text-emerald-400 font-bold">START ROUND</span> or <span class="text-white font-bold">[SPACEBAR]</span>');
+      setSub('READY!', 'text-emerald-400');
+      updateHUD();
+    }
+    function clearTimers() { clearTimeout(waitT); clearTimeout(botT); clearTimeout(nextT); clearTimeout(searchT1); clearTimeout(searchT2); }
+    function resetScores() {
+      state.currentRound = 1; state.playerWins = 0; state.rivalWins = 0; state.roundResults = []; myBest = 0; oppBest = 0; state.myRTs = []; state.oppRTs = [];
+    }
+    function resetMatch() {
+      clearTimers(); resetScores(); state.matchActive = false; oppName = 'Rival'; oppRevealed = false; idleUI();
+    }
+    function setRounds(n) { state.totalRounds = n; }
+
+    // ---------- real wallet (EIP-1193 / MetaMask) ----------
+    function provider() {
+      if (window.ethereum) return window.ethereum;
+      try { if (window.parent && window.parent.ethereum) return window.parent.ethereum; } catch (e) { /* cross-origin */ }
+      try { if (window.top && window.top.ethereum) return window.top.ethereum; } catch (e) { /* cross-origin */ }
+      return null;
+    }
+    const shortAddr = a => { try { const n = window.top.OnyxIdentity && window.top.OnyxIdentity.nameFor(a); if (n) return String(n); } catch (e) { /* ignore */ } return a.slice(0, 6) + '…' + a.slice(-4); };
+    async function refreshBalance() {
+      const eth = provider(); state.liveBal = null;
+      if (!eth || !walletFull) return;
+      try {
+        chainHex = await eth.request({ method: 'eth_chainId' });
+        if (chainHex !== TARGET_CHAIN.hex) return;
+        const wei = BigInt(await eth.request({ method: 'eth_getBalance', params: [walletFull, 'latest'] }));
+        state.liveBal = Number(wei / 10n ** 14n) / 1e4;
+      } catch (e) { state.liveBal = null; }
+    }
+    async function ensureChain(eth) {
+      try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: TARGET_CHAIN.hex }] }); }
+      catch (e) {
+        if (e && (e.code === 4902 || e.code === -32603)) {
+          await eth.request({ method: 'wallet_addEthereumChain', params: [{ chainId: TARGET_CHAIN.hex, chainName: TARGET_CHAIN.name, nativeCurrency: { name: TARGET_CHAIN.symbol, symbol: TARGET_CHAIN.symbol, decimals: 18 }, rpcUrls: TARGET_CHAIN.rpc, blockExplorerUrls: [TARGET_CHAIN.explorer] }] });
+        } else throw e;
+      }
+    }
+    async function setAccount(addr) {
+      walletFull = addr || null; wallet = addr ? shortAddr(addr) : null;
+      await refreshBalance(); if (state.phase === 'IDLE') idleUI(); else updateHUD();
+    }
+    async function connect() {
+      const eth = provider();
+      if (!eth) return modal('No wallet found', ['Install MetaMask (or another browser wallet), then reload this page and tap Connect wallet again.'], 'Okay');
+      try {
+        const accts = await eth.request({ method: 'eth_requestAccounts' });
+        await ensureChain(eth); await setAccount(accts && accts[0]);
+      } catch (e) {
+        if (e && e.code === 4001) return;
+        modal('Could not connect', [(e && e.message) ? e.message : 'The wallet request failed.'], 'Okay');
+      }
+    }
+    function wireWallet() {
+      const eth = provider(); if (!eth) return;
+      eth.request({ method: 'eth_accounts' }).then(a => { if (a && a[0]) setAccount(a[0]); }).catch(() => {});
+      if (eth.on) {
+        eth.on('accountsChanged', a => setAccount(a && a[0]));
+        eth.on('chainChanged', () => refreshBalance().then(() => { if (state.phase === 'IDLE') idleUI(); else updateHUD(); }));
+      }
+    }
+
+    // ---------- DEMO match (test coins, bot rival) ----------
+    function startMatch() {
+      if (state.matchActive) return;
+      if (isLive()) {
+        if (!walletFull) return connect();
+        if (!LIVE_OK()) return modal('Live bets open soon', ['The escrow contract and game server are not deployed yet. Use Demo mode to play for now.'], 'Okay');
+        return liveFind();
+      }
+      const b = stakeVal();
+      if (state.bal < b) {
+        setActionButtonUI('state-foul', 'NOT ENOUGH COINS', 'NO FUNDS', '<span class="text-red-400 font-bold">Not enough coins for this stake.</span> Pick a smaller one or tap your balance for free test coins.');
+        playTone('foul'); return;
+      }
+      state.bal = Math.round((state.bal - b) * 100) / 100; saveBal();
+      resetScores(); state.matchActive = true; state.phase = 'SEARCH';
+      oppName = NAMES[Math.floor(Math.random() * NAMES.length)];
+      oppRevealed = false;
+      setDomeVisualState('WAIT'); setSub('SEARCHING', 'text-amber-400');
+      setActionButtonUI('state-wait', 'FINDING OPPONENT…', 'SEARCHING', 'Finding opponent…');
+      playTone('arm'); updateHUD();
+      searchT1 = setTimeout(() => { oppRevealed = true; updateHUD(); setActionButtonUI('state-wait', 'OPPONENT FOUND', 'MATCHED', '<span class="text-emerald-400 font-bold">Opponent found:</span> ' + esc(oppName)); }, 1800);
+      searchT2 = setTimeout(beginRound, 3200);
+    }
+    function beginRound() {
+      if (!state.matchActive) return;
+      clearTimeout(waitT); clearTimeout(botT);
+      state.phase = 'WAITING';
+      $('timerReadout').textContent = '00:000 ms';
+      setSub('WAIT...', 'text-amber-400'); setDomeVisualState('WAIT'); playTone('arm');
+      setActionButtonUI('state-wait', 'WAIT FOR GREEN... [HOLD]', 'WAIT...', 'WAIT... HOLD STEADY... <span class="text-amber-300 font-bold">DO NOT TAP YET!</span>');
+      updateHUD();
+      if (isLive() || SRV) return;                            // live: the server decides when the lamp turns green
+      const d = rand(1600, 4800);
+      botRT = Math.round(215 + Math.random() * 170 + (Math.random() < 0.2 ? 70 : 0));
+      waitT = setTimeout(demoGo, d);
+      if (Math.random() < 0.05) botT = setTimeout(() => resolveRound('me', 0, 0, 'opp-early'), d * (0.35 + Math.random() * 0.5));
+    }
+    function showGreen() {
+      state.phase = 'GREEN'; state.greenTimestamp = performance.now();
+      setSub('GO! TAP!', 'text-emerald-300'); setDomeVisualState('GREEN'); playTone('green');
+      setActionButtonUI('state-go', 'TAP NOW! [SPACEBAR]', 'GO! TAP!', 'WAIT... <span class="text-emerald-400 font-extrabold">GREEN! REACT NOW!</span> or <span class="text-white font-bold">GO! TAP!</span>');
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+    function demoGo() {
+      if (state.phase !== 'WAITING') return;
+      clearTimeout(botT); showGreen();
+      botT = setTimeout(() => resolveRound('opp', 0, botRT, 'react'), botRT);
+    }
+    function handlePlayerReaction() {
+      if (SRV) {                                              // lobby live round: the game server judges the press
+        if (state.phase !== 'WAITING' && state.phase !== 'GREEN') return;
+        depressPuckAnimation(); window.parent.vaultSend({ t: 'pick', value: 0 });
+        playTone(state.phase === 'GREEN' ? 'tap' : 'foul');
+        if (state.phase === 'GREEN') $('timerReadout').textContent = formatMsReadout(Math.round(performance.now() - state.greenTimestamp));
+        state.phase = 'TAPPED'; setSub('SENT', 'text-amber-400'); $('mainActionText').textContent = 'WAITING FOR RESULT';
+        return;
+      }
+      depressPuckAnimation();
+      const ph = state.phase;
+      if (ph === 'IDLE') { startMatch(); return; }
+      if (ph === 'MATCH_OVER') { resetMatch(); return; }
+      if (isLive()) {
+        if (ph === 'WAITING') { sendWS({ t: 'tap' }); state.phase = 'EARLY'; playTone('foul'); }
+        else if (ph === 'GREEN') {
+          const rt = Math.round(performance.now() - state.greenTimestamp);
+          sendWS({ t: 'tap' }); state.phase = 'TAPPED'; $('timerReadout').textContent = formatMsReadout(rt); playTone('tap');
+        }
+        return;
+      }
+      if (ph === 'WAITING') { playTone('foul'); resolveRound('opp', 0, 0, 'me-early'); return; }
+      if (ph === 'GREEN') {
+        const rt = Math.round(performance.now() - state.greenTimestamp);
+        $('timerReadout').textContent = formatMsReadout(rt);
+        if (rt < 100) { playTone('foul'); resolveRound('opp', 0, 0, 'me-fast'); }
+        else { playTone('tap'); if (rt < botRT) resolveRound('me', rt, botRT, 'react'); else resolveRound('opp', rt, botRT, 'react'); }
+      }
+    }
+    function describeRound(r) {
+      if (r.why === 'react' && r.winner === 'me') return '<span class="text-emerald-400 font-bold">YOU WON ROUND!</span> ' + r.my + ' ms vs ' + esc(oppName) + ' ' + r.opp + ' ms';
+      if (r.why === 'react') return '<span class="text-amber-300 font-bold">RIVAL FASTER!</span> ' + (r.my ? 'Your ' + r.my + ' ms vs ' : '') + esc(oppName) + ' ' + r.opp + ' ms';
+      if (r.why === 'me-early') return '<span class="text-red-400 font-bold">FALSE START (EARLY TAP)!</span> Point awarded to ' + esc(oppName) + '.';
+      if (r.why === 'me-fast') return '<span class="text-red-400 font-bold">FALSE START (&lt; 100ms)!</span> Point awarded to ' + esc(oppName) + '.';
+      return '<span class="text-emerald-400 font-bold">' + esc(oppName) + ' jumped the signal!</span> Point to you.';
+    }
+    // winner: 'me' | 'opp'; why: react | me-early | me-fast | opp-early
+    function resolveRound(winner, myRT, oppRT, why, srv) {
+      if (!srv && state.phase !== 'WAITING' && state.phase !== 'GREEN' && state.phase !== 'EARLY' && state.phase !== 'TAPPED') return;
+      state.phase = 'BETWEEN'; clearTimeout(waitT); clearTimeout(botT);
+      if (srv) { state.playerWins = srv.me; state.rivalWins = srv.opp; } else if (winner === 'me') state.playerWins++; else state.rivalWins++;
+      if (winner === 'me') { if (myRT && (!myBest || myRT < myBest)) myBest = myRT; }
+      else { if (why === 'react' && oppRT && (!oppBest || oppRT < oppBest)) oppBest = oppRT; }
+      if (why === 'react') { if (myRT) state.myRTs.push(myRT); if (oppRT) state.oppRTs.push(oppRT); }
+      const rec = { round: state.currentRound, my: myRT, opp: oppRT, winner, why };
+      state.roundResults.push({ round: rec.round, playerMs: myRT, rivalMs: oppRT, winner: winner === 'me' ? 'PLAYER' : 'RIVAL', why });
+      const bad = why !== 'react';
+      if (winner === 'me') { setDomeVisualState('READY'); setSub('YOU WON!', 'text-emerald-400'); }
+      else { setDomeVisualState('FOUL'); setSub(bad ? 'FALSE START!' : 'TOO SLOW', bad ? 'text-red-400' : 'text-amber-400'); }
+      if (!isLive()) $('timerReadout').textContent = why === 'react' && myRT ? formatMsReadout(myRT) : $('timerReadout').textContent;
+      setActionButtonUI(winner === 'me' ? '' : (bad ? 'state-foul' : 'state-wait'), 'NEXT ROUND STARTING…', $('domeSubStatus').textContent, describeRound(rec));
+      if (navigator.vibrate) navigator.vibrate(winner === 'me' ? [15, 30, 15] : 40);
+      state.currentRound++;
+      updateHUD();
+      if (isLive()) return;                                    // live: the server runs the next round and the result
+      nextT = setTimeout(() => { if (state.playerWins >= need() || state.rivalWins >= need()) finishDemo(); else beginRound(); }, 1900);
+    }
+    function recordHistory(res, net) {
+      hist.unshift({ t: Date.now(), mode: isLive() ? 'live' : 'demo', bet: stakeVal(), rounds: state.totalRounds, res, me: state.playerWins, ot: state.rivalWins, best: myBest, opp: isLive() ? 'Rival' : oppName, net });
+      hist = hist.slice(0, 50); LS.set('rd_hist', hist);
+    }
+    function finishDemo() {
+      state.phase = 'MATCH_OVER'; state.matchActive = false;
+      const b = stakeVal(), prize = prizeOf(b), won = state.playerWins > state.rivalWins;
+      if (won) {
+        state.bal = Math.round((state.bal + prize) * 100) / 100; saveBal(); recordHistory('win', prize - b);
+        playTone('win'); setDomeVisualState('GREEN'); setSub('VICTORY!', 'text-emerald-300');
+        setActionButtonUI('state-go', 'MATCH WON! PLAY AGAIN', 'VICTORY!', '<span class="text-emerald-400 font-extrabold">MATCH VICTORY!</span> You won ' + state.playerWins + ' rounds to ' + state.rivalWins + '. +' + fmt(prize) + ' coins credited (fee ' + fmt(b * 2 - prize) + ').');
+      } else {
+        recordHistory('lose', -b); setDomeVisualState('FOUL'); setSub('DEFEAT', 'text-red-400');
+        setActionButtonUI('state-foul', 'DEFEAT · REMATCH [SPACE]', 'DEFEAT', '<span class="text-red-400 font-bold">' + esc(oppName) + '</span> won ' + state.rivalWins + ' rounds to ' + state.playerWins + '. You lost ' + fmt(b) + ' coins.');
+      }
+      $('rematchBtn').classList.remove('hidden'); updateHUD();
+    }
+
+    // ================= LIVE: SkillEscrow + game server on 0G Mainnet =================
+    const SEL = { create: '0xee192d13', join: '0x9cfc4b45', leave: '0x779db573', settle: '0x9abe08e6', refund: '0x40916052', rooms: '0x1bae0ac8', next: '0x07a52cab', players: '0xa597b14d', minS: '0x375b3c0a', maxS: '0xea1b28e0', paused: '0x5c975abb' };
+    const TOP_CREATED = '0x874e90e1c61ed06427eedc09d3d41c785c5ef482e9a5f18121ccb8cb85348390';
+    const w32 = n => BigInt(n).toString(16).padStart(64, '0');
+    const lcs = s => String(s).toLowerCase();
+    const addrOf = x => '0x' + x.toString(16).padStart(40, '0');
+    const stakeWei = () => BigInt(Math.round(stakeVal() * 100)) * 10n ** 16n;
+    const rpc = (method, params) => provider().request({ method, params });
+    const ethCall = data => rpc('eth_call', [{ to: ESCROW, data }, 'latest']);
+    const words = h => (String(h).slice(2).match(/.{64}/g) || []).map(x => BigInt('0x' + x));
+    const hexOf = s => Array.from(new TextEncoder().encode(s), b => b.toString(16).padStart(2, '0')).join('');
+    async function readRoom(id) { const w = words(await ethCall(SEL.rooms + w32(id))); return { stake: w[0], lockedAt: Number(w[1]), game: Number(w[2]), size: Number(w[3]), status: Number(w[4]) }; }
+    async function readPlayers(id) { const w = words(await ethCall(SEL.players + w32(id))); return w.slice(2, 2 + Number(w[1])).map(addrOf); }
+    async function sendTx(data, value) {
+      const tx = { from: walletFull, to: ESCROW, data }; if (value) tx.value = '0x' + value.toString(16);
+      const h = await rpc('eth_sendTransaction', [tx]);
+      for (let i = 0; i < 240; i++) {
+        const r = await rpc('eth_getTransactionReceipt', [h]);
+        if (r) { if (r.status !== '0x1') throw new Error('The transaction failed on chain.'); return r; }
+        await sleepMs(700);
+      }
+      throw new Error('The transaction is taking too long. Check your wallet.');
+    }
+    const SK = { lsKey: 'sk_rd_room', gameId: () => ({ 1: 5, 3: 6, 5: 7 })[state.totalRounds], size: () => 2 };
+    async function findOpenRoom() {
+      const next = Number(words(await ethCall(SEL.next))[0]), ids = [];
+      for (let i = next - 1; i >= Math.max(1, next - 80); i--) ids.push(i);
+      const rs = await Promise.all(ids.map(id => readRoom(id).then(r => ({ id, ...r })).catch(() => null)));
+      const want = rs.filter(r => r && r.status === 1 && r.game === SK.gameId() && r.size === SK.size() && r.stake === stakeWei());
+      let best = null, bestN = -1;
+      for (const r of want) {
+        const ps = await readPlayers(r.id);
+        if (ps.includes(lcs(walletFull))) return { id: r.id, mine: true };
+        if (ps.length > bestN) { best = { id: r.id, mine: false }; bestN = ps.length; }
+      }
+      return best;
+    }
+    function liveAction(label, fn) {
+      const b = $('liveActionBtn'); b.textContent = label; b.classList.remove('hidden');
+      b.onclick = async () => { b.classList.add('hidden'); try { await fn(); } catch (e) { if (!(e && e.code === 4001)) modal('Failed', [(e && e.message) || String(e)], 'Okay'); } };
+    }
+    function hideActions() { $('liveActionBtn').classList.add('hidden'); }
+    function matchSay(t) { if (state.phase === 'SEARCH') { $('statusPromptText').textContent = t; $('mainActionText').textContent = t.length > 28 ? 'WAITING…' : t.toUpperCase(); } }
+    function leaveLive() { if (L) { L.dead = true; try { L.ws && L.ws.close(); } catch (e) { /* ignore */ } } L = null; hideActions(); resetMatch(); }
+    async function liveResume() {
+      const s = LS.get(SK.lsKey, null);
+      if (!s || !LIVE_OK() || !walletFull || lcs(s.wallet) !== lcs(walletFull)) return false;
+      try {
+        await ensureChain(provider()); const r = await readRoom(s.id);
+        if (r.status === 1 || r.status === 2) { state.stakeIndex = Math.max(0, STAKES.live.indexOf(s.bet)); setRounds(s.rounds); liveEnter({ id: s.id, mine: true }); return true; }
+      } catch (e) { return false; }
+      LS.set(SK.lsKey, null); return false;
+    }
+    async function liveFind() {
+      const eth = provider(); if (!eth || !walletFull) return connect();
+      state.matchActive = true; state.phase = 'SEARCH'; setActionButtonUI('state-wait', 'CHECKING…', 'SEARCHING', 'Checking the contract…'); updateHUD();
+      try {
+        await ensureChain(eth); await refreshBalance();
+        if (await liveResume()) return;
+        if (BigInt(await ethCall(SEL.paused)) !== 0n) { leaveLive(); return modal('Paused', ['New rooms are paused for now. Please try again later.'], 'Okay'); }
+        const s = stakeWei();
+        if (s < BigInt(await ethCall(SEL.minS)) || s > BigInt(await ethCall(SEL.maxS))) { leaveLive(); return modal('Stake not allowed', ['This stake is outside the limits set on the contract right now. Pick another.'], 'Okay'); }
+        if (state.liveBal !== null && state.liveBal < stakeVal() + 0.002) { leaveLive(); return modal('Not enough 0G', ['You need your stake plus a little 0G for gas.'], 'Okay'); }
+        const f = await findOpenRoom();
+        liveEnter(f);
+        if (!f || !f.mine) await liveJoin();
+      } catch (e) { leaveLive(); if (!(e && e.code === 4001)) modal('Could not reach the contract', [(e && e.message) || String(e)], 'Okay'); }
+    }
+    function liveEnter(f) {
+      if (L) { L.dead = true; try { L.ws && L.ws.close(); } catch (e) { /* ignore */ } }
+      L = { id: f ? f.id : null, joined: !!(f && f.mine), tick: 0, dead: false, ws: null, finished: false, players: [], tries: 0 };
+      resetScores(); state.matchActive = true; state.phase = 'SEARCH'; oppName = 'Rival'; oppRevealed = false;
+      setDomeVisualState('WAIT'); setSub('SEARCHING', 'text-amber-400');
+      setActionButtonUI('state-wait', 'CONFIRM IN WALLET…', 'SEARCHING', 'Confirm in your wallet…');
+      updateHUD(); hideActions(); liveLoop(L);
+    }
+    async function liveLoop(l) { while (L === l && !l.dead) { try { await liveTick(l); } catch (e) { /* network hiccup, try again */ } await sleepMs(1200); } }
+    async function liveTick(l) {
+      l.tick++;
+      let r = null, ps = [];
+      if (l.id) { r = await readRoom(l.id); ps = await readPlayers(l.id); }
+      if (L !== l) return;
+      l.players = ps; if (ps.includes(lcs(walletFull))) l.joined = true;
+      if (!l.joined && (!r || r.status !== 1)) { if (l.tick % 4 === 1) { const f = await findOpenRoom(); if (L === l) l.id = f ? f.id : null; } return; }
+      if (!r) return;
+      hideActions();
+      if (r.status === 1) {
+        if (l.joined && state.phase === 'SEARCH') {
+          matchSay('Joined. Waiting for players… ' + ps.length + ' / ' + r.size);
+          liveAction('Leave room and get my stake back', async () => { await sendTx(SEL.leave + w32(l.id), 0n); LS.set(SK.lsKey, null); leaveLive(); await refreshBalance(); updateHUD(); });
+        }
+        return;
+      }
+      if (r.status === 2) {
+        if (!l.ws && !l.finished) { matchSay('Room full. Connecting to the game server…'); const o = ps.find(p => p !== lcs(walletFull)); if (o) { oppName = shortAddr(o); oppRevealed = true; updateHUD(); } connectWS(l); }
+        if (Date.now() / 1000 > r.lockedAt + 45 * 60 + 30) liveAction('Refund stuck room', () => sendTx(SEL.refund + w32(l.id), 0n));
+        return;
+      }
+      l.dead = true; LS.set(SK.lsKey, null);   // settled or cancelled
+      if (!l.finished) { await refreshBalance(); L = null; resetMatch(); modal('Room closed', [r.status === 3 ? 'This room already finished.' : 'This room was cancelled and the stakes were refunded.'], 'Okay'); }
+    }
+    async function liveJoin() {
+      if (!L || L.joined) return;
+      const s = stakeWei(); let err = null;
+      for (let a = 0; a < 3; a++) {
+        try {
+          let id = L.id, rc;
+          if (id) rc = await sendTx(SEL.join + w32(id), s);
+          else { rc = await sendTx(SEL.create + w32(SK.gameId()) + w32(SK.size()), s); const lg = rc.logs.find(x => x.topics[0] === TOP_CREATED && lcs(x.address) === lcs(ESCROW)); id = Number(BigInt(lg.topics[1])); }
+          L.id = id; L.joined = true; LS.set(SK.lsKey, { id, wallet: walletFull, bet: stakeVal(), rounds: state.totalRounds });
+          matchSay('Joined. Waiting for players…'); await refreshBalance(); updateHUD(); return;
+        } catch (e) {
+          err = e; if (e && e.code === 4001) break;
+          try { const f = await findOpenRoom(); L.id = f ? f.id : null; } catch (x) { /* ignore */ }   // the room probably filled under us
+        }
+      }
+      leaveLive();
+      if (!(err && err.code === 4001)) modal('Could not join', [(err && err.message) || 'Please try again.'], 'Okay');
+    }
+    function connectWS(l) {
+      if (l.ws || l.dead) return;
+      const sock = new WebSocket(SERVER); l.ws = sock;
+      const joinMsg = () => sock.readyState === 1 && sock.send(JSON.stringify({ t: 'join', roomId: l.id }));
+      sock.onmessage = async ev => {
+        let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (l.dead) return;
+        if (m.t === 'challenge') {
+          try {
+            const msg = 'Onyx Capital login\nNonce: ' + m.nonce + '\nAddress: ' + lcs(walletFull);
+            const sig = await rpc('personal_sign', ['0x' + hexOf(msg), walletFull]);
+            sock.send(JSON.stringify({ t: 'hello', addr: lcs(walletFull), sig }));
+          } catch (e) { matchSay('Login cancelled. Reload and try again.'); }
+        } else if (m.t === 'ready') joinMsg();
+        else if (m.t === 'wait') setTimeout(joinMsg, 1000);
+        else if (m.t === 'error') matchSay('Server: ' + m.error);
+        else if (m.t === 'result') onLiveResult(l, m);
+        else if (m.t === 'settled') { refreshBalance().then(updateHUD); }
+        else onLiveMsg(l, m);
+      };
+      sock.onclose = () => { l.ws = null; if (!l.dead && !l.finished && l.tries++ < 20) setTimeout(() => connectWS(l), 1500); };
+    }
+    function sendWS(o) { if (L && L.ws && L.ws.readyState === 1) L.ws.send(JSON.stringify(o)); }
+    function onLiveMsg(l, m) {
+      const mine = lcs(walletFull);
+      if (m.t === 'start') {
+        resetScores(); state.matchActive = true; state.phase = 'BETWEEN';
+        const o = (m.players || []).find(p => lcs(p) !== mine); if (o) { oppName = shortAddr(o); } oppRevealed = true;
+        $('timerReadout').textContent = '00:000 ms'; setDomeVisualState('READY'); setSub('GET READY', 'text-emerald-400');
+        setActionButtonUI('', 'GET READY…', 'GET READY', '<span class="text-emerald-400 font-bold">Match started</span> vs ' + esc(oppName) + '. Hold steady.'); updateHUD();
+      } else if (m.t === 'phase' && m.kind === 'react' && m.state === 'wait') {
+        beginRound();
+      } else if (m.t === 'phase' && m.kind === 'react' && m.state === 'go') {
+        if (state.phase === 'WAITING') showGreen();
+      } else if (m.t === 'falsestart') {
+        if (m.addr === mine) { setSub('FALSE START', 'text-red-400'); setDomeVisualState('FOUL'); }
+        else { setSub('RIVAL JUMPED', 'text-emerald-400'); $('statusPromptText').innerHTML = '<span class="text-emerald-400 font-bold">' + esc(oppName) + ' jumped the signal!</span>'; }
+      } else if (m.t === 'round') {
+        if (m.void) { state.phase = 'BETWEEN'; setDomeVisualState('READY'); setSub('VOID', 'text-zinc-300'); setActionButtonUI('', 'ROUND VOID…', 'VOID', 'Round void, we go again'); return; }
+        const won = m.winner === mine, my = m.times && m.times[mine], ot = m.times && Object.entries(m.times).find(([a]) => a !== mine), oppRT = ot ? ot[1] : null;
+        const react = m.reason === 'faster' || m.reason === 'no tap';
+        const why = react ? 'react' : (won ? 'opp-early' : 'me-early');
+        const meW = m.wins[mine] || 0, oppW = Object.entries(m.wins).filter(([a]) => a !== mine).reduce((t, [, v]) => t + v, 0);
+        resolveRound(won ? 'me' : 'opp', my || 0, oppRT || 0, why, { me: meW, opp: oppW });
+      }
+    }
+    function onLiveResult(l, m) {
+      if (l.finished) return; l.finished = true; LS.set(SK.lsKey, null);
+      const draw = /^0x0{40}$/.test(m.winner), win = lcs(m.winner) === lcs(walletFull);
+      const b = stakeVal(), prize = prizeOf(b);
+      state.phase = 'MATCH_OVER'; state.matchActive = false;
+      if (draw) { recordHistory('tie', 0); setDomeVisualState('READY'); setSub('DRAW', 'text-zinc-300'); setActionButtonUI('', 'DRAW · REMATCH [SPACE]', 'DRAW', 'Draw. Your stake of ' + fmt(b) + ' 0G is being returned.'); }
+      else if (win) { recordHistory('win', prize - b); playTone('win'); setDomeVisualState('GREEN'); setSub('VICTORY!', 'text-emerald-300'); setActionButtonUI('state-go', 'MATCH WON! PLAY AGAIN', 'VICTORY!', '<span class="text-emerald-400 font-extrabold">MATCH VICTORY!</span> ' + (m.detail ? 'You won ' + state.playerWins + ' rounds to ' + state.rivalWins + '. ' : 'Your opponent did not show up. ') + fmt(prize) + ' 0G is being sent to your wallet (fee ' + fmt(b * 2 - prize) + ').'); }
+      else { recordHistory('lose', -b); setDomeVisualState('FOUL'); setSub('DEFEAT', 'text-red-400'); setActionButtonUI('state-foul', 'DEFEAT · REMATCH [SPACE]', 'DEFEAT', '<span class="text-red-400 font-bold">' + esc(oppName) + '</span> won ' + state.rivalWins + ' rounds to ' + state.playerWins + '. You lost ' + fmt(b) + ' 0G.'); }
+      $('rematchBtn').classList.remove('hidden'); updateHUD();
+      const settleData = SEL.settle + w32(l.id) + w32(BigInt(m.winner)) + w32(96) + w32(65) + m.sig.slice(2).padEnd(192, '0');
+      (async () => {                                   // the server settles for you when it can; if it has not after 7s, the winner does it
+        await sleepMs(7000);
+        try { const r = await readRoom(l.id); if (r.status === 2 && (win || draw)) await sendTx(settleData, 0n); } catch (e) { /* the server or another player settled */ }
+        await refreshBalance(); updateHUD(); await sleepMs(6000); await refreshBalance(); updateHUD();
+      })();
+    }
+
+    // ---------- events ----------
+    $('mainActionBtn').addEventListener('pointerdown', e => { e.preventDefault(); handlePlayerReaction(); });
+    $('leftPuckHitbox').addEventListener('pointerdown', e => { e.preventDefault(); handlePlayerReaction(); });
+    canvas.addEventListener('pointerdown', e => { if (state.phase === 'WAITING' || state.phase === 'GREEN') { e.preventDefault(); handlePlayerReaction(); } });
+    window.addEventListener('keydown', e => {
+      if (e.code !== 'Space') return;
+      if (!$('modal').classList.contains('hidden')) return;
+      e.preventDefault(); if (e.repeat) return; handlePlayerReaction();
+    });
+    document.querySelectorAll('.format-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (state.matchActive) return;
+      setRounds(parseInt(btn.dataset.format, 10)); playTone('arm'); resetMatch();
+    }));
+    $('modeToggleBtn').addEventListener('click', () => {
+      if (state.matchActive) return;
+      state.isLiveMode = !state.isLiveMode; state.stakeIndex = state.isLiveMode ? 0 : 2; playTone('arm'); resetMatch();
+      if (state.isLiveMode) {
+        if (LIVE_OK() && walletFull) liveResume();
+        else if (!LIVE_OK()) modal('Live mode', ['Live mode uses your real wallet. Connect it with the wallet button at the top to see your balance.', 'Live bets open once the escrow contract and game server are deployed. Until then, switch back to Demo to play with test coins.'], 'Okay');
+      }
+    });
+    $('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      $('soundOnIcon').classList.toggle('hidden', !state.soundEnabled); $('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+    });
+    $('rematchBtn').addEventListener('click', () => { playTone('arm'); resetMatch(); });
+    $('walletPill').addEventListener('click', () => { if (!walletFull) connect(); });
+    $('balancePill').addEventListener('click', () => {
+      if (isLive() || state.matchActive) return;
+      if (state.bal < stakeVal()) { state.bal = 100; saveBal(); playTone('arm'); idleUI(); }
+    });
+    $('histBtn').addEventListener('click', showHistory);
+    $('helpBtn').addEventListener('click', howTo);
+    $('modalOk').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); 
+});
+    window.addEventListener('resize', onWindowResize);
+
+    var SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    window.onload = function () {
+      init3DHardware(); onWindowResize(); setDomeVisualState('READY');
+      idleUI(); animateLoop(); wireWallet();
+      if (SRV) {                                            // opened from the live lobby
+        ['modeToggleBtn', 'stakeChipsContainer'].forEach(function (id) { var x = $(id); if (x) x.style.display = 'none'; });
+        window.liveMsg = function (m, me) {
+          if (m.t === 'go' && state.phase === 'WAITING') showGreen();
+          if (m.t !== 'round') return;
+          state.totalRounds = m.rounds; state.currentRound = m.round;
+          state.playerWins = m.history.filter(function (w) { return w === me; }).length;
+          state.rivalWins = m.history.filter(function (w) { return w && w !== me; }).length;
+          state.roundResults = m.history.map(function (w, i) { return { round: i + 1, winner: w === me ? 'PLAYER' : 'RIVAL' }; });
+          if (!m.ended) { state.matchActive = true; beginRound(); return; }
+          var last = m.history[m.history.length - 1];
+          state.phase = 'TAPPED'; setDomeVisualState('WAIT'); setSub('ROUND OVER', 'text-amber-400');
+          $('mainActionText').textContent = last === me ? 'YOU TOOK THE ROUND' : last ? 'RIVAL TOOK THE ROUND' : 'NO WINNER';
+          updateHUD();
+        };
+        ['connectBtn', 'walletBtn', 'balanceBtn', 'soundBtn', 'histBtn', 'rematchBtn'].forEach(function (id) { var x = $(id); if (x && id !== 'soundBtn') x.style.display = 'none'; });
+        document.querySelectorAll('[data-format]').forEach(function (b) { b.style.pointerEvents = 'none'; });
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+        while ((n = walker.nextNode())) if (n.nodeValue.indexOf('Bot Rival') > -1) n.nodeValue = n.nodeValue.replace('Bot Rival', 'Live rival');
+        oppName = 'Rival'; oppRevealed = true;
+        state.matchActive = true; beginRound(); window.parent.liveReady();
+      } else if (!LS.get('rd_seen', false)) { howTo(); LS.set('rd_seen', true); }
+    };
+
+  </script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

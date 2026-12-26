@@ -1,0 +1,7 @@
+[build]
+  publish = "host-site"
+  functions = "netlify/functions"
+[[redirects]]
+  from = "/api/send"
+  to = "/.netlify/functions/send"
+  status = 200

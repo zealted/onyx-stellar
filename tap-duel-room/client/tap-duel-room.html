@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tap Duel Room (0G testnet)</title>
+<style>
+  :root { --bg:#0b0713; --card:#150e24; --line:#2a1d44; --txt:#e9e2f7; --mut:#9487b0; --v:#a855f7; --v2:#7c3aed; --ok:#34d399; --bad:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:env(safe-area-inset-top) 12px 40px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:10px; padding:14px 0; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; flex:1; }
+  .badge { background:#3b1d6e; color:#d8b4fe; border:1px solid var(--v2); border-radius:99px; padding:2px 10px; font-size:12px; font-weight:600; }
+  .banner { background:#2a1a0a; border:1px solid #6b4a14; color:#f5d08a; border-radius:10px; padding:8px 12px; font-size:13px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:14px; margin:0 0 10px; color:var(--mut); text-transform:uppercase; letter-spacing:.06em; }
+  button { background:var(--v2); color:#fff; border:0; border-radius:10px; padding:10px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--v); } button:disabled { opacity:.45; cursor:not-allowed; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--txt); }
+  input { background:#0f0a1c; border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:9px 10px; font:inherit; width:100%; }
+  label { display:block; font-size:12px; color:var(--mut); margin-bottom:4px; }
+  .row { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; } .row > div { flex:1; min-width:110px; }
+  .room { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .room:first-of-type { border-top:0; } .mut { color:var(--mut); font-size:13px; } .mono { font-family:ui-monospace,Menlo,monospace; }
+  #tap { width:100%; height:190px; font-size:34px; border-radius:20px; background:radial-gradient(circle at 50% 35%,var(--v),var(--v2)); user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  #tap:active:not(:disabled) { transform:scale(.97); }
+  .big { font-size:44px; font-weight:800; text-align:center; margin:6px 0; }
+  .bar { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:13px; }
+  .bar .nm { width:92px; flex:none; overflow:hidden; text-overflow:ellipsis; } .bar .tr { flex:1; height:12px; background:#0f0a1c; border-radius:6px; overflow:hidden; }
+  .bar .fl { height:100%; background:var(--v); width:0; transition:width .12s; } .bar.me .fl { background:var(--ok); } .bar .ct { width:34px; text-align:right; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#4b3a6e; margin-right:5px; } .dot.on { background:var(--ok); }
+  .hide { display:none !important; } #msg { min-height:20px; font-size:13px; } .err { color:var(--bad); } .good { color:var(--ok); }
+  a { color:#c4a1ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚡ Tap Duel Room</h1><span class="badge">0G TESTNET</span>
+    <button id="btnConnect">Connect wallet</button>
+  </header>
+  <div class="banner">Testnet only. Test tokens have no value and nothing here pays out real money. Real stakes need legal clearance and a contract audit first.</div>
+  <div id="msg" class="mut"></div>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="hide">
+    <div class="card">
+      <h2>Create a room</h2>
+      <div class="row">
+        <div><label>Players (2-20)</label><input id="size" type="number" min="2" max="20" value="2"></div>
+        <div><label>Stake each (<span class="sym">0G</span>)</label><input id="stake" type="number" step="0.001" value="0.001"></div>
+        <div style="flex:none"><button id="btnCreate">Create + stake</button></div>
+      </div>
+      <div class="mut" id="limits" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><h2>Open rooms</h2><div id="openRooms" class="mut">Loading…</div></div>
+    <div class="card"><h2>My active rooms</h2><div id="myRooms" class="mut">None</div></div>
+    <div class="card hide" id="pendingCard"><h2>Pending payout</h2><div class="row"><div id="pendingTxt"></div><div style="flex:none"><button id="btnWithdraw">Withdraw</button></div></div></div>
+  </section>
+
+  <!-- ROOM -->
+  <section id="arena" class="hide">
+    <div class="card">
+      <h2>Room <span id="rid"></span> · <span id="rinfo"></span></h2>
+      <div id="status" class="big">…</div>
+      <button id="tap" disabled>TAP!</button>
+      <div class="mut" style="margin-top:8px;text-align:center">Click / tap the button, or press <b>Space</b>. Max ~14 taps per second count.</div>
+    </div>
+    <div class="card"><h2>Players</h2><div id="board"></div></div>
+    <div class="card hide" id="resultCard"><h2>Result</h2><div id="resultTxt"></div>
+      <div class="row" style="margin-top:10px"><button id="btnSettle" class="hide">Submit result on-chain myself</button><button id="btnRefund" class="hide ghost">Refund (no result after 45 min)</button><button id="btnLeave" class="hide ghost">Leave room</button><button id="btnBack" class="ghost">Back to lobby</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="../vendor/ethers-6.13.4.umd.js"></script>
+<script>
+(() => {
+'use strict';
+/* ---------------------------------------------------------------- CONFIG: fill in after `npm run deploy` and hosting the server */
+const CFG = {
+  chainId: 16602, chainHex: '0x40da', name: '0G-Galileo-Testnet', symbol: '0G',
+  rpc: 'https://evmrpc-testnet.0g.ai', explorer: 'https://chainscan-galileo.0g.ai',
+  escrow: '',                    // SkillEscrow address on Galileo
+  ws: '',                        // game server, e.g. wss://tapduel.yourdomain.com
+  gameLabel: 1,                  // must match the server's GAME_LABEL
+};
+// local testing only: ?escrow=0x..&ws=ws://localhost:8080 (ignored on any other host so a link can't point you at someone else's contract)
+if (['localhost', '127.0.0.1'].includes(location.hostname)) { const q = new URLSearchParams(location.search); if (q.get('escrow')) CFG.escrow = q.get('escrow'); if (q.get('ws')) CFG.ws = q.get('ws'); if (q.get('rpc')) CFG.rpc = q.get('rpc'); }
+
+const ABI = [
+  'function rooms(uint256) view returns (uint256 stake, uint64 lockedAt, uint8 game, uint8 size, uint8 status, uint16 feeBps)',
+  'function playersOf(uint256) view returns (address[])', 'function nextRoomId() view returns (uint256)',
+  'function minStake() view returns (uint256)', 'function maxStake() view returns (uint256)', 'function paused() view returns (bool)',
+  'function pending(address) view returns (uint256)', 'function SETTLE_TIMEOUT() view returns (uint64)',
+  'function createRoom(uint8 game, uint8 size) payable returns (uint256)', 'function joinRoom(uint256 id) payable',
+  'function leaveRoom(uint256 id)', 'function settle(uint256 id, address winner, bytes sig)', 'function refundStuck(uint256 id)', 'function withdraw()',
+  'event RoomCreated(uint256 indexed id, uint8 game, uint8 size, uint256 stake, address indexed creator)',
+  'event RoomSettled(uint256 indexed id, address indexed winner, uint256 payout, uint256 fee)', 'event RoomRefunded(uint256 indexed id, bool byDraw)',
+];
+const ST = { None: 0, Open: 1, Locked: 2, Settled: 3, Cancelled: 4 };
+const $ = (id) => document.getElementById(id);
+const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
+const fmt = (w) => { const s = ethers.formatEther(w); return s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s; };
+document.querySelectorAll('.sym').forEach(e => e.textContent = CFG.symbol);
+
+let browserProvider, signer, me, esc, roRpc, roEsc, limits = { min: 0n, max: 0n };
+let curRoom = null, ws = null, clockOffset = 0, watchTimer = null, lobbyTimer = null, game = null;
+
+function say(text, cls) { const m = $('msg'); m.textContent = text || ''; m.className = cls || 'mut'; }
+function el(tag, props, ...kids) { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach(k => e.append(k)); return e; }
+function show(which) { $('lobby').classList.toggle('hide', which !== 'lobby'); $('arena').classList.toggle('hide', which !== 'arena'); }
+const errText = (e) => (e && (e.shortMessage || e.reason || e.message)) || String(e);
+
+/* ---------------------------------------------------------------- wallet + network */
+async function connect() {
+  if (!window.ethereum) return say('No wallet found. Install MetaMask (or any EVM wallet).', 'err');
+  if (!CFG.escrow || !CFG.ws) return say('Not configured yet: set CFG.escrow and CFG.ws in this file after deploying.', 'err');
+  try {
+    browserProvider = new ethers.BrowserProvider(window.ethereum);
+    await browserProvider.send('eth_requestAccounts', []);
+    try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CFG.chainHex }] }); }
+    catch (e) {
+      if (e.code === 4902 || (e.data && e.data.originalError && e.data.originalError.code === 4902) || /unrecognized|not been added/i.test(errText(e)))
+        await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CFG.chainHex, chainName: CFG.name, nativeCurrency: { name: CFG.symbol, symbol: CFG.symbol, decimals: 18 }, rpcUrls: [CFG.rpc], blockExplorerUrls: [CFG.explorer] }] });
+      else throw e;
+    }
+    browserProvider = new ethers.BrowserProvider(window.ethereum);        // refresh after the network switch
+    signer = await browserProvider.getSigner(); me = await signer.getAddress();
+    esc = new ethers.Contract(CFG.escrow, ABI, signer);
+    roRpc = new ethers.JsonRpcProvider(CFG.rpc, CFG.chainId, { staticNetwork: ethers.Network.from(CFG.chainId), batchMaxCount: 1 });
+    roEsc = new ethers.Contract(CFG.escrow, ABI, roRpc);
+    limits = { min: await roEsc.minStake(), max: await roEsc.maxStake() };
+    $('limits').textContent = `Stake range: ${fmt(limits.min)} to ${fmt(limits.max)} ${CFG.symbol}. Winner gets the pot minus the room's fee; a tie refunds everyone.`;
+    $('stake').value = fmt(limits.min);
+    $('btnConnect').textContent = short(me);
+    window.ethereum.on && window.ethereum.on('accountsChanged', () => location.reload());
+    window.ethereum.on && window.ethereum.on('chainChanged', () => location.reload());
+    say(''); show('lobby'); refreshLobby(); lobbyTimer = setInterval(refreshLobby, 5000);
+  } catch (e) { say(errText(e), 'err'); }
+}
+
+/* ---------------------------------------------------------------- lobby */
+async function refreshLobby() {
+  if (!roEsc || $('lobby').classList.contains('hide')) return;
+  try {
+    const next = Number(await roEsc.nextRoomId());
+    const ids = []; for (let i = next - 1; i >= Math.max(1, next - 25); i--) ids.push(i);
+    const rows = await Promise.all(ids.map(async id => { const [r, ps] = await Promise.all([roEsc.rooms(id), roEsc.playersOf(id)]); return { id, r, ps }; }));
+    const mine = (x) => x.ps.some(a => a.toLowerCase() === me.toLowerCase());
+    const open = rows.filter(x => Number(x.r.status) === ST.Open && Number(x.r.game) === CFG.gameLabel);
+    const act = rows.filter(x => mine(x) && [ST.Open, ST.Locked].includes(Number(x.r.status)));
+    const oBox = $('openRooms'); oBox.replaceChildren();
+    if (!open.length) oBox.textContent = 'No open rooms. Create one.';
+    open.forEach(x => oBox.append(roomRow(x, mine(x) ? 'Open' : 'Join', mine(x) ? () => enterRoom(x.id) : () => join(x.id))));
+    const mBox = $('myRooms'); mBox.replaceChildren();
+    if (!act.length) mBox.textContent = 'None';
+    act.forEach(x => mBox.append(roomRow(x, 'Enter', () => enterRoom(x.id))));
+    const pend = await roEsc.pending(me); $('pendingCard').classList.toggle('hide', pend === 0n); $('pendingTxt').textContent = `${fmt(pend)} ${CFG.symbol} waiting for you`;
+  } catch (e) { say('Could not read rooms: ' + errText(e), 'err'); }
+}
+function roomRow(x, label, fn) {
+  const left = el('div', {}, el('b', { textContent: `Room ${x.id}` }), el('div', { className: 'mut', textContent: `${x.ps.length}/${x.r.size} players · stake ${fmt(x.r.stake)} ${CFG.symbol}` }));
+  const b = el('button', { textContent: label }); b.onclick = fn; return el('div', { className: 'room' }, left, b);
+}
+async function send(txPromise, what) {
+  say(`${what}: confirm in your wallet…`);
+  const tx = await txPromise; say(`${what}: waiting for the chain…`); const rc = await tx.wait(); say(''); return rc;
+}
+async function create() {
+  try {
+    const size = Number($('size').value), stake = ethers.parseEther($('stake').value || '0');
+    if (!(size >= 2 && size <= 20)) return say('Players must be 2 to 20.', 'err');
+    if (stake < limits.min || stake > limits.max) return say(`Stake must be ${fmt(limits.min)} to ${fmt(limits.max)} ${CFG.symbol}.`, 'err');
+    const rc = await send(esc.createRoom(CFG.gameLabel, size, { value: stake }), 'Creating room');
+    const ev = rc.logs.map(l => { try { return esc.interface.parseLog(l); } catch { return null; } }).find(l => l && l.name === 'RoomCreated');
+    enterRoom(Number(ev.args.id));
+  } catch (e) { say(errText(e), 'err'); }
+}
+async function join(id) {
+  try { const r = await roEsc.rooms(id); await send(esc.joinRoom(id, { value: r.stake }), 'Joining'); enterRoom(id); } catch (e) { say(errText(e), 'err'); }
+}
+async function withdraw() { try { await send(esc.withdraw(), 'Withdrawing'); refreshLobby(); } catch (e) { say(errText(e), 'err'); } }
+
+/* ---------------------------------------------------------------- room view */
+function enterRoom(id) {
+  curRoom = id; game = { phase: 'waiting', taps: {}, players: [], here: [], result: null, myTaps: 0, startAt: 0, endAt: 0, durationMs: 30000 };
+  $('rid').textContent = id; $('resultCard').classList.add('hide'); ['btnSettle', 'btnRefund', 'btnLeave'].forEach(b => $(b).classList.add('hide'));
+  show('arena'); renderBoard(); clearInterval(watchTimer); watchTimer = setInterval(watchRoom, 2500); watchRoom(); requestAnimationFrame(frame);
+}
+async function watchRoom() {
+  if (curRoom === null) return;
+  try {
+    const [r, ps] = await Promise.all([roEsc.rooms(curRoom), roEsc.playersOf(curRoom)]);
+    game.players = ps; game.chainStatus = Number(r.status); game.stake = r.stake; game.size = Number(r.size); game.lockedAt = Number(r.lockedAt);
+    $('rinfo').textContent = `${ps.length}/${r.size} players · stake ${fmt(r.stake)} ${CFG.symbol} · pot ${fmt(r.stake * BigInt(r.size))} ${CFG.symbol}`;
+    const inRoom = ps.some(a => a.toLowerCase() === me.toLowerCase());
+    if (game.chainStatus === ST.Open) { game.phase = 'waiting'; $('btnLeave').classList.toggle('hide', !inRoom); $('resultCard').classList.toggle('hide', !inRoom); $('resultTxt').textContent = 'Waiting for more players to join. You can leave and get your stake back.'; $('btnBack').classList.add('hide'); }
+    if (game.chainStatus === ST.Locked && inRoom && !ws) openSocket();
+    if (game.chainStatus === ST.Locked) { const t = Number(await roEsc.SETTLE_TIMEOUT()); const stuck = Math.floor(Date.now() / 1000) > game.lockedAt + t; $('btnRefund').classList.toggle('hide', !stuck); if (stuck) showResultCard('No result arrived in time. Anyone can refund all stakes now.'); }
+    if (game.chainStatus >= ST.Settled) await showFinal();
+    renderBoard();
+  } catch (e) { say('Room read failed: ' + errText(e), 'err'); }
+}
+async function showFinal() {
+  clearInterval(watchTimer); $('btnSettle').classList.add('hide'); $('btnRefund').classList.add('hide'); $('btnLeave').classList.add('hide');
+  game.phase = 'done';
+  let f1 = [], f2 = [], t;
+  try { const from = Math.max(0, (await roRpc.getBlockNumber()) - 2000);   // bounded range: public RPCs reject huge getLogs ranges
+        f1 = await roEsc.queryFilter(roEsc.filters.RoomSettled(curRoom), from, 'latest'); f2 = await roEsc.queryFilter(roEsc.filters.RoomRefunded(curRoom), from, 'latest'); } catch (e) { /* fall through to the generic text */ }
+  if (f1.length) { const a = f1[0].args; t = a.winner.toLowerCase() === me.toLowerCase() ? `🏆 You won ${fmt(a.payout)} ${CFG.symbol}!` : `Winner: ${short(a.winner)}. Better luck next round.`; $('status').textContent = a.winner.toLowerCase() === me.toLowerCase() ? '🏆 YOU WON' : 'GAME OVER'; }
+  else if (f2.length) { t = f2[0].args.byDraw ? 'Draw: everyone was refunded in full, no fee.' : 'Refunded: no result arrived, everyone got their stake back.'; $('status').textContent = 'DRAW / REFUND'; }
+  else { t = 'This room has finished (see the explorer for the payout).'; $('status').textContent = 'FINISHED'; }
+  showResultCard(t); $('btnBack').classList.remove('hide'); closeSocket();
+  const pend = await roEsc.pending(me); if (pend > 0n) $('resultTxt').append(el('div', { className: 'mut', textContent: `A payout of ${fmt(pend)} ${CFG.symbol} could not be sent directly. Use "Withdraw" in the lobby.` }));
+}
+function showResultCard(text) { $('resultCard').classList.remove('hide'); $('resultTxt').textContent = text; }
+
+/* ---------------------------------------------------------------- websocket game */
+function openSocket() {
+  closeSocket(); let sock; try { sock = new WebSocket(CFG.ws); } catch (e) { return say('Bad game server URL', 'err'); }
+  ws = sock; let nonce = null;
+  sock.onmessage = async (ev) => {
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.t === 'hello') { clockOffset = m.serverNow - Date.now(); game.durationMs = m.durationMs; nonce = m.nonce; trySign(sock, nonce); }
+    else if (m.t === 'error') { if (m.code === 'room_not_ready') setTimeout(() => { if (ws === sock) { closeSocket(); if (curRoom !== null) openSocket(); } }, 2500); else say(m.msg, 'err'); }
+    else if (m.t === 'joined') { clockOffset = m.serverNow - Date.now(); Object.assign(game, { phase: m.phase, players: m.players, here: m.here, taps: m.taps, startAt: m.startAt, endAt: m.endAt, durationMs: m.durationMs }); if (m.result) onResult(m.result); say(''); $('btnBack').classList.add('hide'); renderBoard(); }
+    else if (m.t === 'presence') { game.here = m.here; renderBoard(); }
+    else if (m.t === 'phase') { clockOffset = m.serverNow - Date.now(); game.phase = m.phase; game.startAt = m.startAt; game.endAt = m.endAt; }
+    else if (m.t === 'state') { game.taps = m.taps; renderBoard(); }
+    else if (m.t === 'result') onResult(m);
+  };
+  sock.onclose = () => { if (ws === sock) { ws = null; if (curRoom !== null && game && game.chainStatus === ST.Locked && game.phase !== 'done') setTimeout(() => { if (!ws && curRoom !== null) openSocket(); }, 1500); } };
+}
+async function trySign(sock, nonce) {
+  try { const sig = await signer.signMessage(`OnyxTapDuel room ${curRoom} nonce ${nonce}`); sock.send(JSON.stringify({ t: 'auth', room: String(curRoom), sig })); }
+  catch (e) { say('You must sign the message to join the game: ' + errText(e), 'err'); }
+}
+function closeSocket() { if (ws) { const s = ws; ws = null; try { s.close(); } catch {} } }
+function onResult(r) {
+  game.phase = 'done'; game.result = r; game.taps = r.taps; renderBoard();
+  const w = r.winner === ethers.ZeroAddress ? 'Draw' : (r.winner.toLowerCase() === me.toLowerCase() ? 'You won' : `${short(r.winner)} won`);
+  $('status').textContent = w.toUpperCase(); showResultCard(`${w}. Waiting for the on-chain payout…`);
+  $('btnSettle').classList.remove('hide'); $('btnSettle').textContent = 'Payout not showing? Submit result myself';
+  setTimeout(watchRoom, 1500);
+}
+async function settleMyself() {
+  try { const r = game.result; await send(esc.settle(curRoom, r.winner, r.sig), 'Submitting result'); watchRoom(); }
+  catch (e) { say(errText(e) + ' (if the room is already Settled, the server paid it)', 'err'); }
+}
+async function refund() { try { await send(esc.refundStuck(curRoom), 'Refunding'); watchRoom(); } catch (e) { say(errText(e), 'err'); } }
+async function leave() { try { await send(esc.leaveRoom(curRoom), 'Leaving'); back(); } catch (e) { say(errText(e), 'err'); } }
+function back() { clearInterval(watchTimer); closeSocket(); curRoom = null; game = null; show('lobby'); refreshLobby(); }
+
+/* ---------------------------------------------------------------- tapping + rendering */
+function doTap() {
+  if (!ws || ws.readyState !== 1 || !game || game.phase !== 'live') return;
+  const now = Date.now() + clockOffset; if (now < game.startAt || now > game.endAt) return;
+  ws.send('{"t":"tap"}'); game.myTaps++;
+}
+function frame() {
+  if (curRoom === null || !game) return;
+  const now = Date.now() + clockOffset, st = $('status'), btn = $('tap');
+  if (game.phase === 'countdown') { const s = Math.ceil((game.startAt - now) / 1000); st.textContent = s > 0 ? String(s) : 'GO!'; }
+  else if (game.phase === 'live') { const left = Math.max(0, game.endAt - now); st.textContent = (left / 1000).toFixed(1) + 's'; }
+  else if (game.phase === 'lobby') st.textContent = `Waiting for players (${(game.here || []).length}/${game.players.length} connected)`;
+  else if (game.phase === 'waiting') st.textContent = 'Waiting for players to join the room…';
+  btn.disabled = !(game.phase === 'live' && now >= game.startAt && now <= game.endAt);
+  requestAnimationFrame(frame);
+}
+function renderBoard() {
+  const b = $('board'); if (!game) return; b.replaceChildren();
+  const taps = game.taps || {}, here = (game.here || []).map(a => a.toLowerCase());
+  const max = Math.max(1, ...game.players.map(a => taps[a] || 0));
+  game.players.forEach(a => {
+    const isMe = a.toLowerCase() === me.toLowerCase(), n = taps[a] || 0;
+    const fl = el('div', { className: 'fl' }); fl.style.width = (n / max * 100) + '%';
+    b.append(el('div', { className: 'bar' + (isMe ? ' me' : '') }, el('span', { className: 'dot' + (here.includes(a.toLowerCase()) ? ' on' : '') }), el('span', { className: 'nm mono', textContent: isMe ? 'You' : short(a) }), el('div', { className: 'tr' }, fl), el('span', { className: 'ct', textContent: String(n) })));
+  });
+}
+
+$('btnConnect').onclick = connect; $('btnCreate').onclick = create; $('btnWithdraw').onclick = withdraw;
+$('btnSettle').onclick = settleMyself; $('btnRefund').onclick = refund; $('btnLeave').onclick = leave; $('btnBack').onclick = back;
+$('tap').addEventListener('pointerdown', (e) => { e.preventDefault(); doTap(); });
+window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && curRoom !== null) { e.preventDefault(); doTap(); } });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dice Duel 3D | Onyx Capital</title>
+  <link rel="stylesheet" href="../assets/games.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three-0.169.0/three.module.js",
+        "cannon-es": "../vendor/cannon-es-0.20.0/cannon-es.js"
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 45%, #424254 0%, #191920 75%);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .felt-arena {
+      background: radial-gradient(ellipse at center, #604e1f 0%, #2c2c38 70%, #191920 100%);
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.75);
+    }
+    .card-cyan {
+      background: rgba(30, 30, 38, 0.85);
+      border: 1.5px solid #f8c545;
+      box-shadow: 0 0 20px rgba(248, 197, 69, 0.35), inset 0 0 12px rgba(248, 197, 69, 0.15);
+    }
+    .card-red {
+      background: rgba(30, 30, 38, 0.85);
+      border: 1.5px solid #f43f5e;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.35), inset 0 0 12px rgba(244, 63, 94, 0.15);
+    }
+    .btn-roll {
+      background: linear-gradient(90deg, #eebc43 0%, #f1ca63 50%, #f43f5e 100%);
+      box-shadow: 0 0 25px rgba(248, 197, 69, 0.4);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn-roll:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-roll:disabled { opacity: 0.6; cursor: not-allowed; }
+    .glass-panel {
+      background: rgba(30, 30, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    @keyframes spinCoin {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(900deg) scale(1.18); }
+      100% { transform: rotateY(1800deg) scale(1); }
+    }
+    .coin-spinning { animation: spinCoin 1.2s ease-in-out; }
+    #threeDiceCanvas canvas { display: block; }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-[#1b1b22] border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
+    <div class="flex items-center gap-4 sm:gap-6">
+      <div>
+        <div class="font-extrabold tracking-wide text-lg leading-none">DICE DUEL</div>
+        <div class="text-[10px] text-slate-400 tracking-widest">AND COIN FLIP</div>
+      </div>
+      <nav class="flex items-center gap-2">
+        <button id="tabCoin" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white flex items-center gap-1.5">
+          🪙 COIN FLIP
+        </button>
+        <button id="tabDice" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-sky-400 bg-sky-500/10 border-b-2 border-sky-400 flex items-center gap-1.5">
+          🎲 DICE DUEL
+        </button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button id="depositBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3 sm:px-4 py-2 rounded shadow-lg shadow-emerald-500/20">
+        +100 FREE
+      </button>
+      <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-700/70 px-3 py-1.5 rounded-lg">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center font-bold text-xs">P1</div>
+        <div>
+          <div class="text-[10px] text-slate-400 leading-none">DEMO COINS</div>
+          <div id="balanceDisplay" class="text-sm font-bold text-white">100.00</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER TELEMETRY -->
+  <div class="bg-[#202029] border-b border-slate-800/80 px-6 py-1.5 flex items-center justify-between text-xs">
+    <div class="flex items-center gap-2">
+      <span class="text-slate-400 font-semibold">WAGERED:</span>
+      <span id="wageredDisplay" class="text-amber-400 font-bold">0.00</span>
+    </div>
+    <div id="statusTicker" class="tracking-widest font-semibold text-slate-300 uppercase text-center">
+      PLACE YOUR BETS!
+    </div>
+    <div class="flex items-center gap-4 text-emerald-400 font-semibold">
+      <span>🟢 Demo</span>
+    </div>
+  </div>
+
+  <!-- CENTER FELT ARENA -->
+  <main class="felt-arena relative flex-1 flex items-center justify-between px-4 md:px-12 py-6">
+
+    <!-- LEFT: PLAYER CARD -->
+    <div class="z-10 flex items-center gap-4">
+      <div class="card-cyan w-24 sm:w-36 rounded-xl p-3 sm:p-4 flex flex-col items-center text-center relative">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute top-3 right-3 shadow-[0_0_8px_#34d399]"></span>
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-sky-400 bg-sky-950 flex items-center justify-center text-2xl mb-2">👤</div>
+        <div class="font-bold text-xs sm:text-sm">You</div>
+        <div class="text-[11px] text-emerald-400 mt-0.5">● Online</div>
+      </div>
+
+      <div id="playerScoreBox" class="hidden sm:flex flex-col gap-2">
+        <div class="text-[11px] text-slate-400 font-bold tracking-wider">PLAYER</div>
+        <div class="flex gap-2">
+          <span id="pDie1Score" class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded font-bold text-lg">-</span>
+          <span id="pDie2Score" class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded font-bold text-lg">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: 3D DICE STAGE OR COIN FLIP STAGE -->
+    <div class="flex flex-col items-center justify-center z-10 my-auto">
+      <div id="threeDiceCanvas" class="w-56 sm:w-[440px] h-40 sm:h-56"></div>
+
+      <div id="coinStage" class="hidden h-40 sm:h-56 flex items-center justify-center">
+        <div id="coinVisual" class="w-32 h-32 sm:w-36 sm:h-36 rounded-full border-4 border-amber-300 bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 shadow-[0_0_40px_rgba(242,190,68,0.45)] flex items-center justify-center text-slate-950 font-black text-xl sm:text-2xl tracking-wider">
+          HEADS
+        </div>
+      </div>
+
+      <div id="stateOverlay" class="min-h-[84px] flex flex-col items-center justify-center text-center mt-1">
+        <div class="px-8 py-2 rounded-lg bg-slate-900/75 border border-slate-700/70 text-slate-300 font-bold tracking-widest text-xs">
+          READY TO DUEL
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: OPPONENT CARD -->
+    <div class="z-10 flex items-center gap-4">
+      <div id="opponentScoreBox" class="hidden sm:flex flex-col items-end gap-2">
+        <div class="text-[11px] text-slate-400 font-bold tracking-wider">OPPONENT</div>
+        <div class="flex gap-2">
+          <span id="oDie1Score" class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded font-bold text-lg">-</span>
+          <span id="oDie2Score" class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded font-bold text-lg">-</span>
+        </div>
+      </div>
+
+      <div class="card-red w-24 sm:w-36 rounded-xl p-3 sm:p-4 flex flex-col items-center text-center relative">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 absolute top-3 right-3 shadow-[0_0_8px_#f43f5e]"></span>
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-rose-500 bg-rose-950 flex items-center justify-center text-2xl mb-2">🎭</div>
+        <div class="font-bold text-xs sm:text-sm">DiceMaster</div>
+        <div class="text-[11px] text-emerald-400 mt-0.5">● Online</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM CONTROLS -->
+  <footer class="bg-[#18181f] border-t border-slate-800 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-8 glass-panel rounded-xl p-4 flex flex-col justify-between gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">BET AMOUNT</label>
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-3 py-2">
+            <input id="betInput" type="number" value="5.00" min="1" step="1" class="bg-transparent w-full font-bold text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">QUICK MULTIPLIER</label>
+          <div class="grid grid-cols-3 gap-1">
+            <button id="minBetBtn" class="bg-slate-800 hover:bg-slate-700 py-2 rounded text-xs font-bold">Min</button>
+            <button id="doubleBetBtn" class="bg-slate-800 hover:bg-slate-700 py-2 rounded text-xs font-bold">2x</button>
+            <button id="maxBetBtn" class="bg-slate-800 hover:bg-slate-700 py-2 rounded text-xs font-bold">Max</button>
+          </div>
+        </div>
+
+        <div id="coinChoiceWrapper" class="hidden">
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">COIN SIDE</label>
+          <div class="grid grid-cols-2 gap-1">
+            <button id="pickHeadsBtn" class="bg-sky-500/20 border border-sky-400 text-sky-300 py-2 rounded text-xs font-bold">Heads</button>
+            <button id="pickTailsBtn" class="bg-slate-800 border border-slate-700 text-slate-300 py-2 rounded text-xs font-bold">Tails</button>
+          </div>
+        </div>
+
+        <div id="diceModeWrapper">
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">MODE</label>
+          <div class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-center text-sm font-semibold text-sky-400">
+            High Sum Duel
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">PAYOUT</label>
+          <div id="payoutInfo" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-center text-sm font-bold">
+            2.00x (2 - 12)
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button id="rollBtn" class="btn-roll flex-1 py-3.5 rounded-xl font-black text-xl tracking-widest uppercase text-white">
+          ROLL
+        </button>
+        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-400">
+          <input id="autoToggle" type="checkbox" class="accent-sky-400 w-4 h-4" />
+          AUTO
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 gap-2">
+        <span id="sealLine" class="font-mono truncate">Seal …</span>
+        <button id="revealSeedBtn" class="underline text-slate-400 hover:text-white shrink-0">Reveal seed &amp; verify</button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 glass-panel rounded-xl p-3 flex flex-col justify-between h-44">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 text-xs font-bold">
+        <span class="text-slate-300">ROUND LOG</span>
+        <span class="text-emerald-400">● Demo</span>
+      </div>
+
+      <div id="chatLog" class="flex-1 overflow-y-auto space-y-1.5 py-2 text-xs"></div>
+
+      <form id="chatForm" class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+        <input id="chatInput" type="text" maxlength="240" placeholder="Note to self..." class="bg-transparent text-xs w-full focus:outline-none text-white" />
+        <button type="submit" class="text-sky-400 hover:text-sky-300 text-xs font-bold">➤</button>
+      </form>
+    </div>
+  </footer>
+
+  <script type="module">
+    // ------------------------------------------------------------------
+    // Local provably-fair engine (same algorithm as the Node server:
+    // HMAC-SHA256(serverSeed, clientSeed:nonce:i) -> first 8 hex -> mod sides + 1).
+    // Demo coins only. Balance is shared with the other Onyx demo games.
+    // ------------------------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+    };
+
+    const enc = new TextEncoder();
+    const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+    const HAS_SUBTLE = !!(window.crypto && crypto.subtle);
+
+    function randHex(bytes) {
+      const a = new Uint8Array(bytes);
+      try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+      return toHex(a);
+    }
+    function weakHash(t) { // only used when crypto.subtle is unavailable (insecure origin)
+      let h = 2166136261;
+      for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+      return h.toString(16).padStart(8, '0').repeat(8);
+    }
+    async function sha256Hex(t) {
+      if (!HAS_SUBTLE) return weakHash(t);
+      return toHex(await crypto.subtle.digest('SHA-256', enc.encode(t)));
+    }
+    async function hmacHex(key, msg) {
+      if (!HAS_SUBTLE) return weakHash(key + '|' + msg);
+      const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      return toHex(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
+    }
+    async function fairNumbers(serverSeed, clientSeed, nonce, count, sides) {
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const h = await hmacHex(serverSeed, `${clientSeed}:${nonce}:${i}`);
+        out.push((parseInt(h.slice(0, 8), 16) % sides) + 1);
+      }
+      return out;
+    }
+
+    const engine = {
+      balance: (() => { const b = Number(store.get('onyx_bal', 100)); return Number.isFinite(b) ? b : 100; })(),
+      serverSeed: randHex(32),
+      nonce: 0,
+      round: 0,
+      wagered: 0,
+      log: [],
+    };
+    const saveBalance = () => store.set('onyx_bal', engine.balance);
+
+    async function rollDuel(bet, clientSeed) {
+      if (!Number.isFinite(bet) || bet <= 0 || bet > engine.balance) throw new Error('Invalid bet amount or insufficient balance.');
+      engine.balance = r2(engine.balance - bet);
+      const stakeBalance = engine.balance;
+      engine.nonce += 1;
+      engine.wagered = r2(engine.wagered + bet);
+      const dice = await fairNumbers(engine.serverSeed, clientSeed, engine.nonce, 4, 6);
+      const pSum = dice[0] + dice[1], oSum = dice[2] + dice[3];
+      engine.round += 1;
+      let outcome = 'draw', payout = bet;
+      if (pSum > oSum) { outcome = 'win'; payout = r2(bet * 2); }
+      else if (pSum < oSum) { outcome = 'loss'; payout = 0; }
+      engine.balance = r2(engine.balance + payout);
+      saveBalance();
+      engine.log.push({ game: 'dice', nonce: engine.nonce, clientSeed, result: dice.join(',') });
+      return { round: engine.round, dice, pSum, oSum, bet, outcome, payout, stakeBalance, balance: engine.balance, nonce: engine.nonce };
+    }
+
+    async function flipCoin(bet, pickRaw, clientSeed) {
+      const pick = pickRaw === 'TAILS' ? 'TAILS' : 'HEADS';
+      if (!Number.isFinite(bet) || bet <= 0 || bet > engine.balance) throw new Error('Invalid bet amount or insufficient balance.');
+      engine.balance = r2(engine.balance - bet);
+      const stakeBalance = engine.balance;
+      engine.nonce += 1;
+      engine.wagered = r2(engine.wagered + bet);
+      const [n] = await fairNumbers(engine.serverSeed, clientSeed, engine.nonce, 1, 2);
+      const landed = n === 1 ? 'HEADS' : 'TAILS';
+      const won = landed === pick;
+      const payout = won ? r2(bet * 1.96) : 0;
+      engine.balance = r2(engine.balance + payout);
+      saveBalance();
+      engine.round += 1;
+      engine.log.push({ game: 'coin', nonce: engine.nonce, clientSeed, result: landed });
+      return { round: engine.round, landed, pick, won, bet, payout, stakeBalance, balance: engine.balance, nonce: engine.nonce };
+    }
+
+    // ------------------------------------------------------------------
+    // UI state + helpers
+    // ------------------------------------------------------------------
+    let activeGame = 'DICE';
+    let coinChoice = 'HEADS';
+    let isBusy = false;
+    let arena3D = null;
+
+    function updateBalanceUI(balance) {
+      $('balanceDisplay').textContent = fmt(balance);
+      $('wageredDisplay').textContent = fmt(engine.wagered);
+    }
+    function appendLog(sender, colorClass, text) {
+      const log = $('chatLog');
+      const line = document.createElement('div');
+      const s = document.createElement('span');
+      s.className = colorClass + ' font-bold';
+      s.textContent = sender + ':';
+      const t = document.createElement('span');
+      t.className = 'text-slate-200';
+      t.textContent = ' ' + text;
+      line.append(s, t);
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+      while (log.children.length > 60) log.removeChild(log.firstChild);
+    }
+    async function refreshSeal() {
+      $('sealLine').textContent = 'Seal ' + (await sha256Hex(engine.serverSeed)).slice(0, 16) + '…  nonce ' + engine.nonce;
+    }
+
+    updateBalanceUI(engine.balance);
+    refreshSeal();
+    appendLog('System', 'text-amber-400', 'Demo coins. Rolls are provably fair: reveal the seed to verify.');
+
+    // ------------------------------------------------------------------
+    // 3D dice (Three.js + cannon-es), loaded with a fallback if the CDN is blocked
+    // ------------------------------------------------------------------
+    async function buildArena(container) {
+      const THREE = await import('three');
+      const CANNON = await import('cannon-es');
+
+      const FACE_MAP = {
+        1: new THREE.Vector3(0, 1, 0),
+        6: new THREE.Vector3(0, -1, 0),
+        2: new THREE.Vector3(1, 0, 0),
+        5: new THREE.Vector3(-1, 0, 0),
+        3: new THREE.Vector3(0, 0, 1),
+        4: new THREE.Vector3(0, 0, -1),
+      };
+      const PIP_POSITIONS = {
+        1: [[0.5, 0.5]],
+        2: [[0.28, 0.28], [0.72, 0.72]],
+        3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]],
+        4: [[0.28, 0.28], [0.28, 0.72], [0.72, 0.28], [0.72, 0.72]],
+        5: [[0.28, 0.28], [0.28, 0.72], [0.5, 0.5], [0.72, 0.28], [0.72, 0.72]],
+        6: [[0.28, 0.25], [0.28, 0.5], [0.28, 0.75], [0.72, 0.25], [0.72, 0.5], [0.72, 0.75]],
+      };
+
+      function createPipTexture(value, bgColor, pipColor, isTranslucent) {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, size, size);
+        if (isTranslucent) {
+          ctx.strokeStyle = 'rgba(255, 190, 190, 0.4)';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(5, 5, size - 10, size - 10);
+        }
+        ctx.fillStyle = pipColor;
+        for (const [nx, ny] of (PIP_POSITIONS[value] || PIP_POSITIONS[1])) {
+          ctx.beginPath();
+          ctx.arc(nx * size, ny * size, size * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function buildDiceMaterials(isRed) {
+        // BoxGeometry face order: +x, -x, +y, -y, +z, -z
+        const order = [2, 5, 1, 6, 3, 4];
+        return order.map((faceVal) => {
+          const map = isRed
+            ? createPipTexture(faceVal, '#b91c1c', '#ffffff', true)
+            : createPipTexture(faceVal, '#f8fafc', '#21212a', false);
+          if (isRed) {
+            return new THREE.MeshPhysicalMaterial({
+              map, transmission: 0.55, ior: 1.5, thickness: 1.2,
+              roughness: 0.14, clearcoat: 0.8, clearcoatRoughness: 0.1,
+            });
+          }
+          return new THREE.MeshStandardMaterial({ map, roughness: 0.35, metalness: 0.05 });
+        });
+      }
+
+      const HALF = 0.525;
+
+      class DiceArena3D {
+        constructor(el) {
+          this.container = el;
+          this.dice = [];
+          this.isAnimating = false;
+          this.targetValues = null;
+          this.targetQuats = [];
+          this.animProgress = 0;
+          this.resolveRoll = null;
+
+          this.scene = new THREE.Scene();
+          const w = Math.max(el.clientWidth, 1), h = Math.max(el.clientHeight, 1);
+          this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+          this.camera.position.set(0, 8.5, 6.8);
+          this.camera.lookAt(0, 0, 0);
+
+          this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          this.renderer.setSize(w, h);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          this.renderer.shadowMap.enabled = true;
+          this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          el.innerHTML = '';
+          el.appendChild(this.renderer.domElement);
+
+          this.scene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
+          const spot = new THREE.SpotLight(0xffffff, 45, 30, Math.PI / 4, 0.5, 1);
+          spot.position.set(2, 11, 4);
+          spot.castShadow = true;
+          this.scene.add(spot);
+          const rimCyan = new THREE.PointLight(0xf8c545, 8, 15);
+          rimCyan.position.set(-5, 3, -2);
+          this.scene.add(rimCyan);
+          const rimRed = new THREE.PointLight(0xf43f5e, 8, 15);
+          rimRed.position.set(5, 3, -2);
+          this.scene.add(rimRed);
+
+          this.world = new CANNON.World({ gravity: new CANNON.Vec3(0, -24, 0) });
+          const groundMat = new CANNON.Material('ground');
+          const dieMat = new CANNON.Material('die');
+          this.world.addContactMaterial(new CANNON.ContactMaterial(groundMat, dieMat, { restitution: 0.45, friction: 0.3 }));
+
+          const addPlane = (pos, euler) => {
+            const b = new CANNON.Body({ mass: 0, material: groundMat });
+            b.addShape(new CANNON.Plane());
+            b.position.set(pos[0], pos[1], pos[2]);
+            b.quaternion.setFromEuler(euler[0], euler[1], euler[2]);
+            this.world.addBody(b);
+          };
+          addPlane([0, 0, 0], [-Math.PI / 2, 0, 0]);   // floor
+          addPlane([-4.6, 0, 0], [0, Math.PI / 2, 0]);  // left wall
+          addPlane([4.6, 0, 0], [0, -Math.PI / 2, 0]);  // right wall
+          addPlane([0, 0, -2.6], [0, 0, 0]);            // back wall
+          addPlane([0, 0, 2.6], [0, Math.PI, 0]);       // front wall
+
+          const felt = new THREE.Mesh(
+            new THREE.PlaneGeometry(24, 16),
+            new THREE.MeshStandardMaterial({ color: 0x3b3b4c, roughness: 0.9, transparent: true, opacity: 0.55 })
+          );
+          felt.rotation.x = -Math.PI / 2;
+          felt.receiveShadow = true;
+          this.scene.add(felt);
+
+          const startX = [-2.7, -1.1, 1.1, 2.7];
+          const redFlags = [false, false, true, true];
+          const size = HALF * 2;
+          const boxGeo = new THREE.BoxGeometry(size, size, size);
+          const shape = new CANNON.Box(new CANNON.Vec3(HALF, HALF, HALF));
+
+          for (let i = 0; i < 4; i++) {
+            const mesh = new THREE.Mesh(boxGeo, buildDiceMaterials(redFlags[i]));
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            this.scene.add(mesh);
+            const body = new CANNON.Body({
+              mass: 1, shape, material: dieMat,
+              position: new CANNON.Vec3(startX[i], 1.2, 0),
+              linearDamping: 0.15, angularDamping: 0.15,
+            });
+            this.world.addBody(body);
+            this.dice.push({ mesh, body, homeX: startX[i] });
+          }
+
+          if (window.ResizeObserver) new ResizeObserver(() => this.onResize()).observe(el);
+          window.addEventListener('resize', () => this.onResize());
+          this.animate();
+        }
+
+        onResize() {
+          if (!this.container || this.container.classList.contains('hidden')) return;
+          const w = this.container.clientWidth;
+          const h = this.container.clientHeight;
+          if (w < 2 || h < 2) return;
+          this.camera.aspect = w / h;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(w, h);
+        }
+
+        faceQuaternion(faceValue) {
+          const localNormal = FACE_MAP[faceValue] || FACE_MAP[1];
+          const worldUp = new THREE.Vector3(0, 1, 0);
+          const q = new THREE.Quaternion().setFromUnitVectors(localNormal, worldUp);
+          const yaw = new THREE.Quaternion().setFromAxisAngle(worldUp, (Math.random() - 0.5) * 0.7);
+          return yaw.multiply(q);
+        }
+
+        rollTo(values) {
+          if (this.resolveRoll) this.resolveRoll();
+          this.targetValues = values;
+          this.targetQuats = values.map((v) => this.faceQuaternion(v)); // fixed once per roll (no jitter)
+          this.isAnimating = true;
+          this.animProgress = 0;
+          this.dice.forEach((d, idx) => {
+            d.body.position.set(d.homeX + (Math.random() - 0.5) * 0.6, 3.8 + idx * 0.35, (Math.random() - 0.5) * 1.2);
+            d.body.velocity.set((Math.random() - 0.5) * 3, -2, (Math.random() - 0.5) * 2);
+            d.body.angularVelocity.set((Math.random() - 0.5) * 22, (Math.random() - 0.5) * 22, (Math.random() - 0.5) * 22);
+          });
+          return new Promise((res) => { this.resolveRoll = res; });
+        }
+
+        animate() {
+          requestAnimationFrame(() => this.animate());
+          this.world.fixedStep();
+          if (this.isAnimating) this.animProgress += 0.018;
+
+          this.dice.forEach((d, idx) => {
+            if (this.isAnimating && this.animProgress > 0.68 && this.targetValues) {
+              const settleT = Math.min((this.animProgress - 0.68) / 0.32, 1);
+              const cur = new THREE.Quaternion(d.body.quaternion.x, d.body.quaternion.y, d.body.quaternion.z, d.body.quaternion.w);
+              cur.slerp(this.targetQuats[idx], 0.25);
+              d.body.quaternion.set(cur.x, cur.y, cur.z, cur.w);
+              d.body.position.x += (d.homeX - d.body.position.x) * 0.12 * settleT; // keep dice in their lanes
+              d.body.position.z += (0 - d.body.position.z) * 0.12 * settleT;
+              d.body.angularVelocity.scale(0.85, d.body.angularVelocity);
+            }
+            d.mesh.position.copy(d.body.position);
+            d.mesh.quaternion.copy(d.body.quaternion);
+          });
+
+          if (this.isAnimating && this.animProgress >= 1) {
+            this.dice.forEach((d, idx) => {
+              d.body.velocity.set(0, 0, 0);
+              d.body.angularVelocity.set(0, 0, 0);
+              const q = this.targetQuats[idx];
+              d.body.quaternion.set(q.x, q.y, q.z, q.w);
+              d.body.position.set(d.homeX, HALF, 0);
+              d.mesh.position.copy(d.body.position);
+              d.mesh.quaternion.copy(d.body.quaternion);
+            });
+            this.isAnimating = false;
+            if (this.resolveRoll) { const r = this.resolveRoll; this.resolveRoll = null; r(); }
+          }
+
+          this.renderer.render(this.scene, this.camera);
+        }
+      }
+
+      return new DiceArena3D(container);
+    }
+
+    function buildFallback(container) {
+      // used only if the 3D libraries cannot be loaded
+      container.innerHTML = '<div id="fbDice" class="w-full h-full flex items-center justify-center gap-3 text-4xl font-black"></div>';
+      return {
+        onResize() {},
+        async rollTo(vals) {
+          const el = $('fbDice');
+          el.textContent = '🎲 🎲 🎲 🎲';
+          await sleep(700);
+          el.innerHTML = vals.map((v, i) => `<span class="px-3 py-2 rounded-lg ${i > 1 ? 'bg-rose-700' : 'bg-slate-100 text-slate-900'}">${v}</span>`).join('');
+        },
+      };
+    }
+
+    try {
+      arena3D = await buildArena($('threeDiceCanvas'));
+    } catch (e) {
+      console.warn('3D dice unavailable, using fallback', e);
+      arena3D = buildFallback($('threeDiceCanvas'));
+    }
+
+    // ------------------------------------------------------------------
+    // Game flow
+    // ------------------------------------------------------------------
+    function setTicker(t) { $('statusTicker').textContent = t; }
+    function setOverlay(html) { $('stateOverlay').innerHTML = html; }
+    const spinnerBox = (text, border) =>
+      `<div class="px-10 py-2.5 rounded-xl bg-slate-900/85 border ${border} text-white font-black tracking-widest text-base shadow-lg">${text}</div>`;
+
+    function finishAction() {
+      setTicker('PLACE YOUR BETS!');
+      $('rollBtn').disabled = false;
+      isBusy = false;
+      refreshSeal();
+      if ($('autoToggle').checked) {
+        const bet = parseFloat($('betInput').value);
+        if (!(bet <= engine.balance)) {
+          $('autoToggle').checked = false;
+          setTicker('AUTO STOPPED: LOW BALANCE');
+          return;
+        }
+        setTimeout(triggerAction, 1400);
+      }
+    }
+
+    function showError(msg) {
+      isBusy = false;
+      $('rollBtn').disabled = false;
+      $('autoToggle').checked = false;
+      setTicker(msg);
+      setOverlay(`<div class="px-8 py-2 rounded-lg bg-slate-900/75 border border-rose-500/50 text-rose-300 font-bold tracking-wide text-xs">${msg}</div>`);
+    }
+
+    async function onDuelResult(data) {
+      await Promise.race([arena3D.rollTo(data.dice), sleep(3500)]);
+      const [p1, p2, o1, o2] = data.dice;
+      $('pDie1Score').textContent = p1;
+      $('pDie2Score').textContent = p2;
+      $('oDie1Score').textContent = o1;
+      $('oDie2Score').textContent = o2;
+      updateBalanceUI(data.balance);
+
+      if (data.outcome === 'win') {
+        setOverlay(`
+          <div class="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow">PLAYER WINS!</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-400">+${fmt(data.payout)}</div>
+          <div class="text-xs text-slate-300">Final Sum: ${data.pSum} &gt; Opponent ${data.oSum}</div>`);
+        appendLog('System', 'text-amber-400', `You win Round ${data.round}! (+${fmt(data.payout)})`);
+      } else if (data.outcome === 'loss') {
+        setOverlay(`
+          <div class="text-2xl sm:text-3xl font-black tracking-tight text-rose-400 drop-shadow">OPPONENT WINS</div>
+          <div class="text-lg font-bold text-slate-300">-${fmt(data.bet)}</div>
+          <div class="text-xs text-slate-400">Final Sum: ${data.pSum} &lt; Opponent ${data.oSum}</div>`);
+        appendLog('System', 'text-amber-400', `DiceMaster wins Round ${data.round}.`);
+      } else {
+        setOverlay(`
+          <div class="text-2xl font-black text-sky-400">DRAW: BET REFUNDED</div>
+          <div class="text-xs text-slate-300">Final Sum: ${data.pSum} = Opponent ${data.oSum}</div>`);
+        appendLog('System', 'text-amber-400', `Round ${data.round} drawn.`);
+      }
+      finishAction();
+    }
+
+    async function onCoinResult(data) {
+      const coinEl = $('coinVisual');
+      coinEl.classList.remove('coin-spinning');
+      void coinEl.offsetWidth;
+      coinEl.classList.add('coin-spinning');
+      await sleep(1200);
+      coinEl.textContent = data.landed;
+      updateBalanceUI(data.balance);
+      if (data.won) {
+        setOverlay(`
+          <div class="text-2xl sm:text-3xl font-black text-white">PLAYER WINS!</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-400">+${fmt(data.payout)}</div>
+          <div class="text-xs text-slate-300">Landed on ${data.landed}</div>`);
+        appendLog('System', 'text-amber-400', `Flip ${data.round}: ${data.landed}. You win +${fmt(data.payout)}`);
+      } else {
+        setOverlay(`
+          <div class="text-2xl sm:text-3xl font-black text-rose-400">LOST FLIP</div>
+          <div class="text-xs text-slate-400">Landed on ${data.landed} (Picked ${data.pick})</div>`);
+        appendLog('System', 'text-amber-400', `Flip ${data.round}: ${data.landed}. You lose.`);
+      }
+      finishAction();
+    }
+
+    async function triggerAction() {
+      if (SRV) return livePick();
+      if (isBusy) return;
+      const bet = r2(parseFloat($('betInput').value));
+      if (isNaN(bet) || bet <= 0) return;
+      isBusy = true;
+      $('rollBtn').disabled = true;
+      const clientSeed = Date.now().toString();
+      try {
+        if (activeGame === 'DICE') {
+          setTicker('ROLLING DICE...');
+          setOverlay(spinnerBox('ROLLING...', 'border-sky-400/40'));
+          const data = await rollDuel(bet, clientSeed);
+          updateBalanceUI(data.stakeBalance);
+          await onDuelResult(data);
+        } else {
+          setTicker('FLIPPING COIN...');
+          setOverlay(spinnerBox('FLIPPING...', 'border-amber-400/40'));
+          const data = await flipCoin(bet, coinChoice, clientSeed);
+          updateBalanceUI(data.stakeBalance);
+          await onCoinResult(data);
+        }
+      } catch (e) {
+        showError((e && e.message) || 'Something went wrong.');
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Tabs + controls
+    // ------------------------------------------------------------------
+    const TAB_ON_DICE = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-sky-400 bg-sky-500/10 border-b-2 border-sky-400 flex items-center gap-1.5';
+    const TAB_ON_COIN = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-amber-400 bg-amber-500/10 border-b-2 border-amber-400 flex items-center gap-1.5';
+    const TAB_OFF = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white flex items-center gap-1.5';
+
+    $('tabDice').addEventListener('click', () => {
+      if (isBusy) return;
+      activeGame = 'DICE';
+      $('tabDice').className = TAB_ON_DICE;
+      $('tabCoin').className = TAB_OFF;
+      $('threeDiceCanvas').classList.remove('hidden');
+      $('coinStage').classList.add('hidden');
+      $('diceModeWrapper').classList.remove('hidden');
+      $('coinChoiceWrapper').classList.add('hidden');
+      $('playerScoreBox').classList.remove('invisible');
+      $('opponentScoreBox').classList.remove('invisible');
+      $('payoutInfo').textContent = '2.00x (2 - 12)';
+      $('rollBtn').textContent = 'ROLL';
+      arena3D.onResize();
+    });
+
+    $('tabCoin').addEventListener('click', () => {
+      if (isBusy) return;
+      activeGame = 'COIN';
+      $('tabCoin').className = TAB_ON_COIN;
+      $('tabDice').className = TAB_OFF;
+      $('threeDiceCanvas').classList.add('hidden');
+      $('coinStage').classList.remove('hidden');
+      $('diceModeWrapper').classList.add('hidden');
+      $('coinChoiceWrapper').classList.remove('hidden');
+      $('playerScoreBox').classList.add('invisible');
+      $('opponentScoreBox').classList.add('invisible');
+      $('payoutInfo').textContent = '1.96x (50% Chance)';
+      $('rollBtn').textContent = 'FLIP';
+    });
+
+    const PICK_ON = 'bg-sky-500/20 border border-sky-400 text-sky-300 py-2 rounded text-xs font-bold';
+    const PICK_OFF = 'bg-slate-800 border border-slate-700 text-slate-300 py-2 rounded text-xs font-bold';
+    $('pickHeadsBtn').addEventListener('click', () => { coinChoice = 'HEADS'; $('pickHeadsBtn').className = PICK_ON; $('pickTailsBtn').className = PICK_OFF; });
+    $('pickTailsBtn').addEventListener('click', () => { coinChoice = 'TAILS'; $('pickTailsBtn').className = PICK_ON; $('pickHeadsBtn').className = PICK_OFF; });
+
+    $('depositBtn').addEventListener('click', () => {
+      engine.balance = r2(engine.balance + 100);
+      saveBalance();
+      updateBalanceUI(engine.balance);
+    });
+    $('minBetBtn').addEventListener('click', () => { $('betInput').value = '1.00'; });
+    $('doubleBetBtn').addEventListener('click', () => {
+      const v = parseFloat($('betInput').value) || 1;
+      $('betInput').value = Math.min(v * 2, Math.max(engine.balance, 1)).toFixed(2);
+    });
+    $('maxBetBtn').addEventListener('click', () => { $('betInput').value = Math.max(1, Math.min(engine.balance, 500)).toFixed(2); });
+    $('rollBtn').addEventListener('click', triggerAction);
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+const hide = e => { if (e) e.style.display = 'none'; };
+    function livePick() { $('rollBtn').disabled = true; setTicker('WAITING FOR RIVAL...'); window.parent.vaultSend({ t: 'pick', value: 0 }); }
+    if (SRV) {
+      [$('balanceDisplay').parentElement, $('depositBtn'), $('betInput').parentElement, $('minBetBtn').parentElement, $('tabCoin'), $('revealSeedBtn').parentElement, $('chatForm'), $('autoToggle').parentElement].forEach(hide);
+      document.querySelectorAll('div,span').forEach(e => { if (e.children.length) return; if (e.textContent === 'DiceMaster') e.textContent = 'Live rival'; if (/Demo$/.test(e.textContent)) e.textContent = 'Testnet'; });
+      $('chatLog').textContent = '';
+      window.liveMsg = async (m, me) => {
+        if (m.t === 'result' && m.rolled) {
+          const a = Object.keys(m.rolled)[0], who = a === me ? 'p' : 'o';
+          m.rolled[a].forEach((v, i) => { $(who + 'Die' + (i + 1) + 'Score').textContent = v; });
+          setTicker(a === me ? 'YOU ROLLED ' + (m.rolled[a][0] + m.rolled[a][1]) : 'RIVAL ROLLED: PRESS ROLL'); return;
+        }
+        if (m.t !== 'round') return;
+        if (!m.ended) { ['pDie1Score', 'pDie2Score', 'oDie1Score', 'oDie2Score'].forEach(id => { $(id).textContent = '?'; }); $('rollBtn').disabled = false; setTicker('ROUND ' + m.round + ', FIRST TO ' + m.rounds + ': PRESS ROLL'); setOverlay(''); return; }
+        const mine = m.dice[me] || [0, 0], theirs = m.dice[Object.keys(m.dice).find(a => a !== me)] || [0, 0], p = mine[0] + mine[1], o = theirs[0] + theirs[1];
+        $('rollBtn').disabled = true;
+        await Promise.race([arena3D.rollTo(mine.concat(theirs)), sleep(3500)]);
+        ['pDie1Score', 'pDie2Score', 'oDie1Score', 'oDie2Score'].forEach((id, i) => { $(id).textContent = mine.concat(theirs)[i]; });
+        setOverlay('<div class="text-2xl font-black text-white">' + (p > o ? 'YOU TAKE ROUND ' : p < o ? 'RIVAL TAKES ROUND ' : 'TIED ROUND ') + m.round + '</div><div class="text-xs text-slate-300">' + p + ' vs ' + o + '. Rounds: you ' + m.history.filter(w => w === me).length + ', rival ' + m.history.filter(w => w && w !== me).length + '</div>');
+        setTicker('ROUND ' + m.round + ' OVER');
+      };
+      window.parent.liveReady();
+    }
+
+    $('revealSeedBtn').addEventListener('click', async () => {
+      if (isBusy) return;
+      const seed = engine.serverSeed;
+      const hash = await sha256Hex(seed);
+      appendLog('Seed', 'text-emerald-400', `revealed: ${seed}`);
+      appendLog('Seed', 'text-emerald-400', `SHA-256 = ${hash.slice(0, 16)}… (matches the seal shown before your rolls)`);
+      engine.log.slice(-3).forEach((l) => appendLog('Check', 'text-slate-400', `#${l.nonce} client "${l.clientSeed}" → ${l.result}`));
+      appendLog('Check', 'text-slate-400', 'Number i = HMAC-SHA256(seed, clientSeed:nonce:i), first 8 hex as int, mod sides + 1.');
+      engine.serverSeed = randHex(32);
+      engine.nonce = 0;
+      engine.log = [];
+      refreshSeal();
+    });
+
+    $('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $('chatInput');
+      const t = input.value.trim();
+      if (!t) return;
+      appendLog('You', 'text-sky-400', t);
+      input.value = '';
+    });
+  </script>
+<script>/* How to play */
+(function(){var R=["Dice Duel: the higher sum wins and pays 2×. A tie returns your bet.", "Coin Flip: a correct side pays 1.96×."];
+var b=document.createElement('button');b.type='button';b.textContent='?';b.setAttribute('aria-label','How to play');
+b.style.cssText='position:fixed;left:0;top:50%;z-index:2147483000;width:32px;height:40px;border:1px solid #ffd25c;border-left:0;border-radius:0 10px 10px 0;background:#18181f;color:#fff;font:700 18px sans-serif';
+var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:20px';
+var c=document.createElement('div');c.style.cssText='max-width:360px;max-height:80vh;overflow:auto;background:#18181f;color:#eee;border:1px solid #ffd25c;border-radius:14px;padding:18px;font:15px/1.5 sans-serif';
+var h=document.createElement('h3');h.textContent='How to play';h.style.cssText='margin:0 0 8px;font-size:18px';c.appendChild(h);
+R.concat('Demo coins and amounts shown here have no cash value.').forEach(function(t){var p=document.createElement('p');p.textContent=t;p.style.margin='0 0 8px';c.appendChild(p)});
+var k=document.createElement('button');k.type='button';k.textContent='Got it';k.style.cssText='width:100%;padding:10px;border:0;border-radius:10px;background:#ffd25c;color:#fff;font-weight:700';c.appendChild(k);
+o.appendChild(c);document.body.appendChild(o);document.body.appendChild(b);
+b.onclick=function(){o.style.display='flex'};k.onclick=function(){o.style.display='none'};})();</script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

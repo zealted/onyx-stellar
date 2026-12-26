@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Coin Flip Arena — Dark Toss + Sound</title>
+  <style>
+    :root {
+      --bg: #040405;
+      --panel: rgba(22, 22, 28, 0.88);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #f8c545;
+      --gold: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #040405;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1060px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(17, 17, 22, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tab-btn {
+      background: rgba(46, 46, 59, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--blue);
+      background: rgba(248, 197, 69, 0.16);
+    }
+
+    .wallet-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .deposit-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .withdraw-btn {
+      background: linear-gradient(135deg, #ec4899, #f6cc5c);
+    }
+
+    .balance-box {
+      background: rgba(33, 33, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-box .name {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .balance-box .amount {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 18px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: rgba(12, 12, 16, 0.94);
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-3d {
+      position: relative;
+      height: 430px;
+      background: radial-gradient(circle at 50% 42%, #121217 0%, #040405 72%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #scene-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-left,
+    .hud-right {
+      position: absolute;
+      top: 18px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-left {
+      left: 18px;
+    }
+
+    .hud-right {
+      right: 18px;
+      align-items: flex-end;
+    }
+
+    .player-badge {
+      background: rgba(23, 23, 30, 0.78);
+      border: 1px solid rgba(248, 197, 69, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .player-badge.rival {
+      border-color: rgba(239, 68, 68, 0.35);
+      text-align: right;
+    }
+
+    .player-badge .who {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .player-badge .status {
+      font-size: 0.72rem;
+      color: var(--green);
+      margin-top: 2px;
+    }
+
+    .tally-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tally-card {
+      background: rgba(23, 23, 30, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tally-card .lbl {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .tally-card .num {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 20px;
+    }
+
+    .top-readout {
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .phase-text {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .bottom-readout {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .conclusion-banner {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95);
+    }
+
+    .conclusion-banner.win {
+      color: var(--green);
+    }
+
+    .conclusion-banner.loss {
+      color: var(--red);
+    }
+
+    .conclusion-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: 1fr 295px;
+      gap: 14px;
+      padding: 16px 18px 18px;
+      background: rgba(19, 19, 24, 0.97);
+      border-top: 1px solid var(--border);
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bet-row {
+      display: grid;
+      grid-template-columns: 1.2fr auto 1.2fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .bet-input {
+      width: 100%;
+      background: rgba(9, 9, 12, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: rgba(46, 46, 59, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.selected {
+      background: rgba(248, 197, 69, 0.22);
+      border-color: var(--blue);
+      color: #fdecba;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .flip-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #c79c38 0%, #ef4444 100%);
+      box-shadow: 0 10px 25px rgba(199, 156, 56, 0.25);
+    }
+
+    .flip-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .auto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .lobby {
+      background: rgba(11, 11, 14, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 155px;
+    }
+
+    .lobby-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .lobby-head .live {
+      color: var(--green);
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 92px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      background: rgba(33, 33, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+
+    .chat-form button {
+      background: rgba(248, 197, 69, 0.22);
+      border: 1px solid rgba(248, 197, 69, 0.45);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .stage-3d {
+        height: 380px;
+      }
+      .bet-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bottom-dock {
+        grid-template-columns: 1fr;
+      }
+      .hud-left,
+      .hud-right {
+        display: none;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="assets/onyx-premium.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-tabs">
+        <div class="brand">COIN FLIP 3D <span>DARK TOSS + AUDIO</span></div>
+        <button class="tab-btn active" id="tab-camera" type="button">CAM: TOSS VIEW</button>
+        <button class="tab-btn active" id="sound-btn" type="button">SOUND: ON</button>
+      </div>
+      <div class="wallet-bar">
+        <button class="pill-btn deposit-btn" id="deposit-btn" type="button">DEPOSIT +$100</button>
+        <button class="pill-btn withdraw-btn" id="withdraw-btn" type="button">RESET $500</button>
+        <div class="balance-box">
+          <div class="name">Player_1</div>
+          <div class="amount" id="balance-display">$500.00</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="subbar">
+      <span id="status-ticker">READY TO FLIP</span>
+      <span id="session-stats">WINS: 0 • STREAK: 0</span>
+    </div>
+
+    <section class="stage-3d" id="stage-3d">
+      <canvas id="scene-canvas"></canvas>
+
+      <div class="hud-left">
+        <div class="player-badge">
+          <div class="who">Player_1</div>
+          <div class="status">● Online</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="player-badge rival">
+          <div class="who">House / Dealer</div>
+          <div class="status">● Active</div>
+        </div>
+        <div class="tally-row">
+          <div class="tally-card">
+            <div class="lbl">Heads</div>
+            <div class="num" id="heads-count">0</div>
+          </div>
+          <div class="tally-card">
+            <div class="lbl">Tails</div>
+            <div class="num" id="tails-count">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-overlay">
+        <div class="top-readout">
+          <div class="phase-text" id="phase-text">READY FOR TOSS</div>
+        </div>
+        <div class="bottom-readout">
+          <div class="conclusion-banner" id="conclusion-banner"></div>
+          <div class="conclusion-sub" id="conclusion-sub">Choose Heads or Tails and press FLIP NOW to launch the 3D coin.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-dock">
+      <div class="controls-panel">
+        <div class="bet-row">
+          <div class="field">
+            <label for="bet-amount">Bet Amount ($)</label>
+            <input class="bet-input" id="bet-amount" type="number" min="1" step="1" value="50" />
+          </div>
+
+          <div class="field">
+            <label>Quick Bet</label>
+            <div class="btn-row">
+              <button class="mini-btn" id="min-btn" type="button">Min</button>
+              <button class="mini-btn" id="x2-btn" type="button">2x</button>
+              <button class="mini-btn" id="max-btn" type="button">Max</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Choice</label>
+            <div class="btn-row">
+              <button class="mini-btn selected" id="choice-heads" type="button">HEADS</button>
+              <button class="mini-btn" id="choice-tails" type="button">TAILS</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Coins (1–3)</label>
+            <div class="btn-row">
+              <button class="mini-btn" id="coin-minus" type="button">-</button>
+              <button class="mini-btn selected" id="coin-val" type="button">1</button>
+              <button class="mini-btn" id="coin-plus" type="button">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="flip-btn" id="flip-btn" type="button">FLIP NOW</button>
+          <label class="auto-toggle">
+            <input type="checkbox" id="auto-check" />
+            <span>AUTO FLIP</span>
+          </label>
+        </div>
+      </div>
+
+      <aside class="lobby">
+        <div>
+          <div class="lobby-head">
+            <span>ARENA LOG</span>
+            <span class="live">● LIVE</span>
+          </div>
+          <div class="chat-feed" id="chat-feed"></div>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" type="text" placeholder="Message lobby..." maxlength="90" />
+          <button type="submit">Send</button>
+        </form>
+      </aside>
+    </section>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+
+    const state = {
+      balance: 500,
+      choice: "HEADS",
+      coinCount: 1,
+      headsTotal: 0,
+      tailsTotal: 0,
+      wins: 0,
+      streak: 0,
+      isFlipping: false,
+      closeCamera: false,
+      soundOn: true,
+      autoTimer: null
+    };
+
+    const el = {
+      stage: document.getElementById("stage-3d"),
+      canvas: document.getElementById("scene-canvas"),
+      balanceDisplay: document.getElementById("balance-display"),
+      statusTicker: document.getElementById("status-ticker"),
+      sessionStats: document.getElementById("session-stats"),
+      phaseText: document.getElementById("phase-text"),
+      conclusionBanner: document.getElementById("conclusion-banner"),
+      conclusionSub: document.getElementById("conclusion-sub"),
+      headsCount: document.getElementById("heads-count"),
+      tailsCount: document.getElementById("tails-count"),
+      betAmount: document.getElementById("bet-amount"),
+      minBtn: document.getElementById("min-btn"),
+      x2Btn: document.getElementById("x2-btn"),
+      maxBtn: document.getElementById("max-btn"),
+      choiceHeads: document.getElementById("choice-heads"),
+      choiceTails: document.getElementById("choice-tails"),
+      coinMinus: document.getElementById("coin-minus"),
+      coinVal: document.getElementById("coin-val"),
+      coinPlus: document.getElementById("coin-plus"),
+      flipBtn: document.getElementById("flip-btn"),
+      autoCheck: document.getElementById("auto-check"),
+      tabCamera: document.getElementById("tab-camera"),
+      soundBtn: document.getElementById("sound-btn"),
+      depositBtn: document.getElementById("deposit-btn"),
+      withdrawBtn: document.getElementById("withdraw-btn"),
+      chatFeed: document.getElementById("chat-feed"),
+      chatForm: document.getElementById("chat-form"),
+      chatInput: document.getElementById("chat-input")
+    };
+
+    // --- Procedural Web Audio Sound Engine ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, endFreq, duration, type = "sine", gainPeak = 0.08, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function sfxClick() {
+      playTone(620, 420, 0.045, "triangle", 0.045);
+    }
+
+    function sfxToss() {
+      // Upward thumb-flick whoosh
+      playTone(190, 560, 0.16, "sine", 0.08);
+      playTone(1450, 2200, 0.09, "triangle", 0.035, 0.02);
+    }
+
+    function sfxSpinTick(pitchMult = 1) {
+      playTone(980 * pitchMult, 760 * pitchMult, 0.03, "sine", 0.025);
+    }
+
+    function sfxCoinLand() {
+      // Metallic silver clink
+      playTone(2350, 1880, 0.09, "sine", 0.075);
+      playTone(3620, 2940, 0.12, "triangle", 0.045, 0.015);
+    }
+
+    function sfxWin() {
+      playTone(523.25, null, 0.13, "triangle", 0.08, 0);
+      playTone(659.25, null, 0.13, "triangle", 0.08, 0.09);
+      playTone(783.99, null, 0.24, "triangle", 0.09, 0.18);
+    }
+
+    function sfxLoss() {
+      playTone(310, 210, 0.18, "sawtooth", 0.04, 0);
+      playTone(220, 145, 0.24, "sawtooth", 0.04, 0.12);
+    }
+
+    // --- Three.js Dark Toss Scene ---
+    const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040405);
+
+    const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
+    camera.position.set(0, 1.3, 8.2);
+    camera.lookAt(0, 0.8, 0);
+
+    const ambient = new THREE.AmbientLight(0xbfb38f, 0.55);
+    scene.add(ambient);
+
+    const keyLight = new THREE.SpotLight(0xffffff, 28, 25, Math.PI / 5, 0.5, 1.4);
+    keyLight.position.set(2.5, 8.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xcbd5e1, 1.4);
+    rimLight.position.set(-4, 4, -5);
+    scene.add(rimLight);
+
+    const bottomBounce = new THREE.PointLight(0xe2e8f0, 3.2, 12);
+    bottomBounce.position.set(0, -1.8, 2.5);
+    scene.add(bottomBounce);
+
+    function createCoinTexture(label, sublabel) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createRadialGradient(200, 180, 30, 256, 256, 250);
+      grad.addColorStop(0, "#f8fafc");
+      grad.addColorStop(0.45, "#cbd5e1");
+      grad.addColorStop(0.82, "#8b8164");
+      grad.addColorStop(1, "#424255");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(256, 256, 248, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#696047";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(256, 256, 224, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.setLineDash([12, 10]);
+      ctx.strokeStyle = "#424255";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(256, 256, 198, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#2e2e3b";
+      ctx.font = "900 58px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, 256, 238);
+
+      ctx.fillStyle = "#696047";
+      ctx.font = "700 26px Inter, sans-serif";
+      ctx.fillText(sublabel, 256, 292);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const headsTex = createCoinTexture("HEADS", "SILVER EDITION");
+    const tailsTex = createCoinTexture("TAILS", "SILVER EDITION");
+
+    const edgeMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      metalness: 0.9,
+      roughness: 0.25
+    });
+    const headsMat = new THREE.MeshStandardMaterial({
+      map: headsTex,
+      metalness: 0.85,
+      roughness: 0.24
+    });
+    const tailsMat = new THREE.MeshStandardMaterial({
+      map: tailsTex,
+      metalness: 0.85,
+      roughness: 0.24
+    });
+
+    const handGroup = new THREE.Group();
+    const handMat = new THREE.MeshStandardMaterial({
+      color: 0xd8b49c,
+      roughness: 0.65,
+      metalness: 0.05
+    });
+
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.05, 0.72), handMat);
+    palm.position.set(0.2, -2.55, 0);
+    palm.rotation.z = 0.25;
+    palm.castShadow = true;
+    handGroup.add(palm);
+
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.85, 8, 16), handMat);
+    thumb.position.set(-0.22, -1.72, 0.12);
+    thumb.rotation.z = -0.35;
+    thumb.castShadow = true;
+    handGroup.add(thumb);
+
+    for (let i = 0; i < 3; i++) {
+      const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.65, 6, 12), handMat);
+      finger.position.set(0.68, -2.18 - i * 0.26, 0.06);
+      finger.rotation.z = 1.25;
+      finger.castShadow = true;
+      handGroup.add(finger);
+    }
+    scene.add(handGroup);
+
+    const coinMeshes = [];
+    const coinGeo = new THREE.CylinderGeometry(1.05, 1.05, 0.14, 48);
+    for (let i = 0; i < 3; i++) {
+      const mesh = new THREE.Mesh(coinGeo, [edgeMat, headsMat, tailsMat]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.visible = i === 0;
+      scene.add(mesh);
+      coinMeshes.push({
+        mesh,
+        baseX: 0,
+        animating: false,
+        elapsed: 0,
+        duration: 1.25,
+        tickAccumulator: 0,
+        landedPlayed: false,
+        targetSide: "HEADS",
+        startRotX: 0,
+        endRotX: 0
+      });
+    }
+
+    function layoutActiveCoins() {
+      const count = state.coinCount;
+      const spacing = 2.35;
+      coinMeshes.forEach((c, idx) => {
+        c.mesh.visible = idx < count;
+        if (idx < count) {
+          c.baseX = (idx - (count - 1) / 2) * spacing;
+          if (!c.animating) {
+            c.mesh.position.set(c.baseX, -0.95, 0);
+            c.mesh.rotation.set(Math.PI / 2, 0, 0);
+          }
+        }
+      });
+    }
+
+    function resizeStage() {
+      const w = el.stage.clientWidth;
+      const h = el.stage.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", resizeStage);
+    resizeStage();
+    layoutActiveCoins();
+
+    // --- Game Logic & UI ---
+    function fmtMoney(n) {
+      return `$${Number(n).toFixed(2)}`;
+    }
+
+    function addLog(author, text, color = "#cbd5e1") {
+      const line = document.createElement("div");
+      line.innerHTML = `<strong style="color:${color}">${author}:</strong> <span>${text}</span>`;
+      el.chatFeed.appendChild(line);
+      el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+    }
+
+    function syncUI() {
+      el.balanceDisplay.textContent = fmtMoney(state.balance);
+      el.headsCount.textContent = state.headsTotal;
+      el.tailsCount.textContent = state.tailsTotal;
+      el.sessionStats.textContent = `WINS: ${state.wins} • STREAK: ${state.streak}`;
+      el.coinVal.textContent = String(state.coinCount);
+      el.choiceHeads.classList.toggle("selected", state.choice === "HEADS");
+      el.choiceTails.classList.toggle("selected", state.choice === "TAILS");
+      el.soundBtn.classList.toggle("active", state.soundOn);
+      el.soundBtn.textContent = state.soundOn ? "SOUND: ON" : "SOUND: MUTED";
+      el.flipBtn.disabled = state.isFlipping;
+    }
+
+    function getValidBet() {
+      const raw = Math.floor(Number(el.betAmount.value));
+      if (!Number.isFinite(raw) || raw < 1 || raw > state.balance) return null;
+      return raw;
+    }
+
+    function concludeFlip(bet, outcomes) {
+      const matched = outcomes.filter((o) => o === state.choice).length;
+      const headsInRound = outcomes.filter((o) => o === "HEADS").length;
+      state.headsTotal += headsInRound;
+      state.tailsTotal += outcomes.length - headsInRound;
+
+      const payout = matched > 0 ? Math.round((bet * 2 * matched) / outcomes.length) : 0;
+      state.balance += payout;
+
+      el.statusTicker.textContent = "FLIP COMPLETE";
+      el.phaseText.textContent = `GAME CONCLUSION • ${outcomes.join(" / ")}`;
+      el.conclusionBanner.classList.remove("win", "loss");
+
+      if (payout > 0) {
+        state.wins += 1;
+        state.streak += 1;
+        el.conclusionBanner.textContent = `PLAYER WINS! +${fmtMoney(payout)}`;
+        el.conclusionBanner.classList.add("win");
+        el.conclusionSub.textContent = `Matched ${matched}/${outcomes.length} on ${state.choice} • Balance: ${fmtMoney(state.balance)}`;
+        addLog("System", `Player_1 won +${fmtMoney(payout)} (${outcomes.join(", ")})`, "#4ade80");
+        sfxWin();
+      } else {
+        state.streak = 0;
+        el.conclusionBanner.textContent = `HOUSE WINS (-${fmtMoney(bet)})`;
+        el.conclusionBanner.classList.add("loss");
+        el.conclusionSub.textContent = `Picked ${state.choice}, landed ${outcomes.join(", ")} • Balance: ${fmtMoney(state.balance)}`;
+        addLog("System", `Player_1 missed on ${state.choice} (${outcomes.join(", ")})`, "#f87171");
+        sfxLoss();
+      }
+
+      state.isFlipping = false;
+      syncUI();
+
+      if (el.autoCheck.checked && state.balance >= 1) {
+        clearTimeout(state.autoTimer);
+        state.autoTimer = setTimeout(startFlip, 1150);
+      } else if (el.autoCheck.checked) {
+        el.autoCheck.checked = false;
+      }
+    }
+
+    function startFlip() {
+      if (state.isFlipping) return;
+      const bet = getValidBet();
+      if (bet === null) {
+        el.conclusionBanner.textContent = "INVALID BET";
+        el.conclusionBanner.className = "conclusion-banner loss";
+        el.conclusionSub.textContent = "Enter a bet between $1 and your current balance.";
+        el.autoCheck.checked = false;
+        sfxLoss();
+        return;
+      }
+
+      state.isFlipping = true;
+      state.balance -= bet;
+      syncUI();
+      sfxToss();
+
+      el.statusTicker.textContent = "FLIPPING COIN...";
+      el.phaseText.textContent = "COIN FLIPPING IN PROGRESS";
+      el.conclusionBanner.textContent = "";
+      el.conclusionSub.textContent = `Tossed ${state.coinCount} coin${state.coinCount > 1 ? "s" : ""} on ${state.choice}...`;
+      addLog("System", `Flip initiated: ${fmtMoney(bet)} on ${state.choice}`, "#facc15");
+
+      const outcomes = Array.from({ length: state.coinCount }, () =>
+        Math.random() < 0.5 ? "HEADS" : "TAILS"
+      );
+
+      coinMeshes.slice(0, state.coinCount).forEach((c, idx) => {
+        c.animating = true;
+        c.elapsed = 0;
+        c.duration = 1.2 + idx * 0.14;
+        c.tickAccumulator = 0;
+        c.landedPlayed = false;
+        c.targetSide = outcomes[idx];
+        c.startRotX = c.mesh.rotation.x;
+        const baseTarget = outcomes[idx] === "HEADS" ? Math.PI / 2 : -Math.PI / 2;
+        const extraSpins = Math.PI * 2 * (5 + idx);
+        c.endRotX = baseTarget + extraSpins;
+      });
+
+      const maxDuration = 1.2 + (state.coinCount - 1) * 0.14;
+      setTimeout(() => {
+        concludeFlip(bet, outcomes);
+      }, maxDuration * 1000 + 80);
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      handGroup.position.y = Math.sin(now * 0.0022) * 0.06;
+
+      let anyFlipping = false;
+      coinMeshes.slice(0, state.coinCount).forEach((c, idx) => {
+        if (c.animating) {
+          anyFlipping = true;
+          c.elapsed += dt;
+          c.tickAccumulator += dt;
+          const t = Math.min(c.elapsed / c.duration, 1);
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          const arcY = Math.sin(t * Math.PI) * (2.65 + idx * 0.25);
+
+          // Subtle spin ticks that slow down near landing
+          const tickInterval = 0.07 + t * 0.11;
+          if (c.tickAccumulator >= tickInterval && t < 0.9) {
+            c.tickAccumulator = 0;
+            sfxSpinTick(1 + idx * 0.12 - t * 0.2);
+          }
+
+          c.mesh.position.x = c.baseX + Math.sin(t * Math.PI * 2 + idx) * 0.18;
+          c.mesh.position.y = -0.95 + arcY;
+          c.mesh.position.z = Math.sin(t * Math.PI) * 0.65;
+          c.mesh.rotation.x = c.startRotX + (c.endRotX - c.startRotX) * easeOut;
+          c.mesh.rotation.y = Math.sin(t * Math.PI * 3) * 0.25;
+
+          if (t >= 1) {
+            c.animating = false;
+            c.mesh.position.set(c.baseX, -0.95, 0);
+            c.mesh.rotation.set(c.targetSide === "HEADS" ? Math.PI / 2 : -Math.PI / 2, 0, 0);
+            if (!c.landedPlayed) {
+              c.landedPlayed = true;
+              sfxCoinLand();
+            }
+          }
+        } else {
+          c.mesh.position.y = -0.95 + Math.sin(now * 0.0025 + idx) * 0.04;
+        }
+      });
+
+      const targetZ = anyFlipping ? (state.closeCamera ? 6.2 : 8.2) : (state.closeCamera ? 5.6 : 7.6);
+      const targetY = anyFlipping ? 1.55 : 1.05;
+      camera.position.z += (targetZ - camera.position.z) * 0.08;
+      camera.position.y += (targetY - camera.position.y) * 0.08;
+      camera.lookAt(0, anyFlipping ? 1.15 : 0.45, 0);
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    el.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      if (state.soundOn) {
+        ensureAudio();
+        sfxClick();
+      }
+      syncUI();
+    });
+    el.minBtn.addEventListener("click", () => {
+      sfxClick();
+      el.betAmount.value = state.balance >= 1 ? 1 : 0;
+    });
+    el.x2Btn.addEventListener("click", () => {
+      sfxClick();
+      const cur = Math.max(1, Math.floor(Number(el.betAmount.value) || 1));
+      el.betAmount.value = Math.min(state.balance, cur * 2);
+    });
+    el.maxBtn.addEventListener("click", () => {
+      sfxClick();
+      el.betAmount.value = Math.max(0, Math.floor(state.balance));
+    });
+    el.choiceHeads.addEventListener("click", () => {
+      sfxClick();
+      state.choice = "HEADS";
+      syncUI();
+    });
+    el.choiceTails.addEventListener("click", () => {
+      sfxClick();
+      state.choice = "TAILS";
+      syncUI();
+    });
+    el.coinMinus.addEventListener("click", () => {
+      sfxClick();
+      state.coinCount = Math.max(1, state.coinCount - 1);
+      layoutActiveCoins();
+      syncUI();
+    });
+    el.coinPlus.addEventListener("click", () => {
+      sfxClick();
+      state.coinCount = Math.min(3, state.coinCount + 1);
+      layoutActiveCoins();
+      syncUI();
+    });
+    el.tabCamera.addEventListener("click", () => {
+      sfxClick();
+      state.closeCamera = !state.closeCamera;
+      el.tabCamera.textContent = state.closeCamera ? "CAM: CLOSE UP" : "CAM: TOSS VIEW";
+    });
+    el.depositBtn.addEventListener("click", () => {
+      sfxClick();
+      state.balance += 100;
+      addLog("System", "Deposited +$100.00 to Player_1", "#f8c545");
+      syncUI();
+    });
+    el.withdrawBtn.addEventListener("click", () => {
+      sfxClick();
+      state.balance = 500;
+      state.wins = 0;
+      state.streak = 0;
+      addLog("System", "Balance reset to $500.00", "#fcdc84");
+      syncUI();
+    });
+    el.flipBtn.addEventListener("click", startFlip);
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = el.chatInput.value.trim();
+      if (!msg) return;
+      sfxClick();
+      addLog("Player_1", msg, "#f8c545");
+      el.chatInput.value = "";
+    });
+
+    addLog("System", "3D Dark Toss Coin Flip + Web Audio ready.", "#facc15");
+    syncUI();
+  </script>
+<script src="assets/onyx-lang.js" defer></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

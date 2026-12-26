@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Spin Battle | Onyx Capital</title>
+<style>
+:root{--logo:url("media/logo.png");--bg:#030302;--ink:#ece3c8;--mut:#8b8573;--gold:#c5a050;--gold-l:#ba80f0;--gold-d:#4f108a;--green:#4dff6e;--red:#ff5a4d;--line:rgba(197,160,80,.28);
+--metal:linear-gradient(180deg,#ca9af7 0%,#944ad9 46%,#722ab6 54%,#b478ec 100%);
+--disp:Impact,Haettenschweiler,'Arial Narrow Bold','Roboto Condensed','sans-serif-condensed',sans-serif;
+--body:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--nav:62px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+.pl:focus-visible::before{background:#2a2108}
+.cta:focus-visible{filter:brightness(1.15)}
+.hidden{display:none!important}
+p{color:var(--mut);line-height:1.5;font-size:13px}
+
+/* logo + backdrop */
+.lgo{background:var(--logo) center/contain no-repeat;aspect-ratio:1100 / 277}
+.bglogo{position:fixed;inset:0;background:var(--logo) center 36%/min(140vw,1000px) no-repeat;opacity:.09;pointer-events:none}
+.vig{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 28%,transparent 25%,rgba(0,0,0,.8) 100%);pointer-events:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+/* stepped, chamfered shapes taken from the logo */
+.pl,.cta{--c:14px;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.pl{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(186,128,240,.6),rgba(79,16,138,.22) 55%,rgba(186,128,240,.4))}
+.pl::before{content:"";position:absolute;inset:1px;z-index:-1;background:#070604;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.cta{border:0;width:100%;padding:16px;font:400 25px/1 var(--disp);letter-spacing:.03em;color:#1a1200;background:var(--metal);flex-shrink:0}
+.cta:active{filter:brightness(.9)}
+.cta.off{background:#1b1912;color:var(--mut)}
+.ghost{border:0;width:100%;padding:14px;color:var(--gold-l);font:700 15px var(--body);flex-shrink:0}
+.link{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;padding:4px;align-self:center}
+.note{text-align:center;font-size:11px;color:var(--mut)}
+
+/* layout */
+main{position:relative;z-index:2;height:100%;width:100%;max-width:460px;margin:0 auto;padding:12px 16px calc(var(--nav) + 12px + env(safe-area-inset-bottom));padding-top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:14px}
+main.nonav{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sp{flex:1}
+.hlogo{height:30px;flex-shrink:0}
+.ibtn{--c:8px;width:36px;height:36px;border:0;color:var(--gold-l);font:400 20px/1 var(--disp)}
+.pillb{--c:8px;border:0;padding:0 12px;height:36px;color:var(--gold-l);font:700 12px var(--body)}
+.pillb.on{color:var(--green)}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}
+.seg{--c:9px;display:grid;grid-template-columns:1fr 1fr;padding:2px}
+.seg button{border:0;background:none;color:var(--mut);font:700 13px var(--body);padding:8px 16px}
+.seg button.on{background:var(--metal);color:#1a1200}
+.seg.live button.on{background:linear-gradient(180deg,#9dffb0,#2fbf55)}
+.bal{text-align:right;line-height:1}
+.bal b{display:block;font:400 34px/1 var(--disp);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bal span{font-size:11px;color:var(--mut)}
+section{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+section::-webkit-scrollbar{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#040403;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;height:var(--nav)}
+#nav button{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700}
+#nav button.on{color:var(--gold-l);box-shadow:inset 0 2px 0 var(--gold-l)}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* lobby */
+.hero h1{font:400 58px/.92 var(--disp);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+.lbl{font-size:12px;color:var(--mut);margin-top:2px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{--c:10px;border:0;padding:12px 0 10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px}
+.opt b{font:400 28px/1 var(--disp)}
+.opt span{font-size:11px;color:var(--mut)}
+.opt.on{background:var(--metal);color:#1a1200}
+.opt.on span{color:#4a3706}
+.opt.on::before{opacity:0}
+.win{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.win small{display:block;font-size:11px;color:var(--mut)}
+.win b{font:400 34px/1 var(--disp);color:var(--green)}
+
+/* boot, match, modal */
+#boot{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;transition:opacity .6s}
+#boot.out{opacity:0;pointer-events:none}
+#boot .scale{padding:20px 0}
+#boot .scale .zeal-loader>div:first-child{transform:scale(1.5)}
+.bootlogo{width:min(84vw,440px)}
+.mcenter{align-items:center;justify-content:center;text-align:center}
+#match .zeal-loader>div:first-child{transform:scale(1.4);margin:18px 0}
+.vsrow{display:flex;align-items:center;justify-content:center;gap:16px;opacity:0;transition:opacity .4s;margin-top:14px}
+.vsrow.on{opacity:1}
+.pbox{--c:12px;padding:12px 18px;min-width:104px}
+.pbox i{display:block;font:400 32px/1 var(--disp);color:var(--gold-l);font-style:normal}
+.pbox span{font-size:12px;color:var(--mut)}
+.vstxt{font:400 28px/1 var(--disp);color:var(--gold-d)}
+#modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:18px}
+.mcard{--c:18px;width:100%;max-width:380px;padding:22px 20px}
+.mcard h2{font:400 36px/1 var(--disp);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px}
+.step b{font:400 26px/1 var(--disp);color:var(--gold);min-width:16px}
+.step p,.note2 p{color:#cfc6aa;margin:0}
+.note2 p{color:var(--mut);margin-bottom:4px}
+.mcard .cta{margin-top:12px}
+
+/* game: territory battle */
+#game{position:fixed;inset:0;z-index:6;background:#050505;overflow:hidden;touch-action:none}
+.f-opp{position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,#0b0c0f,#1b1f26);transition:height .16s ease-out}
+.f-you{position:absolute;left:0;right:0;bottom:0;top:50%;background:linear-gradient(180deg,#4b157d 0%,#3b2a08 50%,#1a1203 100%);box-shadow:0 -8px 40px rgba(186,128,240,.3);transition:top .16s ease-out}
+.f-you::before,.f-you::after{content:"";position:absolute;left:0;right:0;height:12px;background-size:44px 12px;animation:march 2.2s linear infinite}
+.f-you::before{top:-12px;background-image:linear-gradient(90deg,#ba80f0 0 22px,transparent 22px 44px)}
+.f-you::after{top:0;background-image:linear-gradient(90deg,transparent 0 22px,#944ad9 22px 44px)}
+@keyframes march{to{background-position-x:44px}}
+.prog{position:absolute;top:0;left:0;height:4px;width:100%;background:var(--metal);z-index:4;box-shadow:0 0 12px rgba(186,128,240,.6)}
+.hud{position:absolute;left:22px;right:22px;z-index:3;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end}
+.h-opp{top:max(22px,calc(env(safe-area-inset-top) + 12px))}
+.h-you{bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px))}
+.who{font-size:12px;color:var(--mut);margin-bottom:4px}
+.cnt{font:400 88px/.9 var(--disp);font-variant-numeric:tabular-nums}
+.h-opp .cnt{color:#b9bfca}
+.h-you .cnt{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tps{text-align:right;font:400 32px/1 var(--disp);color:var(--gold-l)}
+.tps small{display:block;font:400 11px var(--body);color:var(--mut);margin-top:2px}
+.badge{--c:10px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:6px 22px;min-width:124px;text-align:center;font:400 34px/1.1 var(--disp);color:var(--gold-l);pointer-events:none;transition:top .16s ease-out;visibility:hidden}
+#status{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:400 150px/1 var(--disp);color:#e2c7fc;text-shadow:0 0 40px rgba(186,128,240,.6);pointer-events:none;z-index:5}
+#status.beat{animation:beat .9s ease-out}
+@keyframes beat{0%{transform:translateY(-50%) scale(1.8);opacity:0}25%{opacity:1}100%{transform:translateY(-50%) scale(1);opacity:.9}}
+#hint{position:absolute;left:0;right:0;bottom:30%;text-align:center;color:rgba(236,227,200,.75);font-size:14px;z-index:3;pointer-events:none;transition:opacity .4s}
+.rip{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--gold-l);transform:rotate(45deg);pointer-events:none;z-index:3;animation:rip .5s ease-out forwards}
+@keyframes rip{to{transform:rotate(45deg) scale(5);opacity:0}}
+
+/* result + history */
+.res{display:flex;flex-direction:column;gap:14px;justify-content:center;flex:1;text-align:center}
+.verdict{font:400 76px/.95 var(--disp)}
+.verdict.win{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(186,128,240,.35))}
+.verdict.lose{color:var(--red)}.verdict.tie{color:var(--ink)}
+.band{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex-shrink:0}
+.band>div{padding:12px 4px;text-align:center}
+.band>div+div{border-left:1px solid var(--line)}
+.band b{display:block;font:400 28px/1 var(--disp);color:var(--gold-l)}
+.band span{font-size:11px;color:var(--mut)}
+.hlist{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}
+.hrow{--rc:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px 12px 12px;border-bottom:1px solid rgba(197,160,80,.12);border-left:3px solid var(--rc)}
+.hrow.win{--rc:var(--gold-l)}.hrow.lose{--rc:var(--red)}
+.hrow b{display:block;font:400 21px/1.1 var(--disp);color:var(--ink)}
+.hrow span{font-size:11px;color:var(--mut)}
+.net{font:400 24px/1 var(--disp);white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.empty{text-align:center;padding:36px 10px}
+
+/* ZEAL AI Loader (exact code from Secure Notepad) */
+.zeal-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 4px;gap:8px;}
+.zl-ring{position:absolute;border-radius:50%;border:1.5px solid transparent;}
+.zl-ring-1{width:92px;height:92px;border-top-color:var(--gold-l);border-right-color:rgba(186,128,240,.25);animation:zlSpin 2s linear infinite;}
+.zl-ring-2{width:78px;height:78px;border-bottom-color:var(--gold);border-left-color:rgba(197,160,80,.25);animation:zlSpin 3s linear infinite reverse;}
+.zl-ring-3{width:64px;height:64px;border-top-color:var(--gold-l);border-right-color:transparent;border-bottom-color:var(--gold-l);border-left-color:transparent;animation:zlSpin 1.5s linear infinite;}
+.zl-glow{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(197,160,80,.3) 0%,transparent 70%);animation:zlGlow 2s ease-in-out infinite;}
+.zl-orbit{position:absolute;width:96px;height:96px;border-radius:50%;animation:zlSpin 2.4s linear infinite;}
+.zl-orbit-2{animation-duration:3.6s;animation-direction:reverse;}
+.zl-orbit-3{animation-duration:1.8s;}
+.zl-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold-l);top:0;left:50%;transform:translateX(-50%);box-shadow:0 0 5px rgba(186,128,240,.6);}
+.zl-dot-2{background:var(--gold);width:4px;height:4px;}
+.zl-dot-3{background:var(--gold-d);width:4px;height:4px;}
+.zl-brackets{position:absolute;width:48px;height:48px;}
+.zl-bracket{position:absolute;width:9px;height:9px;border-color:var(--gold-l);border-style:solid;opacity:.8;}
+.zl-bracket-tl{top:0;left:0;border-width:1.5px 0 0 1.5px;animation:zlBracket 2s ease-in-out infinite;}
+.zl-bracket-tr{top:0;right:0;border-width:1.5px 1.5px 0 0;animation:zlBracket 2s ease-in-out infinite .5s;}
+.zl-bracket-bl{bottom:0;left:0;border-width:0 0 1.5px 1.5px;animation:zlBracket 2s ease-in-out infinite 1s;}
+.zl-bracket-br{bottom:0;right:0;border-width:0 1.5px 1.5px 0;animation:zlBracket 2s ease-in-out infinite 1.5s;}
+.zl-status{font-size:10px;color:rgba(197,160,80,.6);letter-spacing:.1em;text-transform:uppercase;font-family:monospace;}
+@keyframes zlSpin{to{transform:rotate(360deg);}}
+@keyframes zlGlow{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.6);opacity:1}}
+@keyframes zlBracket{0%,100%{opacity:.4}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.f-you::before,.f-you::after{animation:none}#status.beat{animation:none}}
+
+/* coin flip */
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.two .opt{padding:18px 0 14px}
+.opts.two .opt b{font-size:36px}
+.side{font:400 72px/.9 var(--disp)}
+.h-opp .side{color:#b9bfca}
+.h-you .side{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.potv{font:400 34px/1 var(--disp);color:var(--gold-l);text-align:right}
+.potv small{display:block;font:400 11px var(--body);color:var(--mut);margin-top:3px}
+.seal{font:11px/1.4 monospace;color:var(--mut);text-align:right;max-width:150px}
+.stage{position:absolute;left:50%;top:50%;width:min(54vw,210px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+#toss{position:absolute;inset:0;perspective:800px}
+.coin{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#d6aefb,#944ad9 45%,#4f108a 100%);box-shadow:inset 0 0 0 6px #b98d2f,inset 0 0 0 9px #c08af3,inset 0 0 0 11px #4f108a,0 0 50px rgba(186,128,240,.28)}
+.ft{transform:rotateX(180deg)}
+.fh .emb{position:relative;width:54%;height:54%;background:var(--emblem) center/contain no-repeat;filter:brightness(0) opacity(.82) drop-shadow(0 1px 0 rgba(214,174,251,.55))}
+.rim{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 0 rgba(214,174,251,.5))}
+.crn{fill:none;stroke:#3d2a05;stroke-width:3;stroke-linejoin:miter;opacity:.8}
+.ring{fill:none;stroke:#3d2a05;opacity:.7}
+.gem polygon{stroke:rgba(209,165,250,.8);stroke-width:1.1;stroke-linejoin:round}
+.shadow{position:absolute;left:12%;right:12%;bottom:-40px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(10px)}
+#hint{font:400 40px/1 var(--disp);color:var(--gold-l);bottom:25%}
+.proof{--c:12px;padding:12px 14px;text-align:left}
+.proof b{display:block;font:400 19px/1 var(--disp);color:var(--gold-l);margin-bottom:8px}
+.proof code{display:block;font:11px/1.5 monospace;color:#cfc6aa;overflow-wrap:anywhere;margin-bottom:3px}
+.proof small{display:block;font-size:11px;color:var(--mut);margin-top:6px;line-height:1.4}
+.proof small.ok{color:var(--green)}
+
+/* coin flip lobby v3 */
+.gname{font:700 12px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-align:center}
+.stage2{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 0 0;flex-shrink:0}
+.spot{position:absolute;left:50%;top:56%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(186,128,240,.2),transparent 62%);pointer-events:none}
+.bob{position:relative;margin-top:14px;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.lcoin{display:block;position:relative;width:min(42vw,164px);aspect-ratio:1;background:none;border:0;perspective:800px;border-radius:50%}
+.lc3d{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.25,1.35,.5,1)}
+.lfloor{width:120px;height:16px;border-radius:50%;background:rgba(0,0,0,.7);filter:blur(7px);margin-top:18px;animation:fl 3.2s ease-in-out infinite}
+@keyframes fl{50%{transform:scale(.8);opacity:.6}}
+.callrow{display:flex;flex-direction:column;gap:8px;align-items:center;flex-shrink:0}
+.callrow p{text-align:center}
+.pill2{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(300px,100%);border:1px solid var(--line);border-radius:999px;background:#070604;padding:4px}
+.pill2 .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--metal);transition:transform .4s cubic-bezier(.3,1.25,.5,1)}
+.pill2.tails .thumb{transform:translateX(100%)}
+.pill2 button{position:relative;z-index:1;border:0;background:none;padding:12px 0;font:700 15px var(--body);color:var(--mut);transition:color .2s}
+.pill2 button.on{color:#1a1200}
+.chiprow{display:flex;justify-content:space-between;padding:12px 4px 2px;flex-shrink:0}
+.pchip{--cc:#41106e;--dc:#0c0b08;width:72px;height:72px;border:0;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle closest-side,var(--dc) 0 66%,transparent 67%),repeating-conic-gradient(var(--cc) 0 15deg,#efe6c8 15deg 30deg);box-shadow:0 6px 14px rgba(0,0,0,.6);transition:transform .25s cubic-bezier(.3,1.5,.5,1),filter .2s}
+.pchip[data-v="5"]{--cc:#722ab6}
+.pchip[data-v="10"]{--cc:#4f545c}
+.pchip[data-v="25"]{--cc:#7a1f1f}
+.pchip::before{content:"";position:absolute;inset:17%;border-radius:50%;border:1px solid rgba(186,128,240,.45)}
+.pchip b{position:relative;font:400 25px/1 var(--disp);color:var(--ink)}
+.pchip.on{transform:translateY(-8px) scale(1.07);--dc:#2b2209;filter:drop-shadow(0 10px 14px rgba(186,128,240,.3))}
+.pchip.on b{color:var(--gold-l)}
+#find{font:700 17px/1 var(--body);letter-spacing:.04em;padding:18px}
+.win b{font-size:30px}
+.note:empty{display:none}
+
+/* reaction duel */
+.lamp{position:relative;width:min(42vw,164px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#d6aefb,#944ad9 45%,#4f108a 100%);box-shadow:inset 0 0 0 6px #b98d2f,inset 0 0 0 9px #c08af3,inset 0 0 0 11px #4f108a,0 0 50px rgba(186,128,240,.28)}
+.stage .lamp{width:100%}
+.glass{position:absolute;inset:21%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#6b2a20,#240d0a 65%,#120605);box-shadow:inset 0 6px 14px rgba(0,0,0,.6),0 0 0 3px #3d2a05}
+.glass::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#e8ffee,#4dff6e 45%,#12882e);opacity:0;box-shadow:0 0 60px 12px rgba(77,255,110,.75)}
+.glass.go::after{opacity:1}
+.glass.bad::after{opacity:1;background:radial-gradient(circle at 36% 30%,#ffc2b8,#ff5a4d 50%,#8a1a12);box-shadow:0 0 60px 12px rgba(255,90,77,.75)}
+.glass.wait{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.6)}}
+.glass.demo::after{animation:flash 4s infinite}
+@keyframes flash{0%,68%{opacity:0}72%,88%{opacity:1}94%,100%{opacity:0}}
+.pips{display:flex;gap:12px;margin-top:12px;padding-left:4px}
+.pip{width:14px;height:14px;transform:rotate(45deg);border:2px solid var(--mut)}
+.h-you .pip.w{background:var(--gold-l);border-color:var(--gold-l);box-shadow:0 0 10px rgba(186,128,240,.7)}
+.h-opp .pip.w{background:#b9bfca;border-color:#b9bfca}
+.rtt{font:400 30px/1 var(--disp);margin-top:12px;min-height:30px;color:var(--gold-l)}
+.h-opp .rtt{color:#b9bfca}
+#hint{font-size:34px}
+#hint.go{color:var(--green)}
+.pill2.three{grid-template-columns:repeat(3,1fr)}
+.pill2.three .thumb{width:calc((100% - 8px)/3);transform:translateX(calc(var(--i,1) * 100%))}
+.pill2.three button{font-size:13px}
+
+/* spin battle */
+.ico svg{width:100%;height:100%;fill:none;stroke:#3d2a05;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 0 rgba(214,174,251,.55))}
+.wspin{position:absolute;inset:25%;animation:wsp 8s linear infinite}
+@keyframes wsp{to{transform:rotate(360deg)}}
+#game{background:#030302}
+.dglow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(186,128,240,.14),transparent 62%),linear-gradient(#050505,#0a0903)}
+#board{position:absolute;inset:0;width:100%;height:100%}
+#hint{bottom:auto;font-size:20px;color:rgba(236,227,200,.9)}
+#hint.go{color:var(--green)}
+#rollb{position:absolute;left:16px;right:16px;width:auto;bottom:max(100px,calc(env(safe-area-inset-bottom) + 94px));z-index:4}
+#rollb:disabled{background:#1b1912;color:var(--mut)}
+#plog{max-height:150px;overflow-y:auto}
+a.ibtn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+a.ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+</style>
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="rimp"><path class="crn" d="M100.00 16.00 A84 84 0 0 1 121.74 18.86 L119.67 26.59 A76 76 0 0 1 138.00 34.18 L142.00 27.25 A84 84 0 0 1 159.40 40.60 L153.74 46.26 A76 76 0 0 1 165.82 62.00 L172.75 58.00 A84 84 0 0 1 181.14 78.26 L173.41 80.33 A76 76 0 0 1 176.00 100.00 L184.00 100.00 A84 84 0 0 1 181.14 121.74 L173.41 119.67 A76 76 0 0 1 165.82 138.00 L172.75 142.00 A84 84 0 0 1 159.40 159.40 L153.74 153.74 A76 76 0 0 1 138.00 165.82 L142.00 172.75 A84 84 0 0 1 121.74 181.14 L119.67 173.41 A76 76 0 0 1 100.00 176.00 L100.00 184.00 A84 84 0 0 1 78.26 181.14 L80.33 173.41 A76 76 0 0 1 62.00 165.82 L58.00 172.75 A84 84 0 0 1 40.60 159.40 L46.26 153.74 A76 76 0 0 1 34.18 138.00 L27.25 142.00 A84 84 0 0 1 18.86 121.74 L26.59 119.67 A76 76 0 0 1 24.00 100.00 L16.00 100.00 A84 84 0 0 1 18.86 78.26 L26.59 80.33 A76 76 0 0 1 34.18 62.00 L27.25 58.00 A84 84 0 0 1 40.60 40.60 L46.26 46.26 A76 76 0 0 1 62.00 34.18 L58.00 27.25 A84 84 0 0 1 78.26 18.86 L80.33 26.59 A76 76 0 0 1 100.00 24.00 L100.00 16.00 Z"/><circle class="ring" cx="100" cy="100" r="68" stroke-width="2"/><circle class="ring" cx="100" cy="100" r="63" stroke-width="1"/></g></defs></svg>
+<div class="bglogo"></div><div class="vig"></div><canvas id="fx"></canvas>
+
+<div id="boot">
+  <div class="lgo bootlogo" role="img" aria-label="Onyx Capital"></div>
+  <div class="scale" id="bootLoader"></div>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="pl mcard">
+    <h2 id="mt"></h2>
+    <div id="mb"></div>
+    <button class="cta" id="mok">Got it</button>
+  </div>
+</div>
+
+<main id="main">
+  <header>
+    <div class="lgo hlogo" role="img" aria-label="Onyx Capital"></div>
+    <div class="sp"></div>
+    <a class="pl ibtn" href="../play-earn-hub.html" aria-label="All games" title="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></a>
+    <button class="pl ibtn" id="help" aria-label="How to play">?</button>
+    <button class="pl pillb" id="wbtn">Connect wallet</button>
+  </header>
+  <div class="strip">
+    <div class="pl seg" id="seg"><button class="on" data-m="demo">Demo</button><button data-m="live">Live</button></div>
+    <div class="bal"><b id="bal">100.00</b><span id="blab">test coins</span></div>
+  </div>
+
+  <section id="lobby">
+    <div class="stage2">
+      <div class="gname">Spin Battle</div>
+      <div class="spot"></div>
+      <div class="bob">
+        <div class="lamp" aria-hidden="true"><svg class="rim" viewBox="0 0 200 200"><use href="#rimp"/></svg><div class="ico wspin"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="8"/><path d="M50 50L50.0 16.0M50 50L74.0 26.0M50 50L84.0 50.0M50 50L74.0 74.0M50 50L50.0 84.0M50 50L26.0 74.0M50 50L16.0 50.0M50 50L26.0 26.0"/></svg></div></div>
+      </div>
+      <div class="lfloor"></div>
+    </div>
+    <div class="callrow">
+      <div class="pill2 three" id="sides" role="group" aria-label="Rounds">
+        <i class="thumb"></i>
+        <button data-v="1">Single</button>
+        <button class="on" data-v="3">Best of 3</button>
+        <button data-v="5">Best of 5</button>
+      </div>
+      <p id="rivalnote"></p>
+    </div>
+    <div class="chiprow" id="bets" role="group" aria-label="Stake">
+      <button class="pchip on" data-v="1"><b>1</b></button>
+      <button class="pchip" data-v="5"><b>5</b></button>
+      <button class="pchip" data-v="10"><b>10</b></button>
+      <button class="pchip" data-v="25"><b>25</b></button>
+    </div>
+    <div class="win"><div>Winner takes<small>after the 5% fee</small></div><b id="prize">1.90</b></div>
+    <button class="cta" id="find">Connect wallet to play</button>
+    <button class="link" id="topup">Get 100 free test coins</button>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="band">
+      <div><b id="hp">0</b><span>Played</span></div>
+      <div><b id="hw">0</b><span>Won</span></div>
+      <div><b id="hr">0%</b><span>Win rate</span></div>
+      <div><b id="hn">0.00</b><span>Net coins</span></div>
+    </div>
+    <div class="hlist" id="hlist"></div>
+    <button class="link" id="hclear">Clear history</button>
+  </section>
+
+  <section id="match" class="hidden mcenter">
+    <div id="matchLoader"></div>
+    <p id="matchInfo"></p>
+    <div class="vsrow" id="oppfound">
+      <div class="pl pbox"><i>Y</i><span>You</span></div>
+      <div class="vstxt">VS</div>
+      <div class="pl pbox"><i id="oav">?</i><span id="oname">Opponent</span></div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="res">
+      <h2 id="msg" class="verdict"></h2>
+      <p id="sub"></p>
+      <div class="band">
+        <div><b id="rme">-</b><span>Score</span></div>
+        <div><b id="ropp">-</b><span>Your best</span></div>
+        <div><b id="rbest">-</b><span>Rival best</span></div>
+      </div>
+      <div class="pl proof">
+        <b>Fair check</b>
+        <div id="plog"></div>
+        <small id="pnote"></small>
+      </div>
+    </div>
+    <button class="cta" id="again">Play again</button>
+    <button class="pl ghost" id="back">Change setup</button>
+  </section>
+</main>
+
+<nav id="nav"><div class="in">
+  <button id="tabPlay" class="on"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Play</button>
+  <button id="tabHist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+</div></nav>
+
+<div id="game" class="hidden">
+  <div class="dglow"></div>
+  <canvas id="board"></canvas>
+  <div class="prog" id="prog"></div>
+  <div class="hud h-opp">
+    <div><div class="who" id="oname2">Rival</div><div class="pips" id="opips"></div></div>
+    <div class="potv"><span id="potv">Pot 2.00</span><small id="seal"></small></div>
+  </div>
+  <div id="hint"></div>
+  <button class="cta" id="rollb">Spin the wheel</button>
+  <div class="hud h-you">
+    <div><div class="who">You</div><div class="pips" id="mpips"></div></div>
+    <div class="tps"><span id="rn">Round 1</span><small id="rsub">best of 3</small></div>
+  </div>
+  <div id="status"></div>
+</div>
+
+<script>
+// Prototype only. In the real game the server counts the taps, never the phone.
+const $ = id => document.getElementById(id);
+const FEE = 0.05;
+const NAMES = ['Tunde_92', 'Chidi_X', 'Amara', 'Kola_Tap', 'Zainab', 'Emeka_07', 'Ify_Fast', 'Bayo', 'Nkem', 'Seyi_Gold'];
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+};
+let mode = 'demo', rounds = 3, wallet = null, walletFull = null, liveBal = null, bal = LS.get('onyx_bal', 100), bet = 1, phase = 'lobby';
+let oppName = '', myWins = 0, oppWins = 0, round = 1, myBest = 0, oppBest = 0, log = [], goAt = 0, botRT = 300, waitT = 0, botT = 0;
+let hist = LS.get('sb_hist', []);
+const money = n => n.toFixed(2);
+const hex = n => Array.from({length: n}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+// exact ZEAL loader markup from Secure Notepad
+const loaderHTML = (text, id) => `<div class="zeal-loader">
+  <div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center">
+    <div class="zl-glow"></div>
+    <div class="zl-ring zl-ring-1"></div>
+    <div class="zl-ring zl-ring-2"></div>
+    <div class="zl-ring zl-ring-3"></div>
+    <div class="zl-orbit zl-orbit-1"><div class="zl-dot zl-dot-1"></div></div>
+    <div class="zl-orbit zl-orbit-2"><div class="zl-dot zl-dot-2"></div></div>
+    <div class="zl-orbit zl-orbit-3"><div class="zl-dot zl-dot-3"></div></div>
+    <div class="zl-brackets">
+      <div class="zl-bracket zl-bracket-tl"></div>
+      <div class="zl-bracket zl-bracket-tr"></div>
+      <div class="zl-bracket zl-bracket-bl"></div>
+      <div class="zl-bracket zl-bracket-br"></div>
+    </div>
+  </div>
+  <div class="zl-status" id="${id}">${text}</div>
+</div>`;
+$('bootLoader').innerHTML = loaderHTML('Initializing…', 'bootStatus');
+$('matchLoader').innerHTML = loaderHTML('Finding opponent…', 'matchStatus');
+
+// popup
+function modal(title, lines, btn) {
+  $('mt').textContent = title;
+  const b = $('mb'); b.replaceChildren();
+  lines.forEach(t => {
+    const m = /^(\d)\.\s(.*)$/.exec(t), r = document.createElement('div'), x = document.createElement('p');
+    if (m) { r.className = 'step'; const n = document.createElement('b'); n.textContent = m[1]; x.textContent = m[2]; r.append(n, x); }
+    else { r.className = 'note2'; x.textContent = t; r.append(x); }
+    b.append(r);
+  });
+  $('mok').textContent = btn || 'Got it';
+  $('modal').classList.remove('hidden');
+}
+$('mok').onclick = () => $('modal').classList.add('hidden');
+function howTo() {
+  modal('How to play', [
+    '1. Choose Demo (test coins) or Live (your real wallet).',
+    '2. Pick Single, Best of 3 or Best of 5, and your stake.',
+    '3. Wait while we find a rival.',
+    '4. Each round, tap Spin. The wheel has 12 numbers. Your gold pointer is at the bottom and your rival’s silver pointer is at the top, on opposite sides. When the wheel stops, each pointer reads the number it is on.',
+    '5. The higher number wins the round. The two pointers always read different numbers, so there are no ties. If you do not tap within 6 seconds, we spin for you.',
+    '6. The spin comes from a sealed seed plus your own seed, so nobody can steer the wheel. Win the most rounds and you take both stakes, minus a 5% fee.',
+    'Live games: Missing a 10-minute step can lose your stake. Stay in this browser until the match ends. Closing the page, using private browsing or clearing browser data may lose the secret needed to finish, and your stake with it.'
+  ], 'Got it');
+}
+$('help').onclick = howTo;
+
+// boot sequence
+['Connecting to arena…', 'Loading games…', 'Ready'].forEach((t, i) => setTimeout(() => $('bootStatus').textContent = t, 900 * (i + 1)));
+setTimeout(() => {
+  $('boot').classList.add('out'); setTimeout(() => $('boot').remove(), 700);
+  if (!LS.get('sb_seen', false)) { howTo(); LS.set('sb_seen', true); }
+}, 3200);
+
+// confetti (gold shards) on a win
+const cv = $('fx'), cx = cv.getContext('2d');
+let W = 0, H = 0, conf = [], cfRaf = 0;
+const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+addEventListener('resize', size); size();
+function cfLoop() {
+  cx.clearRect(0, 0, W, H);
+  for (const c of conf) {
+    c.x += c.vx; c.y += c.vy; c.vy += .12; c.rot += c.vr;
+    cx.save(); cx.translate(c.x, c.y); cx.rotate(c.rot); cx.fillStyle = c.col; cx.fillRect(-3, -5, 6, 10); cx.restore();
+  }
+  conf = conf.filter(c => c.y < H + 20);
+  if (conf.length) cfRaf = requestAnimationFrame(cfLoop); else cx.clearRect(0, 0, W, H);
+}
+function confetti() {
+  for (let i = 0; i < 130; i++) conf.push({x: W / 2, y: H * .35, vx: (Math.random() - .5) * 11, vy: -Math.random() * 9 - 2, rot: 0, vr: (Math.random() - .5) * .3, col: ['#ba80f0', '#c5a050', '#e2c7fc', '#4f108a'][i % 4]});
+  cancelAnimationFrame(cfRaf); cfLoop();
+}
+
+// screens and tabs
+function show(s) {
+  ['lobby', 'history', 'match', 'game', 'result'].forEach(x => $(x).classList.toggle('hidden', x !== s));
+  const nav = s === 'lobby' || s === 'history';
+  $('nav').classList.toggle('hidden', !nav); $('main').classList.toggle('nonav', !nav);
+  $('tabPlay').classList.toggle('on', s === 'lobby');
+  $('tabHist').classList.toggle('on', s === 'history');
+  if (s === 'history') renderHist();
+}
+$('tabPlay').onclick = () => show('lobby');
+$('tabHist').onclick = () => show('history');
+
+// ---- real wallet (EIP-1193 / MetaMask) ----
+// Stakes are the native 0G token on 0G Chain (Aristotle mainnet, chain 16661).
+const TARGET_CHAIN = { hex: '0x4115', name: '0G Chain', symbol: '0G',
+  rpc: ['https://evmrpc.0g.ai'], explorer: 'https://chainscan.0g.ai' };
+let chainHex = null;
+function provider() {
+  if (window.ethereum) return window.ethereum;
+  try { if (window.parent && window.parent.ethereum) return window.parent.ethereum; } catch (e) {}
+  try { if (window.top && window.top.ethereum) return window.top.ethereum; } catch (e) {}
+  return null;
+}
+const shortAddr = a => { try { const n = window.top.OnyxIdentity && window.top.OnyxIdentity.nameFor(a); if (n) return n; } catch (e) {} return a.slice(0, 6) + '…' + a.slice(-4); };
+async function refreshBalance() {
+  const eth = provider(); liveBal = null;
+  if (!eth || !walletFull) return;
+  try {
+    chainHex = await eth.request({ method: 'eth_chainId' });
+    if (chainHex !== TARGET_CHAIN.hex) return;
+    const wei = BigInt(await eth.request({ method: 'eth_getBalance', params: [walletFull, 'latest'] }));
+    liveBal = Number(wei / 10n ** 14n) / 1e4;
+  } catch (e) { liveBal = null; }
+}
+async function ensureChain(eth) {
+  if (!TARGET_CHAIN) return;
+  try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: TARGET_CHAIN.hex }] }); }
+  catch (e) {
+    if (e && (e.code === 4902 || e.code === -32603)) {
+      await eth.request({ method: 'wallet_addEthereumChain', params: [{ chainId: TARGET_CHAIN.hex, chainName: TARGET_CHAIN.name,
+        nativeCurrency: { name: TARGET_CHAIN.symbol, symbol: TARGET_CHAIN.symbol, decimals: 18 },
+        rpcUrls: TARGET_CHAIN.rpc, blockExplorerUrls: [TARGET_CHAIN.explorer] }] });
+    } else throw e;
+  }
+}
+async function setAccount(addr) {
+  walletFull = addr || null; wallet = addr ? shortAddr(addr) : null;
+  await refreshBalance(); render(); maybeResume();
+}
+async function connect() {
+  const eth = provider();
+  if (!eth) return modal('No wallet found', ['Install MetaMask (or another browser wallet), then reload this page and tap Connect wallet again.'], 'Okay');
+  try {
+    const accts = await eth.request({ method: 'eth_requestAccounts' });
+    await ensureChain(eth);
+    await setAccount(accts && accts[0]);
+  } catch (e) {
+    if (e && e.code === 4001) return;
+    modal('Could not connect', [(e && e.message) ? e.message : 'The wallet request failed.'], 'Okay');
+  }
+}
+(function wire() {
+  const eth = provider(); if (!eth) return;
+  eth.request({ method: 'eth_accounts' }).then(a => { if (a && a[0]) setAccount(a[0]); }).catch(() => {});
+  if (eth.on) {
+    eth.on('accountsChanged', a => setAccount(a && a[0]));
+    eth.on('chainChanged', () => refreshBalance().then(render));
+  }
+})();
+
+function render() {
+  const live = mode === 'live';
+  $('seg').classList.toggle('live', live);
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  $('blab').textContent = live ? 'wallet balance, ' + TARGET_CHAIN.symbol : 'test coins';
+  $('bal').textContent = live ? (liveBal === null ? '0.00' : liveBal.toFixed(4)) : money(bal);
+  $('prize').textContent = live ? fmt(bet * 2 * (1 - Number(feeBpsLive) / 10000)) : money(Math.floor(bet * 2 * (1 - FEE) * 100) / 100);
+  $('wbtn').textContent = wallet || 'Connect wallet';
+  $('wbtn').classList.toggle('on', !!wallet);
+  $('find').textContent = live ? (wallet ? 'Find live opponent' : 'Connect wallet') : 'Find opponent';
+  $('find').classList.toggle('off', false);
+  $('topup').classList.toggle('hidden', live);
+  $('note').textContent = live ? (!wallet ? 'Connect your wallet to play with real 0G.' : (chainHex && chainHex !== TARGET_CHAIN.hex ? 'Switch your wallet to ' + TARGET_CHAIN.name + ' to play live.' : 'Live: real 0G on ' + TARGET_CHAIN.name + '. Stakes 0.01 to 0.9 0G, 5% fee. Only stake what you can afford to lose.')) : '';
+  LS.set('onyx_bal', bal);
+}
+$('wbtn').onclick = () => { if (!wallet) connect(); };
+$('topup').onclick = () => { bal = 100; render(); };
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
+  if (b.dataset.m === mode) return;
+  if (liveBusy) return modal('Match in progress', ['Finish or cancel your live match before switching mode.'], 'Okay');
+  mode = b.dataset.m; setChips(); render();
+  if (mode === 'live') modal('Live mode', [
+    'Live mode uses REAL 0G from your wallet on 0G Chain. Stakes are locked in a smart contract and the winner is decided by both players\' secrets and paid automatically.',
+    'The contract has not been audited. Only stake what you can afford to lose.'
+  ], 'I understand');
+});
+function chipGroup(sel, cb) {
+  const els = document.querySelectorAll(sel);
+  els.forEach(c => c.onclick = () => { els.forEach(x => x.classList.toggle('on', x === c)); cb(isNaN(+c.dataset.v) ? c.dataset.v : +c.dataset.v); render(); });
+}
+chipGroup('#bets .pchip', v => bet = v);
+function setRounds(n) {
+  rounds = n;
+  $('sides').style.setProperty('--i', [1, 3, 5].indexOf(n));
+  document.querySelectorAll('#sides button').forEach(b => b.classList.toggle('on', +b.dataset.v === n));
+  $('rivalnote').textContent = n === 1 ? 'One spin, one winner. The higher number wins.' : 'First to win ' + Math.ceil(n / 2) + ' rounds takes the pot. The higher number wins each spin.';
+}
+document.querySelectorAll('#sides button').forEach(b => b.onclick = () => setRounds(+b.dataset.v));
+setRounds(3);
+
+// history
+function renderHist() {
+  const n = hist.length, w = hist.filter(h => h.res === 'win').length, net = hist.reduce((a, h) => a + h.net, 0);
+  $('hp').textContent = n; $('hw').textContent = w;
+  $('hr').textContent = n ? Math.round(w / n * 100) + '%' : '0%';
+  const hn = $('hn'); hn.textContent = (net >= 0 ? '+' : '') + money(net); hn.style.color = net > 0 ? 'var(--green)' : net < 0 ? 'var(--red)' : 'var(--gold-l)';
+  const list = $('hlist'); list.replaceChildren();
+  if (!n) { const e = document.createElement('p'); e.className = 'empty'; e.textContent = 'No matches yet. Play your first duel.'; list.append(e); return; }
+  hist.forEach(h => {
+    const row = document.createElement('div'); row.className = 'hrow ' + h.res;
+    const l = document.createElement('div');
+    const t = document.createElement('b'); t.textContent = ({win: 'Won', lose: 'Lost', tie: 'Draw'})[h.res] + ' vs ' + h.opp;
+    const s = document.createElement('span');
+    s.textContent = [h.mode === 'live' ? 'Live' : 'Demo', (h.mode === 'live' ? fmt(h.bet) + ' 0G' : money(h.bet) + ' coins'), h.rounds === 1 ? 'single round' : 'best of ' + h.rounds, 'score ' + h.me + '-' + h.ot + ', best ' + h.best + 'x',
+      new Date(h.t).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})].join(', ');
+    l.append(t, s);
+    const r = document.createElement('div'); r.className = 'net ' + (h.net > 0 ? 'pos' : h.net < 0 ? 'neg' : '');
+    r.textContent = (h.net > 0 ? '+' : '') + (h.mode === 'live' ? fmt(h.net) : money(h.net));
+    row.append(l, r); list.append(row);
+  });
+}
+$('hclear').onclick = () => { if (confirm('Clear all match history?')) { hist = []; LS.set('sb_hist', hist); renderHist(); } };
+
+const LG = { tag: 2, key: 'sb_live_v1', name: 'Spin Battle', hist: 'sb_hist', chips: [0.01, 0.1, 0.5, 0.9], line: r => 'Spin ' + r.nonce + ': you ' + r.vm + 'x, rival ' + r.vo + 'x, ' + (r.winner === 'me' ? 'point to you' : 'point to rival') };
+// ================= LIVE: on-chain escrow (CoinFlipEscrow on 0G Mainnet) =================
+// Real money. Both players lock a secret on-chain, then reveal. The flip is keccak256(secretA, secretB) % 2.
+const ESCROW = '0x41F7684d843faABA23aC825bcbc05599d6291297';
+const SEL = {"createMatch": "0xf380114f", "joinMatch": "0x13d4f869", "cancelMatch": "0xd02c8cdf", "reveal": "0x4036778f", "claimTimeout": "0x86e773f1", "withdraw": "0x3ccfd60b", "matches": "0x4768d4ef", "nextMatchId": "0xc5adf7c9", "pending": "0x5eebea20", "minStake": "0x375b3c0a", "maxStake": "0xea1b28e0", "paused": "0x5c975abb", "feeBps": "0x24a9d853"};
+const TOPIC_CREATED = '0x654afe5c35cff67d8407bd42e594bd80344b86c3ea1572da39849a54749678c3';
+let liveCtx = null, liveBusy = false, liveRun = 0, resumed = false, feeBpsLive = 500n;
+const LIVE_LS = LG.key;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function fmt(n) {
+  let s = Number(n.toFixed(4)).toString();
+  if (!s.includes('.')) s += '.00'; else if (s.split('.')[1].length === 1) s += '0';
+  return s;
+}
+const toWeiN = n => BigInt(Math.round(n * 1e4)) * 10n ** 14n;
+const fromWei = w => Number(w / 10n ** 14n) / 1e4;
+
+// ---- keccak256 (Ethereum's hash), small BigInt implementation ----
+const KM = (1n << 64n) - 1n;
+const KRC = [0x1n, 0x8082n, 0x800000000000808an, 0x8000000080008000n, 0x808bn, 0x80000001n, 0x8000000080008081n, 0x8000000000008009n,
+  0x8an, 0x88n, 0x80008009n, 0x8000000an, 0x8000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n,
+  0x8000000000008002n, 0x8000000000000080n, 0x800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x80000001n, 0x8000000080008008n];
+const KROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]];
+const rotl = (v, n) => n === 0 ? v : ((v << BigInt(n)) | (v >> BigInt(64 - n))) & KM;
+function keccakF(A) {
+  for (let r = 0; r < 24; r++) {
+    const C = [0, 1, 2, 3, 4].map(x => A[x] ^ A[x + 5] ^ A[x + 10] ^ A[x + 15] ^ A[x + 20]);
+    const D = [0, 1, 2, 3, 4].map(x => C[(x + 4) % 5] ^ rotl(C[(x + 1) % 5], 1));
+    for (let i = 0; i < 25; i++) A[i] ^= D[i % 5];
+    const B = new Array(25);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rotl(A[x + 5 * y], KROT[x][y]);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) A[x + 5 * y] = B[x + 5 * y] ^ ((~B[((x + 1) % 5) + 5 * y] & KM) & B[((x + 2) % 5) + 5 * y]);
+    A[0] ^= KRC[r];
+  }
+}
+function keccak256(bytes) {
+  const rate = 136, n = bytes.length, padLen = rate - (n % rate);
+  const msg = new Uint8Array(n + padLen); msg.set(bytes); msg[n] ^= 0x01; msg[msg.length - 1] ^= 0x80;
+  const A = new Array(25).fill(0n);
+  for (let off = 0; off < msg.length; off += rate) {
+    for (let i = 0; i < rate / 8; i++) { let v = 0n; for (let j = 7; j >= 0; j--) v = (v << 8n) | BigInt(msg[off + i * 8 + j]); A[i] ^= v; }
+    keccakF(A);
+  }
+  let out = '';
+  for (let i = 0; i < 4; i++) { let v = A[i]; for (let j = 0; j < 8; j++) { out += Number(v & 0xffn).toString(16).padStart(2, '0'); v >>= 8n; } }
+  return '0x' + out;
+}
+const h2b = h => { h = h.replace(/^0x/, ''); const a = new Uint8Array(h.length / 2); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; };
+const keccakHex = (...parts) => keccak256(h2b(parts.map(p => p.replace(/^0x/, '')).join('')));
+const word = n => BigInt(n).toString(16).padStart(64, '0');
+const pad32 = h => h.replace(/^0x/, '').toLowerCase().padStart(64, '0');
+
+// ---- chain access (through the user's wallet) ----
+async function callRaw(data) { return provider().request({ method: 'eth_call', params: [{ to: ESCROW, data }, 'latest'] }); }
+const callUint = async data => BigInt(await callRaw(data));
+async function sendTx(data, value) {
+  return provider().request({ method: 'eth_sendTransaction', params: [{ from: walletFull, to: ESCROW, data, value: '0x' + (value || 0n).toString(16) }] });
+}
+async function waitReceipt(hash) {
+  for (let i = 0; i < 150; i++) {
+    const rc = await provider().request({ method: 'eth_getTransactionReceipt', params: [hash] });
+    if (rc) { if (rc.status === '0x0') throw new Error('The transaction failed on chain. Nothing was lost except the network fee.'); return rc; }
+    await sleep(2000);
+  }
+  throw new Error('Still waiting for the network to confirm. Reopen this page in a minute: your match is saved.');
+}
+async function chainTime() { const b = await provider().request({ method: 'eth_getBlockByNumber', params: ['latest', false] }); return parseInt(b.timestamp, 16); }
+async function readMatch(id) {
+  const r = (await callRaw(SEL.matches + word(id))).replace(/^0x/, '');
+  const w = i => r.slice(i * 64, i * 64 + 64);
+  return { playerA: '0x' + w(0).slice(24), playerB: '0x' + w(1).slice(24), stake: BigInt('0x' + w(2)), commitA: '0x' + w(3), commitB: '0x' + w(4),
+    secretA: '0x' + w(5), secretB: '0x' + w(6), deadline: parseInt(w(7), 16), sideA: parseInt(w(8), 16),
+    revealedA: BigInt('0x' + w(9)) !== 0n, revealedB: BigInt('0x' + w(10)) !== 0n, status: parseInt(w(11), 16) };
+}
+async function findOpenMatch(stake, mySide) {
+  const next = Number(await callUint(SEL.nextMatchId)), from = Math.max(1, next - 40), ids = [];
+  for (let i = from; i < next; i++) ids.push(i);
+  const ms = await Promise.all(ids.map(i => readMatch(i).then(m => ({ id: i, m })).catch(() => null)));
+  const me = walletFull.toLowerCase();
+  return ms.filter(Boolean).find(x => x.m.status === 1 && x.m.stake === stake && x.m.playerA.toLowerCase() !== me && x.m.sideA === 0) || null;
+}
+async function findMyMatch(rec) {
+  const next = Number(await callUint(SEL.nextMatchId)), from = Math.max(1, next - 60);
+  for (let i = next - 1; i >= from; i--) {
+    const m = await readMatch(i).catch(() => null); if (!m) continue;
+    if ((m.playerA.toLowerCase() === rec.addr && m.commitA === rec.commit) || (m.playerB.toLowerCase() === rec.addr && m.commitB === rec.commit)) return i;
+  }
+  return null;
+}
+
+// ---- saved match (the secret MUST survive a page reload) ----
+const saveRec = r => LS.set(LIVE_LS, r);
+const loadRec = () => LS.get(LIVE_LS, null);
+function clearRec() { try { localStorage.removeItem(LIVE_LS); } catch (e) {} }
+function storageOk() { try { localStorage.setItem('cf_probe', '1'); const ok = localStorage.getItem('cf_probe') === '1'; localStorage.removeItem('cf_probe'); return ok; } catch (e) { return false; } }
+const errMsg = e => (e && e.code === 4001) ? 'You cancelled it in your wallet.' : ((e && (e.shortMessage || e.message)) || 'Something went wrong.');
+
+// ---- two-button popup ----
+function ask2(title, lines, okText, cancelText) {
+  return new Promise(res => {
+    modal(title, lines, okText);
+    let cb = $('mcancel');
+    if (!cb) { cb = document.createElement('button'); cb.id = 'mcancel'; cb.className = 'link'; $('mok').after(cb); }
+    cb.textContent = cancelText || 'Cancel'; cb.classList.remove('hidden');
+    const done = v => { $('modal').classList.add('hidden'); cb.classList.add('hidden'); $('mok').onclick = () => $('modal').classList.add('hidden'); res(v); };
+    $('mok').onclick = () => done(true); cb.onclick = () => done(false);
+  });
+}
+function setStatus(t) { $('matchStatus').textContent = t; }
+function setActions(list) {
+  let la = $('liveActions');
+  if (!la) { la = document.createElement('div'); la.id = 'liveActions'; la.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-top:18px;align-items:center'; $('match').append(la); }
+  la.replaceChildren();
+  list.forEach(a => { const b = document.createElement('button'); b.className = 'link'; b.textContent = a.label; b.onclick = a.fn; la.append(b); });
+}
+
+// ---- play ----
+function setChips() {
+  const live = mode === 'live', vals = live ? LG.chips : [1, 5, 10, 25], on = live ? 1 : 0;
+  document.querySelectorAll('#bets .pchip').forEach((c, i) => { c.dataset.v = String(vals[i]); c.querySelector('b').textContent = String(vals[i]); c.classList.toggle('on', i === on); });
+  bet = vals[on];
+}
+const roundsTxt = () => rounds === 1 ? 'single round' : 'best of ' + rounds;
+async function liveFind() {
+  if (liveBusy) return;
+  if (!wallet) return connect();
+  liveBusy = true;
+  let rec = null, sent = false;
+  try {
+    const eth = provider();
+    await ensureChain(eth); await refreshBalance();
+    if (chainHex !== TARGET_CHAIN.hex) throw new Error('Switch your wallet to ' + TARGET_CHAIN.name + ' (chain 16661) and try again.');
+    if (!storageOk()) throw new Error('Your browser is blocking storage. Live matches need it to keep your secret safe, so they cannot start here.');
+    const [mn, mx, pz, fb] = await Promise.all([callUint(SEL.minStake), callUint(SEL.maxStake), callUint(SEL.paused), callUint(SEL.feeBps)]);
+    feeBpsLive = fb;
+    const stake = toWeiN(bet) + BigInt(LG.tag);     // the tiny game tag keeps each game's matches separate
+    if (pz !== 0n) throw new Error('New live matches are paused right now.');
+    if (stake < mn || stake > mx) throw new Error('This stake is outside the allowed range (' + fmt(fromWei(mn)) + ' to ' + fmt(fromWei(mx)) + ' ' + TARGET_CHAIN.symbol + ').');
+    const walletWei = BigInt(await eth.request({ method: 'eth_getBalance', params: [walletFull, 'latest'] }));
+    if (walletWei < stake) throw new Error('Your wallet has ' + fmt(fromWei(walletWei)) + ' ' + TARGET_CHAIN.symbol + ', not enough for this stake.');
+    const pot = stake * 2n, prize = pot - pot * feeBpsLive / 10000n;
+    const ok = await ask2('Real money', [
+      'You are staking ' + fmt(fromWei(stake)) + ' ' + TARGET_CHAIN.symbol + ' of real money in ' + LG.name + '.',
+      'The winner gets ' + fmt(fromWei(prize)) + ' ' + TARGET_CHAIN.symbol + ' (fee ' + Number(feeBpsLive) / 100 + '%). The loser loses the stake.',
+      'You will confirm twice in your wallet: once to stake, once to reveal your secret. Keep this page open until the flip is done.',
+      'Missing a 10-minute step can lose your stake.',
+      'Stay in this browser until the match ends. Closing the page, using private browsing or clearing browser data may lose the secret needed to finish, and your stake with it.'
+    ], 'Stake ' + fmt(fromWei(stake)) + ' ' + TARGET_CHAIN.symbol, 'Cancel');
+    if (!ok) { liveBusy = false; return; }
+
+    const secret = '0x' + rnd(64), addr = walletFull.toLowerCase();
+    const commit = keccakHex(secret, addr), sideIdx = 0;
+    rec = { v: 1, addr, secret, commit, side: sideIdx, stake: stake.toString(), id: null, role: null, t: Date.now() };
+    saveRec(rec);                                           // secret is saved BEFORE any money moves
+
+    $('oname').textContent = 'Opponent'; $('oav').textContent = '?'; $('oppfound').classList.remove('on');
+    $('matchInfo').textContent = 'Stake ' + fmt(fromWei(stake)) + ' ' + TARGET_CHAIN.symbol + ', ' + roundsTxt();
+    setActions([]); setStatus('Looking for an opponent…'); show('match');
+
+    let open = null;
+    try { open = await findOpenMatch(stake, sideIdx); } catch (e) { open = null; }
+    if (open) {
+      try {
+        setStatus('Opponent found. Confirm your stake in your wallet…');
+        const h = await sendTx(SEL.joinMatch + word(open.id) + pad32(commit), stake); sent = true;
+        rec.id = open.id; rec.role = 'B'; saveRec(rec);
+        await waitReceipt(h);
+      } catch (e) {
+        if (sent) throw e;
+        if (e && e.code === 4001) throw e;
+        open = null;                                          // someone else took it: make our own match instead
+      }
+    }
+    if (!open) {
+      setStatus('Confirm your stake in your wallet…');
+      const h = await sendTx(SEL.createMatch + pad32(commit) + word(sideIdx), stake); sent = true;
+      setStatus('Waiting for the network…');
+      const rc = await waitReceipt(h);
+      const lg = (rc.logs || []).find(l => l.address.toLowerCase() === ESCROW.toLowerCase() && l.topics[0] === TOPIC_CREATED);
+      rec.id = lg ? parseInt(lg.topics[1], 16) : await findMyMatch(rec);
+      rec.role = 'A'; saveRec(rec);
+    }
+    await refreshBalance(); render();
+    runLive(rec);
+  } catch (e) {
+    if (rec && !sent) clearRec();
+    liveBusy = false;
+    if (!($('match').classList.contains('hidden'))) show('lobby');
+    modal(e && e.code === 4001 ? 'Cancelled' : 'Could not start', [errMsg(e)], 'Okay');
+  }
+}
+
+async function runLive(rec) {
+  const myRun = ++liveRun; liveBusy = true; liveCtx = { rec };
+  let revealSent = false, askedReveal = false;
+  const stakeNum = fromWei(BigInt(rec.stake));
+  $('matchInfo').textContent = 'Stake ' + fmt(stakeNum) + ' ' + TARGET_CHAIN.symbol + ', ' + roundsTxt();
+  show('match');
+  const doReveal = async () => {
+    try {
+      setActions([]); setStatus('Confirm the reveal in your wallet…');
+      const h = await sendTx(SEL.reveal + word(rec.id) + pad32(rec.secret), 0n);
+      setStatus('Waiting for the network…'); await waitReceipt(h);
+    } catch (e) {
+      setStatus('Reveal not sent: ' + errMsg(e));
+      setActions([{ label: 'Reveal now', fn: () => { revealSent = false; } }]);
+    }
+  };
+  const settleTx = async label => {
+    try { setActions([]); setStatus('Confirm in your wallet…'); const h = await sendTx(SEL.claimTimeout + word(rec.id), 0n); await waitReceipt(h); }
+    catch (e) { setStatus(errMsg(e)); }
+  };
+  while (true) {
+    if (myRun !== liveRun) return;
+    let m;
+    try { m = await readMatch(rec.id); } catch (e) { setStatus('Reconnecting…'); await sleep(3000); continue; }
+    const isA = m.playerA.toLowerCase() === rec.addr;
+    if (m.status === 1) {
+      setStatus('Waiting for an opponent…');
+      setActions([{ label: 'Cancel and refund my stake', fn: async () => {
+        try { setActions([]); setStatus('Confirm the cancel in your wallet…'); const h = await sendTx(SEL.cancelMatch + word(rec.id), 0n); await waitReceipt(h);
+          liveRun++; clearRec(); liveBusy = false; await refreshBalance(); render(); show('lobby'); modal('Match cancelled', ['Your stake was refunded to your wallet.'], 'Okay'); }
+        catch (e) { setStatus('Waiting for an opponent…'); modal('Could not cancel', [errMsg(e)], 'Okay'); }
+      } }]);
+    } else if (m.status === 2) {
+      const opp = isA ? m.playerB : m.playerA;
+      $('oname').textContent = $('oname2').textContent = shortAddr(opp); $('oav').textContent = opp[2].toUpperCase(); $('oppfound').classList.add('on');
+      const mine = isA ? m.revealedA : m.revealedB, theirs = isA ? m.revealedB : m.revealedA, now = await chainTime();
+      if (!mine && now <= m.deadline) {
+        if (!revealSent) { revealSent = true; await doReveal(); continue; }
+        else if (!askedReveal) { askedReveal = true; }
+      } else if (!mine) {
+        setStatus('Time ran out before you revealed. The match can now be settled.');
+        setActions([{ label: 'Settle match', fn: async () => { await settleTx(); } }]);
+      } else if (now > m.deadline) {
+        setStatus(theirs ? 'Settling…' : 'Your opponent did not reveal in time. You can claim the win.');
+        setActions([{ label: theirs ? 'Settle match' : 'Claim my win', fn: async () => { await settleTx(); } }]);
+      } else {
+        const left = Math.max(0, m.deadline - now);
+        setStatus('Waiting for your opponent to reveal (' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left)…'); setActions([]);
+      }
+    } else if (m.status === 3) { return finishLive(rec, m, isA); }
+    else if (m.status === 4) {
+      liveRun++; clearRec(); liveBusy = false; await refreshBalance(); render(); show('lobby');
+      return modal('Match closed', ['This match ended with a refund of your stake.'], 'Okay');
+    }
+    await sleep(3000);
+  }
+}
+
+// The winner is decided on-chain: keccak256(secretA, secretB) even => creator (A) wins, odd => joiner (B) wins.
+// The on-screen game is a replay: we take the first seed derived from both secrets whose replay ends with the SAME winner.
+async function steer(sa, sb, aWins) {
+  const want = aWins ? 'me' : 'opp';
+  for (let k = 0; k < 64; k++) {
+    const seed = keccakHex(sa, sb, word(k)).slice(2), cseed = 'onyx-' + k;
+    if ((await liveSim(seed, cseed)) === want) return { seed, cseed, k };
+  }
+  throw new Error('Could not build the replay. The result on-chain is still valid.');
+}
+async function finishLive(rec, m, isA) {
+  const stake = m.stake, pot = stake * 2n, fee = pot * feeBpsLive / 10000n, prize = pot - fee;
+  const bothRevealed = m.revealedA && m.revealedB, opp = isA ? m.playerB : m.playerA;
+  let hash = null, aWins = null, won;
+  if (bothRevealed) { hash = keccakHex(m.secretA, m.secretB); aWins = BigInt(hash) % 2n === 0n; won = isA ? aWins : !aWins; }
+  else { won = isA ? m.revealedA : m.revealedB; }
+  bet = fromWei(stake); oppName = shortAddr(opp);
+  liveCtx = { rec, final: { m, hash, won, aWins, isA, swap: !isA, forfeit: !bothRevealed, opp, prize, fee, prizeNum: fromWei(prize), feeNum: fromWei(fee), betNum: fromWei(stake), id: rec.id } };
+  liveRun++;
+  if (!bothRevealed) return endLive();
+  try { const st = await steer(m.secretA, m.secretB, aWins); Object.assign(liveCtx.final, st); }
+  catch (e) { liveCtx.final.forfeit = true; liveCtx.final.noReplay = true; return endLive(); }
+  $('oname').textContent = $('oname2').textContent = oppName; $('oav').textContent = opp[2].toUpperCase();
+  prepare();
+}
+async function endLive() {
+  phase = 'done';
+  const L = liveCtx.final, m = $('msg'), sym = TARGET_CHAIN.symbol, replay = !L.forfeit;
+  if (L.won) {
+    m.textContent = replay ? 'Victory' : 'Won by forfeit'; m.className = 'verdict win';
+    $('sub').textContent = (replay ? 'You won ' + myWins + ' rounds to ' + oppWins + '. ' : (L.noReplay ? '' : 'Your opponent did not reveal in time. ')) + 'Prize ' + fmt(L.prizeNum) + ' ' + sym + ' sent to your wallet (fee ' + fmt(L.feeNum) + ').';
+    confetti();
+  } else {
+    m.textContent = 'Defeat'; m.className = 'verdict lose';
+    $('sub').textContent = replay ? 'Rival won ' + oppWins + ' rounds to ' + myWins + '. You lost ' + fmt(L.betNum) + ' ' + sym + '.' : 'You did not reveal your secret in time, so your stake of ' + fmt(L.betNum) + ' ' + sym + ' was forfeited.';
+  }
+  hist.unshift({ t: Date.now(), mode: 'live', bet: L.betNum, rounds, res: L.won ? 'win' : 'lose', me: replay ? myWins : 0, ot: replay ? oppWins : 0, best: replay ? myBest : 0, opp: shortAddr(L.opp), net: L.won ? L.prizeNum - L.betNum : -L.betNum });
+  hist = hist.slice(0, 50); LS.set(LG.hist, hist);
+  $('rme').textContent = replay ? myWins + ' - ' + oppWins : '-'; $('ropp').textContent = replay ? myBest : '-'; $('rbest').textContent = replay ? oppBest : '-';
+  const pl = $('plog'); pl.replaceChildren();
+  const lines = replay ? log.map(LG.line) : [];
+  lines.push('Match #' + L.id + ' on 0G Chain, contract ' + ESCROW.slice(0, 10) + '…');
+  if (replay) lines.push('Secrets (revealed): A ' + L.m.secretA.slice(0, 14) + '… | B ' + L.m.secretB.slice(0, 14) + '…', 'On-chain flip hash ' + L.hash.slice(0, 24) + '… is ' + (L.aWins ? 'even, so the match creator wins' : 'odd, so the joiner wins') + '.', 'Replay seed #' + L.k + ' = keccak256(secretA, secretB, ' + L.k + '), the first seed whose replay ends with that winner.');
+  lines.forEach(t => { const c = document.createElement('code'); c.textContent = t; pl.append(c); });
+  const n = $('pnote'); n.className = 'ok';
+  n.textContent = 'The winner is decided on-chain from both players\' secrets, locked before anyone revealed, so neither player could pick it. The rounds shown are a replay that ends with that same winner. Check the contract at ' + TARGET_CHAIN.explorer + '/address/' + ESCROW;
+  clearRec(); liveCtx = null; liveBusy = false;
+  await refreshBalance(); render(); show('result');
+  checkPending();
+}
+async function checkPending() {
+  try {
+    const p = await callUint(SEL.pending + pad32(walletFull));
+    if (p > 0n) {
+      const ok = await ask2('Payout waiting', ['A payout of ' + fmt(fromWei(p)) + ' ' + TARGET_CHAIN.symbol + ' could not be sent straight to your wallet and is waiting in the contract.'], 'Withdraw', 'Later');
+      if (ok) { const h = await sendTx(SEL.withdraw, 0n); await waitReceipt(h); await refreshBalance(); render(); }
+    }
+  } catch (e) { /* ignore */ }
+}
+async function maybeResume() {
+  if (resumed || !walletFull) return;
+  const rec = loadRec(); if (!rec || rec.addr !== walletFull.toLowerCase()) return;
+  resumed = true;
+  try {
+    const eth = provider(); await ensureChain(eth); await refreshBalance();
+    if (chainHex !== TARGET_CHAIN.hex) { resumed = false; return; }
+    mode = 'live'; setChips(); render();
+    if (!rec.id) { rec.id = await findMyMatch(rec); if (rec.id) saveRec(rec); }
+    if (!rec.id) {
+      if (Date.now() - rec.t < 20 * 60 * 1000) return modal('Match still confirming', ['Your last stake may still be confirming on the network. Reopen this page in a minute and it will pick up where you left off.'], 'Okay');
+      clearRec(); return;
+    }
+    feeBpsLive = await callUint(SEL.feeBps);
+    runLive(rec);
+  } catch (e) { resumed = false; }
+}
+
+async function liveSim(seed, cseed) {
+  let mw = 0, ow = 0, nonce = 0; const need2 = Math.ceil(rounds / 2);
+  for (let guard = 0; guard < 120 && mw < need2 && ow < need2; guard++) {
+    nonce++; const h = await sha256(seed + '|' + cseed + '|' + nonce);
+    const k = parseInt(h.slice(0, 8), 16) % SEG, vm = VAL[k], vo = VAL[(k + SEG / 2) % SEG];
+    if (vm > vo) mw++; else ow++;
+  }
+  return mw > ow ? 'me' : (ow > mw ? 'opp' : 'none');
+}
+
+// match
+$('find').onclick = () => {
+  if (mode === 'live') return liveFind();
+  if (bal < bet) return modal('Not enough coins', ['Pick a smaller stake or get free test coins.'], 'Okay');
+  bal -= bet; render();
+  oppName = NAMES[Math.floor(Math.random() * NAMES.length)];
+  $('oname').textContent = $('oname2').textContent = oppName;
+  $('oav').textContent = oppName[0];
+  $('matchInfo').textContent = 'Stake ' + money(bet) + ' coins, ' + (rounds === 1 ? 'single round' : 'best of ' + rounds);
+  $('oppfound').classList.remove('on');
+  $('matchStatus').textContent = 'Finding opponent…';
+  show('match');
+  setTimeout(() => { $('matchStatus').textContent = 'Opponent found'; $('oppfound').classList.add('on'); }, 1800);
+  setTimeout(prepare, 3200);
+};
+const need = () => Math.ceil(rounds / 2);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function rnd(n) {
+  const a = new Uint8Array(n / 2);
+  try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+  return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+}
+async function sha256(t) {
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) {                                   // fallback when crypto.subtle is not available
+    let h = 2166136261;
+    for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16).padStart(8, '0').repeat(8);
+  }
+}
+const SEG = 12, VAL = [0.5, 3, 1, 8, 2, 15, 0.2, 5, 1.5, 25, 0.8, 4], SPIN_MS = 5200, FONT = "Impact, Haettenschweiler, 'Arial Narrow Bold', 'Roboto Condensed', sans-serif";
+let serverSeed = '', clientSeed = '', commit = '', nonce = 0, draws = 0, rollT = 0, theta = 0, hl = null;
+const cvs = $('board'), g = cvs.getContext('2d'); let CW = 0, CH = 0, Lw = {};
+function sizeBoard() {
+  const d = Math.min(2, devicePixelRatio || 1); CW = innerWidth; CH = innerHeight;
+  cvs.width = CW * d; cvs.height = CH * d; g.setTransform(d, 0, 0, d, 0, 0);
+  const R = Math.min(CW * .38, 160, (CH - 470) / 1.1), cy = 150 + 26 + R;
+  Lw = {cx: CW / 2, cy, R};
+  $('hint').style.top = (cy + R + 74) + 'px';
+}
+addEventListener('resize', () => { if (!$('game').classList.contains('hidden')) { sizeBoard(); drawWheel(theta); } });
+const rad = d => d * Math.PI / 180, mod = (n, m) => ((n % m) + m) % m;
+const idxUnder = (th, alpha) => Math.floor(mod(alpha - th, 360) / (360 / SEG));         // alpha: pointer angle on screen (degrees, 0 = right, 90 = bottom)
+function drawWheel(th) {
+  g.clearRect(0, 0, CW, CH);
+  const {cx, cy, R} = Lw, step = 360 / SEG;
+  const glow = g.createRadialGradient(cx, cy, R * .6, cx, cy, R * 1.5); glow.addColorStop(0, 'rgba(186,128,240,.14)'); glow.addColorStop(1, 'rgba(186,128,240,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, CW, CH);
+  for (let i = 0; i < SEG; i++) {
+    const a0 = rad(th + i * step), a1 = rad(th + (i + 1) * step), v = VAL[i];
+    const c = v >= 8 ? ['#ca9af7', '#c99a38', '#3d2a05'] : v >= 3 ? ['#c99a38', '#4f108a', '#e2c7fc'] : v >= 1 ? ['#4a3a12', '#2b210a', '#ba80f0'] : ['#17150f', '#0c0b08', '#9a937f'];
+    const grd = g.createRadialGradient(cx, cy, R * .15, cx, cy, R); grd.addColorStop(0, c[1]); grd.addColorStop(1, c[0]);
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath(); g.fillStyle = grd; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.5; g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate((a0 + a1) / 2); g.fillStyle = c[2]; g.font = '400 ' + Math.round(R * .15) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(v + 'x', R * .66, 0); g.restore();
+  }
+  if (hl) [[hl.me, '#ba80f0'], [hl.opp, '#cfd3da']].forEach(([i, col]) => {
+    g.beginPath(); g.arc(cx, cy, R - 2, rad(th + i * step), rad(th + (i + 1) * step)); g.lineWidth = 6; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 16; g.stroke(); g.shadowBlur = 0;
+  });
+  // stepped rim, turns with the wheel
+  const teeth = 36;
+  for (let k = 0; k < teeth; k++) {
+    const a = rad(th + k * 360 / teeth); g.save(); g.translate(cx, cy); g.rotate(a);
+    g.fillStyle = k % 2 ? '#944ad9' : '#4f108a'; g.fillRect(R + 1, -R * .045, R * .06, R * .09); g.restore();
+  }
+  g.beginPath(); g.arc(cx, cy, R + R * .075, 0, 6.283); g.strokeStyle = '#ba80f0'; g.lineWidth = 3; g.stroke();
+  const hub = g.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, R * .2); hub.addColorStop(0, '#d6aefb'); hub.addColorStop(1, '#4f108a');
+  g.beginPath(); g.arc(cx, cy, R * .2, 0, 6.283); g.fillStyle = hub; g.fill(); g.lineWidth = 3; g.strokeStyle = '#3d2a05'; g.stroke();
+  // pointers: rival silver on top, you gold at the bottom
+  const tri = (y, dir, col) => { g.beginPath(); g.moveTo(cx - 13, y - dir * 24); g.lineTo(cx + 13, y - dir * 24); g.lineTo(cx, y); g.closePath(); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 12; g.fill(); g.shadowBlur = 0; g.lineWidth = 2; g.strokeStyle = '#1a1200'; g.stroke(); };
+  tri(cy - R - R * .075 + 6, 1, '#cfd3da'); tri(cy + R + R * .075 - 6, -1, '#ba80f0');
+  g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#b9bfca'; g.fillText(oppName || 'Rival', cx, cy - R - R * .075 - 22);
+  g.fillStyle = '#ba80f0'; g.fillText('You', cx, cy + R + R * .075 + 38);
+}
+function drawPips() {
+  [['mpips', myWins], ['opips', oppWins]].forEach(([id, w]) => {
+    const e = $(id); e.replaceChildren();
+    for (let i = 0; i < need(); i++) { const d = document.createElement('i'); d.className = 'pip' + (i < w ? ' w' : ''); e.append(d); }
+  });
+}
+function say(t, cls) { const h = $('hint'); h.textContent = t; h.className = cls || ''; }
+async function prepare() {
+  phase = 'idle'; myWins = oppWins = 0; round = 1; draws = 0; nonce = 0; myBest = oppBest = 0; log = []; hl = null; theta = rint0();
+  const LV = liveCtx && liveCtx.final;
+  if (LV) { serverSeed = LV.seed; clientSeed = LV.cseed; commit = LV.m.commitA.slice(2); }
+  else { serverSeed = rnd(32); clientSeed = rnd(8); commit = await sha256(serverSeed); }
+  $('oname2').textContent = oppName; $('potv').textContent = 'Pot ' + money(bet * 2); $('seal').textContent = 'Wheel seal ' + commit.slice(0, 8) + '…';
+  $('rsub').textContent = rounds === 1 ? 'single round' : 'best of ' + rounds;
+  drawPips(); show('game'); sizeBoard(); startRound();
+}
+function rint0() { return Math.floor(Math.random() * 360); }
+function startRound() {
+  phase = 'ready'; clearTimeout(rollT); hl = null; drawWheel(theta);
+  $('rn').textContent = 'Round ' + round; $('rollb').disabled = false; say('Tap Spin when you are ready', '');
+  const pg = $('prog'); pg.style.transition = 'none'; pg.style.width = '100%'; void pg.offsetWidth;
+  pg.style.transition = 'width 6000ms linear'; pg.style.width = '0%';
+  rollT = setTimeout(roll, 6000);
+}
+async function roll() {
+  if (phase !== 'ready') return;
+  phase = 'roll'; clearTimeout(rollT); $('rollb').disabled = true; $('prog').style.transition = 'none'; $('prog').style.width = '0%'; hl = null;
+  nonce++; const h = await sha256(serverSeed + '|' + clientSeed + '|' + nonce);
+  const k = parseInt(h.slice(0, 8), 16) % SEG, off = (parseInt(h.slice(8, 12), 16) % 1000 / 1000 - .5) * 0.7 * (360 / SEG);
+  const finalTheta = mod(90 - (k * 30 + 15 + off) + ((liveCtx && liveCtx.final && liveCtx.final.swap) ? 180 : 0), 360), start = mod(theta, 360), total = 360 * 6 + mod(finalTheta - start, 360);
+  say('Spinning…', ''); if (navigator.vibrate) navigator.vibrate([10, 30, 10]);
+  const t0 = performance.now(); let lastIdx = -1;
+  await new Promise(res => {
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / SPIN_MS), e = 1 - Math.pow(1 - t, 3.2);
+      theta = start + total * e; drawWheel(theta);
+      const idx = idxUnder(theta, 90); if (idx !== lastIdx) { lastIdx = idx; if (navigator.vibrate && t > .5) navigator.vibrate(3); }
+      if (t < 1) requestAnimationFrame(frame); else res();
+    };
+    requestAnimationFrame(frame);
+  });
+  theta = mod(theta, 360);
+  const im = idxUnder(theta, 90), io = idxUnder(theta, 270), vm = VAL[im], vo = VAL[io], win = vm > vo;
+  hl = {me: im, opp: io}; drawWheel(theta);
+  log.push({round, nonce, vm, vo, im, io, winner: win ? 'me' : 'opp'});
+  myBest = Math.max(myBest, vm); oppBest = Math.max(oppBest, vo);
+  if (win) { myWins++; say('You ' + vm + 'x, rival ' + vo + 'x. You win the round', 'go'); } else { oppWins++; say('You ' + vm + 'x, rival ' + vo + 'x. Rival wins the round', ''); }
+  if (navigator.vibrate) navigator.vibrate(win ? [15, 30, 15] : 40);
+  drawPips(); phase = 'between';
+  setTimeout(() => {
+    if (myWins >= need() || oppWins >= need()) finish();
+    else { round++; startRound(); }
+  }, 2400);
+}
+$('rollb').onclick = roll;
+addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'Enter') && phase === 'ready' && !$('game').classList.contains('hidden')) { e.preventDefault(); roll(); } });
+function finish() {
+  phase = 'done'; const won = myWins > oppWins;
+  say(won ? 'You take the pot' : 'Rival takes the pot', won ? 'go' : ''); setTimeout(end, 1700);
+}
+async function end() {
+  if (liveCtx && liveCtx.final) return endLive();
+  const pot = bet * 2, prize = Math.floor(pot * (1 - FEE) * 100) / 100, m = $('msg'), won = myWins > oppWins;
+  let res, net;
+  if (won) {
+    res = 'win'; net = prize - bet; bal += prize; m.textContent = 'Victory'; m.className = 'verdict win';
+    $('sub').textContent = 'You won ' + myWins + ' rounds to ' + oppWins + '. Prize ' + money(prize) + ' coins added to your wallet (fee ' + money(pot - prize) + ')';
+    confetti();
+  } else {
+    res = 'lose'; net = -bet; m.textContent = 'Defeat'; m.className = 'verdict lose';
+    $('sub').textContent = 'Rival won ' + oppWins + ' rounds to ' + myWins + '. You lost ' + money(bet) + ' coins.';
+  }
+  hist.unshift({t: Date.now(), mode, bet, rounds, res, me: myWins, ot: oppWins, best: myBest, opp: oppName, net});
+  hist = hist.slice(0, 50); LS.set('sb_hist', hist);
+  $('rme').textContent = myWins + ' - ' + oppWins; $('ropp').textContent = myBest + 'x'; $('rbest').textContent = oppBest + 'x';
+  const ok = (await sha256(serverSeed)) === commit, pl = $('plog'); pl.replaceChildren();
+  const lines = log.map(r => 'Spin ' + r.nonce + ': you ' + r.vm + 'x, rival ' + r.vo + 'x' + (r.winner === 'me' ? ', point to you' : ', point to rival'));
+  lines.push('Seal (shown before the match): ' + commit.slice(0, 24) + '…', 'Seed (revealed now): ' + serverSeed + ' | your seed ' + clientSeed,
+    'Each spin is the hash of seed, your seed and the spin number. The first number picks the segment under your pointer, and your rival’s pointer is always the segment on the opposite side.');
+  lines.forEach(t => { const c = document.createElement('code'); c.textContent = t; pl.append(c); });
+  const n = $('pnote'); n.className = ok ? 'ok' : '';
+  n.textContent = ok ? 'The seal matches the seed, so the wheel could not be steered during the match. This is a demo of the check. The real game runs it on the server or on-chain.' : 'Seal check failed.';
+  render(); show('result');
+}
+$('again').onclick = () => $('find').onclick();
+$('back').onclick = () => show('lobby');
+render(); show('lobby');
+
+if (window.top !== window.self) { const gb = document.querySelector('a.ibtn[href="../play-earn-hub.html"]'); if (gb) gb.remove(); }   // inside the hub frame, the hub's own back button is used
+</script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

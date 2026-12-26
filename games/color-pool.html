@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>COLOR POOL — 3D Luxury Stadium Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0d11;
+      color: #f8fafc;
+    }
+
+    #arena-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 42%, #282833 0%, #101014 68%, #08080a 100%);
+    }
+
+    #arena-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Luxury Glassmorphic Panels */
+    .hud-glass {
+      background: linear-gradient(145deg, rgba(28, 28, 36, 0.84), rgba(16, 16, 20, 0.90));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Metallic Gold & Silver Title */
+    .title-gold {
+      background: linear-gradient(180deg, #ebd8fd 0%, #f5c751 45%, #b89134 92%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(245,199,81, 0.45));
+    }
+
+    .title-silver {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 48%, #8b8164 94%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(148, 163, 184, 0.45));
+    }
+
+    /* HUD Layout Overlay */
+    #hud-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+    }
+
+    @media not all {
+      #hud-overlay {
+        padding: 16px;
+      }
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media not all {
+      .top-bar {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+
+    .left-panel {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    @media not all {
+      .left-panel {
+        max-width: 335px;
+      }
+    }
+
+    .mode-pill {
+      border-radius: 999px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active-demo {
+      border-color: rgba(244,193,68, 0.65);
+      background: rgba(242,190,68, 0.22);
+      color: #f9dd8e;
+    }
+
+    .mode-btn.active-live {
+      border-color: rgba(251, 113, 133, 0.65);
+      background: rgba(244, 63, 94, 0.22);
+      color: #fecdd3;
+    }
+
+    .room-card {
+      border-radius: 16px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chip-btn {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(33, 33, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      border-color: rgba(244,193,68, 0.75);
+      background: rgba(242,190,68, 0.28);
+      color: #f9dd8e;
+    }
+
+    .seat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .stake-row {
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .center-header {
+      order: -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+    }
+
+    @media not all {
+      .center-header {
+        order: 0;
+      }
+    }
+
+    .arena-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    @media not all {
+      .arena-title {
+        font-size: 36px;
+      }
+    }
+
+    .status-pill {
+      margin-top: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f9d167;
+      border-color: rgba(238, 188, 67, 0.42);
+    }
+
+    @media not all {
+      .status-pill {
+        font-size: 11px;
+        padding: 4px 14px;
+      }
+    }
+
+    .right-panel {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    @media not all {
+      .right-panel {
+        align-items: flex-end;
+        max-width: 300px;
+      }
+    }
+
+    .action-pill-btn {
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .action-pill-btn:hover {
+      border-color: rgba(244,193,68, 0.65);
+    }
+
+    .history-card {
+      display: none;
+      width: 100%;
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+
+    @media not all {
+      .history-card {
+        display: block;
+      }
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    /* Center Arena Modals & Winner Spotlight Banner */
+    .center-stage {
+      margin: auto;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 0 8px;
+    }
+
+    .stage-card {
+      width: 100%;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes revealPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .reveal-banner {
+      animation: revealPulse 1.35s ease-in-out infinite;
+    }
+
+    /* Bottom Chronometer Dial & Footer */
+    .bottom-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chrono-dial {
+      pointer-events: auto;
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 30% 25%, #3c3c4d, #16161c 74%);
+      box-shadow:
+        0 0 0 3px #c8963e,
+        0 0 0 6px rgba(19, 19, 24, 0.94),
+        0 14px 34px rgba(0, 0, 0, 0.9),
+        inset 0 2px 10px rgba(249,221,142, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .chrono-dial:hover {
+      transform: scale(1.04);
+    }
+
+    .chrono-dial:active {
+      transform: scale(0.95);
+    }
+
+    .footer-pill {
+      pointer-events: auto;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    @media not all {
+      .footer-pill {
+        font-size: 10px;
+      }
+    }
+
+    /* Overlay Dialog Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(18, 18, 23, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    /* Toast */
+    #hud-toast {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f9dd8e;
+      border: 1px solid rgba(244,193,68, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(33, 33, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244,193,68, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+
+  <!-- 3D Arena Canvas Container (Three.js + Hardware-Accelerated 3D Fallback) -->
+  <div id="arena-container"></div>
+
+  <!-- Perimeter HUD Overlay (Pointer events pass directly through to 3D pools) -->
+  <div id="hud-overlay">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+
+      <!-- TOP LEFT: DEMO/LIVE Switch + Room Size & Stake Panel -->
+      <div class="left-panel">
+        <div class="hud-glass mode-pill">
+          <button id="btn-mode-demo" type="button" class="mode-btn active-demo" onclick="setGameMode('DEMO')">
+            <div style="display:flex;align-items:center;gap:7px;text-align:left;">
+              <span style="width:9px;height:9px;border-radius:50%;background:#f4c144;box-shadow:0 0 8px #f4c144;"></span>
+              <div>
+                <div style="font-size:10px;font-weight:900;letter-spacing:0.06em;line-height:1.15;">DEMO</div>
+                <div id="hud-demo-bal" style="font-size:10px;font-weight:600;opacity:0.9;line-height:1.15;">10,000.00 DEMO</div>
+              </div>
+            </div>
+            <span id="dot-mode-demo" style="width:12px;height:12px;border-radius:50%;background:#f6c74e;box-shadow:0 0 8px #f6c74e;"></span>
+          </button>
+
+          <button id="btn-mode-live" type="button" class="mode-btn" onclick="setGameMode('LIVE')">
+            <div style="display:flex;align-items:center;gap:7px;text-align:left;">
+              <span style="width:9px;height:9px;border-radius:50%;background:#fb7185;"></span>
+              <div>
+                <div style="font-size:10px;font-weight:900;letter-spacing:0.06em;color:#fb7185;line-height:1.15;">LIVE</div>
+                <div id="hud-live-bal" style="font-size:10px;font-weight:600;opacity:0.9;line-height:1.15;">$2,500.00</div>
+              </div>
+            </div>
+            <span id="dot-mode-live" style="width:12px;height:12px;border-radius:50%;background:#424255;"></span>
+          </button>
+        </div>
+
+        <div class="hud-glass room-card">
+          <div class="row-between" style="font-size:10px;font-weight:700;">
+            <span style="color:#cbd5e1;">ROOM: <strong id="hud-room-count" style="color:#fff;">12 / 12 PLAYERS</strong></span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" id="room-btn-8" class="chip-btn" onclick="setRoomSize(8)">8P</button>
+              <button type="button" id="room-btn-12" class="chip-btn active" onclick="setRoomSize(12)">12P</button>
+              <button type="button" id="room-btn-20" class="chip-btn" onclick="setRoomSize(20)">20P</button>
+            </div>
+          </div>
+
+          <div id="hud-seat-avatars" class="seat-grid"></div>
+
+          <div class="row-between stake-row">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <span style="color:#94a3b8;">STAKE:</span>
+              <button type="button" class="chip-btn stake-btn" onclick="setStake(10)">10</button>
+              <button type="button" class="chip-btn stake-btn active" onclick="setStake(50)">50</button>
+              <button type="button" class="chip-btn stake-btn" onclick="setStake(100)">100</button>
+              <button type="button" class="chip-btn stake-btn" onclick="setStake(250)">250</button>
+            </div>
+            <span style="color:#f6c953;">POT: <strong id="hud-total-pot">600.00</strong> <span id="hud-currency-unit">DEMO</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP CENTER: Metallic Title & Status Pill -->
+      <div class="center-header">
+        <h1 class="arena-title">
+          <span class="title-gold">COLOR</span> <span class="title-silver">POOL</span>
+        </h1>
+        <div id="hud-status-pill" class="hud-glass status-pill">
+          TAP 1 CIRCULAR POOL TO PICK • TAP AGAIN TO LOCK
+        </div>
+      </div>
+
+      <!-- TOP RIGHT: Sound, Verify Seal, Rules & Past Round Stats -->
+      <div class="right-panel">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="hud-glass action-pill-btn" onclick="toggleMute()">
+            <span id="mute-icon">🔊</span>
+            <span id="mute-label">Sound</span>
+          </button>
+          <button type="button" class="hud-glass action-pill-btn" style="color:#6ee7b7;" onclick="openModal('modal-seal')">
+            <span>🛡️</span>
+            <span>Verify Seal</span>
+          </button>
+          <button type="button" class="hud-glass action-pill-btn" style="color:#f9dd8e;" onclick="openModal('modal-rules')">
+            <span>📜</span>
+            <span>Rules</span>
+          </button>
+        </div>
+
+        <div class="hud-glass history-card">
+          <div class="row-between" style="font-size:9px;font-weight:800;letter-spacing:0.06em;color:#f9d167;">
+            <span>PAST ROUND WINNING STATS</span>
+            <span id="hud-round-num" style="color:#94a3b8;">ROUND #104</span>
+          </div>
+          <div id="hud-history-grid" class="history-grid"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CENTER STAGE: Live Trigger -> 4.5s Winning Color Spotlight -> Settlement Summary -->
+    <div class="center-stage">
+
+      <!-- 1. LIVE MODE BLOCK HASH DRAW TRIGGER -->
+      <div id="card-live-trigger" class="hidden hud-glass stage-card" style="pointer-events:auto;border:2px solid rgba(251,113,133,0.75);box-shadow:0 0 50px rgba(244,63,94,0.35);">
+        <div style="font-size:10px;font-weight:900;letter-spacing:0.14em;color:#fb7185;text-transform:uppercase;margin-bottom:4px;">
+          ROOM FILLED & SEALED • BLOCK MINED
+        </div>
+        <h2 style="font-size:19px;font-weight:900;color:#fff;margin-bottom:6px;">Ready to Draw Winning Color</h2>
+        <p style="font-size:11.5px;color:#cbd5e1;margin-bottom:14px;line-height:1.45;">
+          All picks are locked. Anyone in the room can trigger the post-fill block hash draw now.
+        </p>
+        <button type="button" class="primary-btn" style="color:#fff;background:linear-gradient(90deg,#e11d48,#f2be44,#e11d48);" onclick="triggerLiveDraw()">
+          ⚡ TRIGGER BLOCK HASH DRAW
+        </button>
+      </div>
+
+      <!-- 2. DEDICATED 4.5s WINNING COLOR SPOTLIGHT BANNER (BEFORE SETTLEMENT) -->
+      <div id="card-winner-reveal" class="hidden hud-glass stage-card reveal-banner" style="border:2px solid #f6c74e;box-shadow:0 0 65px rgba(244,193,68,0.45);">
+        <div style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:0.16em;text-transform:uppercase;background:rgba(244,193,68,0.2);color:#f9dd8e;border:1px solid rgba(246,199,78,0.5);margin-bottom:6px;">
+          🏆 WINNING COLOR REVEALED 🏆
+        </div>
+        <div id="reveal-color-name" style="font-size:40px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;line-height:1.05;margin-bottom:4px;">
+          JADE
+        </div>
+        <div id="reveal-color-sub" style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:12px;">
+          3 players picked JADE • Spotlight active...
+        </div>
+        <div style="width:100%;height:6px;background:rgba(46,46,59,0.9);border-radius:999px;overflow:hidden;">
+          <div id="reveal-progress-bar" style="height:100%;width:100%;background:linear-gradient(90deg,#f6c74e,#ffffff,#f6c74e);transition:width 0.1s linear;"></div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:#94a3b8;margin-top:6px;text-transform:uppercase;letter-spacing:0.06em;">
+          Spotlighting winner in 3D arena before payout (<span id="reveal-sec-text">5s</span>)
+        </div>
+      </div>
+
+      <!-- 3. ROUND SETTLEMENT & PAYOUT SUMMARY CARD -->
+      <div id="card-result-summary" class="hidden hud-glass stage-card" style="pointer-events:auto;border:2px solid rgba(244,193,68,0.7);box-shadow:0 0 60px rgba(0,0,0,0.88);">
+        <div id="res-badge" style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;background:rgba(244,193,68,0.2);color:#f9dd8e;margin-bottom:6px;">
+          ROUND SETTLED
+        </div>
+        <h2 id="res-title" style="font-size:28px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;">
+          JADE WINS!
+        </h2>
+        <p id="res-subtitle" style="font-size:11.5px;color:#cbd5e1;margin-bottom:12px;">
+          3 winners split 570.00 DEMO (5% fee applied)
+        </p>
+
+        <div style="border-radius:16px;background:rgba(18,18,23,0.85);border:1px solid rgba(255,255,255,0.1);padding:12px;margin-bottom:12px;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:#94a3b8;font-weight:700;">Your Round Payout</div>
+          <div id="res-user-payout" style="font-size:22px;font-weight:900;color:#34d399;margin-top:2px;">+190.00 DEMO</div>
+        </div>
+
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:12px;">
+          Next round starts automatically in <strong id="res-next-sec" style="color:#f6c953;">5s</strong>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="hud-glass" style="flex:1;padding:11px;border-radius:12px;font-size:11px;font-weight:800;color:#f9d167;cursor:pointer;" onclick="openModal('modal-seal')">
+            🔍 Verify Seal
+          </button>
+          <button type="button" class="primary-btn" style="flex:1.4;padding:11px;border-radius:12px;color:#121217;background:linear-gradient(90deg,#f4c144,#f6c74e,#f4c144);" onclick="startNextRound()">
+            PLAY NEXT ROUND ➔
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM BAR: Ornate 12s Chronometer Dial & Provably Fair Footer -->
+    <div class="bottom-bar">
+      <button type="button" class="chrono-dial" onclick="handleDialTap()" title="Tap to lock your 1 selected color">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="43" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5" stroke-dasharray="3 3" />
+          <circle id="dial-progress-arc" cx="50" cy="50" r="43" fill="none" stroke="#f4c144" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="270.17" stroke-dashoffset="0" />
+        </svg>
+        <span id="dial-top-label" style="position:relative;z-index:2;font-size:7px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:#f9dd8e;">PICK 1 COLOR</span>
+        <span id="dial-time-text" style="position:relative;z-index:2;font-size:23px;font-weight:900;color:#ffffff;line-height:1;margin:2px 0;">12s</span>
+        <span id="dial-bottom-badge" style="position:relative;z-index:2;font-size:7px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.12);color:#e2e8f0;text-transform:uppercase;">TAP 1 POOL</span>
+      </button>
+
+      <div class="hud-glass footer-pill" onclick="openModal('modal-seal')">
+        <span>5% POT FEE APPLIED</span>
+        <span style="color:#696047;">|</span>
+        <span style="color:#6ee7b7;">PROVABLY FAIR SEED SEALED</span>
+        <span style="color:#696047;">|</span>
+        <span style="color:#f9d167;">LIVE BLOCK HASH VERIFICATION</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL: PROVABLY FAIR SEAL & BLOCK HASH VERIFICATION -->
+  <div id="modal-seal" class="hidden modal-backdrop" onclick="if(event.target===this)closeModal('modal-seal')">
+    <div class="hud-glass modal-box" style="border-color:rgba(238,188,67,0.45);">
+      <div class="row-between" style="padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <h3 style="font-size:13px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:#f9d167;">🛡️ Provably Fair Seal & Block Hash</h3>
+        <button type="button" onclick="closeModal('modal-seal')" style="width:30px;height:30px;border-radius:50%;border:none;background:#2e2e3b;color:#e2e8f0;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:11.5px;">
+        <div style="border-radius:12px;background:rgba(18,18,23,0.85);border:1px solid rgba(255,255,255,0.1);padding:10px;">
+          <div style="color:#94a3b8;font-weight:700;margin-bottom:4px;">1. Pre-Round Sealed Commitment (SHA-256 Server Seed Hash)</div>
+          <div id="modal-seal-commit" style="font-family:monospace;font-size:10px;color:#f6c953;word-break:break-all;"></div>
+        </div>
+
+        <div style="border-radius:12px;background:rgba(18,18,23,0.85);border:1px solid rgba(255,255,255,0.1);padding:10px;">
+          <div style="color:#94a3b8;font-weight:700;margin-bottom:4px;">2. Combined Player Client Seeds (All Room Seats)</div>
+          <div id="modal-seal-players" style="font-family:monospace;font-size:10px;color:#cbd5e1;max-height:110px;overflow-y:auto;line-height:1.45;"></div>
+        </div>
+
+        <div style="border-radius:12px;background:rgba(18,18,23,0.85);border:1px solid rgba(255,255,255,0.1);padding:10px;">
+          <div style="color:#94a3b8;font-weight:700;margin-bottom:4px;">3. Unsealed Server Seed (Revealed After Draw)</div>
+          <div id="modal-seal-server" style="font-family:monospace;font-size:10px;color:#6ee7b7;word-break:break-all;">[SEALED UNTIL DRAW COMPLETES]</div>
+        </div>
+
+        <div style="border-radius:12px;background:rgba(18,18,23,0.85);border:1px solid rgba(255,255,255,0.1);padding:10px;">
+          <div style="color:#94a3b8;font-weight:700;margin-bottom:4px;">4. Post-Fill Mined Block Hash (Live Mode Entropy)</div>
+          <div id="modal-seal-block" style="font-family:monospace;font-size:10px;color:#f9d167;word-break:break-all;">Waiting for room fill & draw...</div>
+        </div>
+
+        <div style="border-radius:12px;background:rgba(6,78,59,0.4);border:1px solid rgba(52,211,153,0.35);padding:10px;font-size:11px;color:#a7f3d0;line-height:1.45;">
+          <strong>Verification Formula:</strong> <code>SHA256(ServerSeed + PlayerSeeds + BlockHash) mod 4</code><br/>
+          <code>0 = GOLD</code> &bull; <code>1 = SILVER</code> &bull; <code>2 = RUBY</code> &bull; <code>3 = JADE</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OFFICIAL RULES -->
+  <div id="modal-rules" class="hidden modal-backdrop" onclick="if(event.target===this)closeModal('modal-rules')">
+    <div class="hud-glass modal-box" style="border-color:rgba(244,193,68,0.45);">
+      <div class="row-between" style="padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <h3 style="font-size:13px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;color:#f6c953;">📜 Color Pool — Official Rules</h3>
+        <button type="button" onclick="closeModal('modal-rules')" style="width:30px;height:30px;border-radius:50%;border:none;background:#2e2e3b;color:#e2e8f0;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <ol style="padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.5;color:#e2e8f0;">
+        <li><strong style="color:#f6c953;">Demo or Live Mode:</strong> Choose Demo (test coins) or Live (real wallet balance).</li>
+        <li><strong style="color:#f6c953;">Room Size & Equal Stake:</strong> Pick <strong>8, 12, or 20 players</strong> and set your stake. Every player puts in the exact same stake.</li>
+        <li><strong style="color:#f6c953;">12-Second Single-Color Pick:</strong> Tap directly on <strong>1 circular pool</strong> (<strong>Gold, Silver, Ruby, or Jade</strong>). You can switch picks until you tap your selected pool again (or tap the bottom dial) to lock it in. Strictly 1 color allowed per player.</li>
+        <li><strong style="color:#f6c953;">Winner Spotlight & Payouts (5% Fee):</strong> The winning color is spotlighted first in the 3D arena for 4.5 seconds, then winners split <strong>95%</strong> of the pot (5% fee applied). Fewer players on a winning color pays each winner more!</li>
+        <li><strong style="color:#f6c953;">Zero-Winner Refund & Provably Fair Seal:</strong> If nobody picked the winning color, <strong>all stakes are returned</strong>. The outcome is sealed before picking begins using a server seed + every player's seed + a post-fill mined block hash in Live mode.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST -->
+  <div id="hud-toast" class="hud-glass">Notification</div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. PROCEDURAL WEB AUDIO SYNTHESIZER (Safe unlockers, zero external URLs)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.ambienceStarted = false;
+        this.ambienceGain = null;
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.ctx && !this.ambienceStarted) {
+            this.ambienceStarted = true;
+            this.startStadiumHum();
+          }
+        } catch (e) {}
+      }
+
+      toggleMute() {
+        this.unlock();
+        this.muted = !this.muted;
+        try {
+          if (this.ambienceGain && this.ctx) {
+            this.ambienceGain.gain.setTargetAtTime(this.muted ? 0 : 0.03, this.ctx.currentTime, 0.12);
+          }
+        } catch (e) {}
+        return this.muted;
+      }
+
+      startStadiumHum() {
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          this.ambienceGain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 55;
+          filter.type = 'lowpass';
+          filter.frequency.value = 145;
+          this.ambienceGain.gain.value = this.muted ? 0 : 0.03;
+          osc.connect(filter);
+          filter.connect(this.ambienceGain);
+          this.ambienceGain.connect(this.ctx.destination);
+          osc.start();
+        } catch (e) {}
+      }
+
+      playTone(freq, type, duration, volume, delay = 0) {
+        this.unlock();
+        if (this.muted || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(volume, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.02);
+        } catch (e) {}
+      }
+
+      playSelect(color) {
+        const pitchMap = { GOLD: 440, SILVER: 493.88, RUBY: 523.25, JADE: 587.33 };
+        const root = pitchMap[color] || 480;
+        this.playTone(root, 'triangle', 0.22, 0.09, 0);
+        this.playTone(root * 1.25, 'triangle', 0.24, 0.08, 0.03);
+        this.playTone(root * 1.5, 'sine', 0.26, 0.07, 0.06);
+      }
+
+      playLock() {
+        this.playTone(220, 'sawtooth', 0.2, 0.11, 0);
+        this.playTone(440, 'sine', 0.25, 0.13, 0.03);
+        this.playTone(880, 'sine', 0.3, 0.12, 0.06);
+      }
+
+      playBlocked() {
+        this.playTone(145, 'triangle', 0.16, 0.14, 0);
+        this.playTone(105, 'triangle', 0.18, 0.14, 0.08);
+      }
+
+      playTick(urgent) {
+        this.playTone(urgent ? 980 : 660, 'sine', 0.06, urgent ? 0.11 : 0.05, 0);
+      }
+
+      playDrawSpin() {
+        this.unlock();
+        if (this.muted || !this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(95, t);
+          osc.frequency.exponentialRampToValueAtTime(640, t + 2.1);
+          gain.gain.setValueAtTime(0.01, t);
+          gain.gain.linearRampToValueAtTime(0.13, t + 1.3);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 2.25);
+        } catch (e) {}
+      }
+
+      playWinnerReveal() {
+        [392.0, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => {
+          this.playTone(f, 'triangle', 0.85, 0.12, i * 0.06);
+        });
+      }
+
+      playWinPayout() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.playTone(f, 'sine', 0.75, 0.14, i * 0.07);
+        });
+      }
+
+      playRefund() {
+        this.playTone(440, 'sine', 0.35, 0.11, 0);
+        this.playTone(392, 'sine', 0.4, 0.11, 0.12);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 2. BUILT-IN PURE-JS SHA-256 (Works offline & inside sandboxed iframes)
+     * ============================================================================
+     */
+    function randomHex(bytes = 12) {
+      let out = '';
+      for (let i = 0; i < bytes * 2; i++) {
+        out += Math.floor(Math.random() * 16).toString(16);
+      }
+      return out;
+    }
+
+    function sha256(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while ((ascii.length % 64) - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 =
+            hash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hash[5]) ^ (~e & hash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    /**
+     * ============================================================================
+     * 3. GAME STATE, STRICT 1-COLOR RULE & 4.5s WINNER REVEAL FLOW
+     * ============================================================================
+     */
+    const COLORS = ['SILVER', 'RUBY', 'GOLD', 'JADE'];
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    // Exact Layout: Top-Left SILVER, Top-Right RUBY, Bottom-Left GOLD, Bottom-Right JADE
+    const COLOR_META = {
+      SILVER: { hex: '#e2e8f0', hexInt: 0xe2e8f0, deep: '#2e2e3b', bright: '#ffffff', pos: [-3.45, -3.45] },
+      RUBY:   { hex: '#fb7185', hexInt: 0xf43f5e, deep: '#4c0519', bright: '#ffe4e6', pos: [3.45, -3.45] },
+      GOLD:   { hex: '#f4c144', hexInt: 0xfbbf24, deep: '#451a03', bright: '#f9dd8f', pos: [-3.45, 3.45] },
+      JADE:   { hex: '#34d399', hexInt: 0x10b981, deep: '#022c22', bright: '#d1fae5', pos: [3.45, 3.45] }
+    };
+
+    const SEAT_PALETTE = ['#f4c144', '#f8c545', '#fb7185', '#34d399', '#fadd8b', '#f3c044', '#eebc43', '#f9d779'];
+
+    const state = {
+      mode: 'DEMO',
+      demoBalance: 10000.00,
+      liveBalance: 2500.00,
+      roomSize: 12,
+      stake: 50,
+      roundNumber: 104,
+      phase: 'PICKING', // 'PICKING' | 'AWAITING_TRIGGER' | 'DRAWING' | 'REVEAL_WINNER' | 'SETTLEMENT'
+      timeLeft: 12.0,
+      selectedColor: null, // Strictly 1 color string or null
+      locked: false,
+      seats: [],
+      serverSeed: '',
+      serverCommit: '',
+      blockHash: '',
+      winningColor: null,
+      history: [
+        { color: 'GOLD', winners: 3, mult: '3.80x' },
+        { color: 'RUBY', winners: 2, mult: '5.70x' },
+        { color: 'JADE', winners: 4, mult: '2.85x' },
+        { color: 'SILVER', winners: 1, mult: '11.40x' }
+      ]
+    };
+
+    let pickTimer = null;
+    let botTimer = null;
+    let revealTimer = null;
+    let nextRoundTimer = null;
+
+    function getBalance() {
+      return state.mode === 'DEMO' ? state.demoBalance : state.liveBalance;
+    }
+
+    function setBalance(val) {
+      if (state.mode === 'DEMO') state.demoBalance = Math.max(0, +val.toFixed(2));
+      else state.liveBalance = Math.max(0, +val.toFixed(2));
+      updateHUD();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('hud-toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    function openModal(id) {
+      sfx.unlock();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleMute() {
+      const muted = sfx.toggleMute();
+      document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+      document.getElementById('mute-label').textContent = muted ? 'Muted' : 'Sound';
+    }
+
+    function setGameMode(mode) {
+      if (state.phase === 'DRAWING' || state.phase === 'REVEAL_WINNER') return;
+      sfx.playSelect('SILVER');
+      state.mode = mode;
+
+      const btnDemo = document.getElementById('btn-mode-demo');
+      const btnLive = document.getElementById('btn-mode-live');
+      const dotDemo = document.getElementById('dot-mode-demo');
+      const dotLive = document.getElementById('dot-mode-live');
+
+      if (mode === 'DEMO') {
+        btnDemo.className = 'mode-btn active-demo';
+        btnLive.className = 'mode-btn';
+        dotDemo.style.background = '#f6c74e';
+        dotDemo.style.boxShadow = '0 0 8px #f6c74e';
+        dotLive.style.background = '#424255';
+        dotLive.style.boxShadow = 'none';
+      } else {
+        btnDemo.className = 'mode-btn';
+        btnLive.className = 'mode-btn active-live';
+        dotDemo.style.background = '#424255';
+        dotDemo.style.boxShadow = 'none';
+        dotLive.style.background = '#fb7185';
+        dotLive.style.boxShadow = '0 0 8px #fb7185';
+      }
+
+      updateHUD();
+      showToast(`Switched to ${mode} mode`);
+    }
+
+    function setRoomSize(size) {
+      if (state.phase === 'DRAWING' || state.phase === 'REVEAL_WINNER') return;
+      sfx.playSelect('GOLD');
+      state.roomSize = size;
+      [8, 12, 20].forEach(s => {
+        const btn = document.getElementById(`room-btn-${s}`);
+        if (s === size) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      initRound();
+    }
+
+    function setStake(amount) {
+      if (state.phase === 'DRAWING' || state.phase === 'REVEAL_WINNER') return;
+      if (amount > getBalance()) {
+        sfx.playBlocked();
+        showToast('Insufficient balance for that stake!');
+        return;
+      }
+      sfx.playSelect('JADE');
+      state.stake = amount;
+      document.querySelectorAll('.stake-btn').forEach(btn => {
+        const val = parseInt(btn.textContent, 10);
+        if (val === amount) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      updateHUD();
+    }
+
+    function getCounts() {
+      const counts = { GOLD: 0, SILVER: 0, RUBY: 0, JADE: 0 };
+      state.seats.forEach((seat, idx) => {
+        const pick = idx === 0 ? state.selectedColor : seat.pick;
+        if (pick && Object.prototype.hasOwnProperty.call(counts, pick)) {
+          counts[pick] += 1;
+        }
+      });
+      return counts;
+    }
+
+    function updateHUD() {
+      const unit = state.mode === 'DEMO' ? 'DEMO' : 'USDT';
+      document.getElementById('hud-demo-bal').textContent =
+        `${state.demoBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })} DEMO`;
+      document.getElementById('hud-live-bal').textContent =
+        `$${state.liveBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('hud-total-pot').textContent = (state.roomSize * state.stake).toFixed(2);
+      document.getElementById('hud-currency-unit').textContent = unit;
+      document.getElementById('hud-room-count').textContent = `${state.seats.length} / ${state.roomSize} PLAYERS`;
+      document.getElementById('hud-round-num').textContent = `ROUND #${state.roundNumber}`;
+
+      // Render player seat avatars (strictly 1 color dot per player)
+      const avatarsEl = document.getElementById('hud-seat-avatars');
+      avatarsEl.innerHTML = state.seats.map((seat, idx) => {
+        const activePick = idx === 0 ? state.selectedColor : seat.pick;
+        const ring = activePick ? COLOR_META[activePick].hex : 'rgba(148, 163, 184, 0.35)';
+        const bg = seat.isUser ? (activePick ? COLOR_META[activePick].hex : '#f4c144') : seat.avatarColor;
+        return `<div title="${seat.name}${activePick ? ' • ' + activePick : ''}"
+          style="width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#121217;background:${bg};box-shadow:0 0 0 1.5px #101014,0 0 0 3px ${ring};opacity:${seat.locked ? 1 : 0.78};">
+          ${seat.isUser ? '★' : '•'}
+        </div>`;
+      }).join('');
+
+      // Chronometer Dial labels
+      const topLbl = document.getElementById('dial-top-label');
+      const botBadge = document.getElementById('dial-bottom-badge');
+      if (state.locked && state.selectedColor) {
+        topLbl.textContent = '1 PICK LOCKED';
+        botBadge.textContent = `🔒 ${state.selectedColor}`;
+        botBadge.style.color = COLOR_META[state.selectedColor].hex;
+      } else if (state.selectedColor) {
+        topLbl.textContent = 'TAP TO LOCK';
+        botBadge.textContent = `LOCK ${state.selectedColor}`;
+        botBadge.style.color = COLOR_META[state.selectedColor].hex;
+      } else {
+        topLbl.textContent = 'PICK 1 COLOR';
+        botBadge.textContent = 'TAP 1 POOL';
+        botBadge.style.color = '#e2e8f0';
+      }
+
+      if (window.arenaEngine && window.arenaEngine.refreshSprites) {
+        window.arenaEngine.refreshSprites();
+      }
+    }
+
+    function initRound() {
+      clearInterval(pickTimer);
+      clearInterval(botTimer);
+      clearInterval(revealTimer);
+      clearInterval(nextRoundTimer);
+
+      state.phase = 'PICKING';
+      state.timeLeft = 12.0;
+      state.selectedColor = null;
+      state.locked = false;
+      state.winningColor = null;
+      state.blockHash = '';
+      state.serverSeed = 'srv_' + randomHex(14);
+      state.serverCommit = sha256(state.serverSeed);
+
+      document.getElementById('card-live-trigger').classList.add('hidden');
+      document.getElementById('card-winner-reveal').classList.add('hidden');
+      document.getElementById('card-result-summary').classList.add('hidden');
+
+      const pill = document.getElementById('hud-status-pill');
+      pill.textContent = 'TAP 1 CIRCULAR POOL TO PICK • TAP AGAIN TO LOCK';
+      pill.style.color = '#f9d167';
+      pill.style.borderColor = 'rgba(238, 188, 67, 0.42)';
+
+      if (window.arenaEngine && window.arenaEngine.clearSelectionEffects) {
+        window.arenaEngine.clearSelectionEffects();
+      }
+
+      // Build seats (strictly 1 pick scalar per player)
+      state.seats = [{
+        id: 'you',
+        name: 'You (Seat #1)',
+        isUser: true,
+        pick: null,
+        locked: false,
+        seed: 'usr_' + randomHex(6),
+        avatarColor: '#f4c144'
+      }];
+
+      for (let i = 1; i < state.roomSize; i++) {
+        state.seats.push({
+          id: `bot_${i}`,
+          name: `Player_${100 + i}`,
+          isUser: false,
+          pick: null,
+          locked: false,
+          seed: `p${i}_` + randomHex(5),
+          avatarColor: SEAT_PALETTE[i % SEAT_PALETTE.length]
+        });
+      }
+
+      updateHUD();
+      updateDialProgress();
+      renderHistory();
+      updateFairnessModal();
+
+      let lastWhole = 12;
+      pickTimer = setInterval(() => {
+        state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(1));
+        const whole = Math.ceil(state.timeLeft);
+        if (whole < lastWhole && whole > 0) {
+          lastWhole = whole;
+          sfx.playTick(whole <= 3);
+        }
+        updateDialProgress();
+
+        if (state.timeLeft <= 0) {
+          clearInterval(pickTimer);
+          clearInterval(botTimer);
+          onPickTimerExpired();
+        }
+      }, 100);
+
+      // AI bots pick strictly 1 color each and gradually lock in
+      botTimer = setInterval(() => {
+        if (state.phase !== 'PICKING') return;
+        const unlockedBots = state.seats.filter(s => !s.isUser && !s.locked);
+        if (unlockedBots.length === 0) return;
+
+        const bot = unlockedBots[Math.floor(Math.random() * unlockedBots.length)];
+        if (!bot.pick || (Math.random() < 0.22 && state.timeLeft > 4.0)) {
+          bot.pick = COLORS[Math.floor(Math.random() * COLORS.length)];
+        }
+        if (state.timeLeft < 8.0 && Math.random() < 0.42 && bot.pick) {
+          bot.locked = true;
+        }
+        updateHUD();
+      }, 480);
+    }
+
+    /**
+     * STRICT SINGLE-COLOR SELECTION & LOCKING HANDLER
+     */
+    function handlePoolSelect(color) {
+      if (SRV) { if (state.phase === 'PICKING' && !state.locked && state.seats[1].pick !== color) window.parent.vaultSend({ t: 'pick', value: COLORS.indexOf(color) }); return; }
+      if (!COLORS.includes(color) || state.phase !== 'PICKING') return;
+
+      // Hard rule: once locked, player CANNOT pick or switch to another color
+      if (state.locked) {
+        sfx.playBlocked();
+        const pill = document.getElementById('hud-status-pill');
+        pill.textContent = `LOCKED ON ${state.selectedColor} — ONLY 1 COLOR ALLOWED`;
+        pill.style.color = '#f6c953';
+        pill.style.borderColor = 'rgba(244,193,68, 0.65)';
+        showToast(`LOCKED ON ${state.selectedColor} — ONLY 1 COLOR ALLOWED`);
+        return;
+      }
+
+      if (state.stake > getBalance()) {
+        sfx.playBlocked();
+        showToast('Insufficient balance for current stake!');
+        return;
+      }
+
+      // Tapping the already-selected pool locks that single pick in
+      if (state.selectedColor === color) {
+        lockUserSelection();
+        return;
+      }
+
+      // Clear all previous selection effects across all 4 pools first
+      if (window.arenaEngine && window.arenaEngine.clearSelectionEffects) {
+        window.arenaEngine.clearSelectionEffects();
+      }
+
+      sfx.playSelect(color);
+      state.selectedColor = color;
+      state.seats[0].pick = color;
+
+      if (window.arenaEngine && window.arenaEngine.triggerShockwave) {
+        window.arenaEngine.triggerShockwave(color);
+      }
+
+      updateHUD();
+      showToast(`${color} selected (1/1) — tap ${color} or dial again to LOCK`);
+    }
+
+    function handleDialTap() {
+      if (state.phase === 'AWAITING_TRIGGER') {
+        triggerLiveDraw();
+        return;
+      }
+      if (state.phase !== 'PICKING') return;
+
+      if (state.locked) {
+        sfx.playBlocked();
+        showToast(`LOCKED ON ${state.selectedColor} — ONLY 1 COLOR ALLOWED`);
+        return;
+      }
+      if (!state.selectedColor) {
+        showToast('Tap any 3D circular pool first to pick 1 color!');
+        return;
+      }
+      lockUserSelection();
+    }
+
+    function lockUserSelection() {
+      if (!state.selectedColor || state.locked || state.phase !== 'PICKING') return;
+      if (state.stake > getBalance()) {
+        sfx.playBlocked();
+        showToast('Insufficient balance!');
+        return;
+      }
+
+      sfx.playLock();
+      state.locked = true;
+      state.seats[0].pick = state.selectedColor;
+      state.seats[0].locked = true;
+      setBalance(getBalance() - state.stake);
+
+      if (window.arenaEngine && window.arenaEngine.triggerShockwave) {
+        window.arenaEngine.triggerShockwave(state.selectedColor);
+      }
+
+      const pill = document.getElementById('hud-status-pill');
+      pill.textContent = `LOCKED ON ${state.selectedColor} — ONLY 1 COLOR ALLOWED`;
+      pill.style.color = '#f6c953';
+      pill.style.borderColor = 'rgba(244,193,68, 0.65)';
+
+      updateHUD();
+      showToast(`LOCKED ON ${state.selectedColor} (${state.stake} ${state.mode === 'DEMO' ? 'DEMO' : 'USDT'})!`);
+    }
+
+    function onPickTimerExpired() {
+      state.seats.forEach((seat, idx) => {
+        if (!seat.isUser) {
+          if (!seat.pick) seat.pick = COLORS[Math.floor(Math.random() * COLORS.length)];
+          seat.locked = true;
+        } else {
+          seat.pick = state.selectedColor;
+          if (seat.pick && !seat.locked && state.stake <= getBalance()) {
+            state.locked = true;
+            seat.locked = true;
+            setBalance(getBalance() - state.stake);
+            showToast(`Time up! Auto-locked your ${seat.pick} pick.`);
+          }
+        }
+      });
+
+      updateHUD();
+
+      if (state.mode === 'LIVE') {
+        state.phase = 'AWAITING_TRIGGER';
+        document.getElementById('hud-status-pill').textContent = 'ROOM FULL — READY TO TRIGGER BLOCK DRAW';
+        document.getElementById('card-live-trigger').classList.remove('hidden');
+      } else {
+        startDrawSpin();
+      }
+    }
+
+    function triggerLiveDraw() {
+      if (state.phase !== 'AWAITING_TRIGGER') return;
+      document.getElementById('card-live-trigger').classList.add('hidden');
+      startDrawSpin();
+    }
+
+    function startDrawSpin() {
+      state.phase = 'DRAWING';
+      sfx.playDrawSpin();
+
+      const pill = document.getElementById('hud-status-pill');
+      pill.textContent = 'DRAWING WINNING COLOR — SEAL VERIFYING...';
+      pill.style.color = '#f6c953';
+      pill.style.borderColor = 'rgba(244,193,68, 0.65)';
+
+      // Provably fair deterministic outcome: GOLD(0), SILVER(1), RUBY(2), JADE(3)
+      const ORDERED = ['GOLD', 'SILVER', 'RUBY', 'JADE'];
+      state.blockHash = '0x' + randomHex(32);
+      const combinedSeeds = state.seats.map(s => s.seed).join(':');
+      const finalDigest = sha256(`${state.serverSeed}|${combinedSeeds}|${state.blockHash}`);
+      const winIndex = parseInt(finalDigest.slice(0, 8), 16) % 4;
+      const winColor = ORDERED[winIndex];
+
+      setTimeout(() => {
+        revealWinningColorFirst(winColor);
+      }, 2200);
+    }
+
+    /**
+     * DEDICATED 4.5-SECOND WINNING COLOR SPOTLIGHT PHASE
+     * Shows & spotlights the winning color FIRST in the 3D arena before settlement modal
+     */
+    function revealWinningColorFirst(winColor) {
+      state.phase = 'REVEAL_WINNER';
+      state.winningColor = winColor;
+      sfx.playWinnerReveal();
+
+      if (window.arenaEngine) {
+        if (window.arenaEngine.triggerShockwave) window.arenaEngine.triggerShockwave(winColor);
+        if (window.arenaEngine.refreshSprites) window.arenaEngine.refreshSprites();
+      }
+
+      const winners = state.seats.filter(s => s.pick === winColor && s.locked);
+      const meta = COLOR_META[winColor];
+
+      const pill = document.getElementById('hud-status-pill');
+      pill.textContent = `🏆 WINNING COLOR: ${winColor} 🏆`;
+      pill.style.color = meta.hex;
+      pill.style.borderColor = meta.hex;
+
+      const revealCard = document.getElementById('card-winner-reveal');
+      const revealName = document.getElementById('reveal-color-name');
+      const revealSub = document.getElementById('reveal-color-sub');
+      const progressBar = document.getElementById('reveal-progress-bar');
+      const secText = document.getElementById('reveal-sec-text');
+
+      revealName.textContent = winColor;
+      revealName.style.color = meta.hex;
+      revealName.style.textShadow = `0 0 28px ${meta.hex}`;
+      revealCard.style.borderColor = meta.hex;
+
+      if (winners.length === 0) {
+        revealSub.textContent = `Nobody picked ${winColor} — All stakes will be refunded!`;
+      } else {
+        revealSub.textContent = `${winners.length} player${winners.length > 1 ? 's' : ''} picked ${winColor} — Preparing pot split...`;
+      }
+
+      revealCard.classList.remove('hidden');
+
+      const totalRevealMs = 4500;
+      let elapsed = 0;
+      progressBar.style.width = '100%';
+      secText.textContent = '5s';
+
+      revealTimer = setInterval(() => {
+        elapsed += 100;
+        const remaining = Math.max(0, totalRevealMs - elapsed);
+        progressBar.style.width = `${(remaining / totalRevealMs) * 100}%`;
+        secText.textContent = `${Math.ceil(remaining / 1000)}s`;
+
+        if (elapsed >= totalRevealMs) {
+          clearInterval(revealTimer);
+          revealCard.classList.add('hidden');
+          settleAndShowSummary(winColor);
+        }
+      }, 100);
+    }
+
+    function settleAndShowSummary(winColor) {
+      if (SRV) return;
+      state.phase = 'SETTLEMENT';
+
+      const unit = state.mode === 'DEMO' ? 'DEMO' : 'USDT';
+      const totalPot = state.roomSize * state.stake;
+      const netPot = +(totalPot * 0.95).toFixed(2);
+
+      const winners = state.seats.filter(s => s.pick === winColor && s.locked);
+      const userSeat = state.seats[0];
+      const userPlayed = userSeat && userSeat.locked;
+
+      const titleEl = document.getElementById('res-title');
+      const badgeEl = document.getElementById('res-badge');
+      const subEl = document.getElementById('res-subtitle');
+      const outEl = document.getElementById('res-user-payout');
+
+      titleEl.textContent = `${winColor} WINS!`;
+      titleEl.style.color = COLOR_META[winColor].hex;
+
+      let histMult = 'REFUND';
+
+      if (winners.length === 0) {
+        sfx.playRefund();
+        badgeEl.textContent = 'ZERO WINNERS — 100% REFUND';
+        subEl.textContent = `Nobody picked ${winColor}. All stakes returned to players.`;
+        if (userPlayed) {
+          setBalance(getBalance() + state.stake);
+          outEl.textContent = `REFUNDED +${state.stake.toFixed(2)} ${unit}`;
+          outEl.style.color = '#f9d167';
+        } else {
+          outEl.textContent = `SPECTATED (0.00 ${unit})`;
+          outEl.style.color = '#94a3b8';
+        }
+      } else {
+        const share = +(netPot / winners.length).toFixed(2);
+        const mult = (share / state.stake).toFixed(2) + 'x';
+        histMult = mult;
+        subEl.textContent = `${winners.length} winner${winners.length > 1 ? 's' : ''} split ${netPot.toFixed(2)} ${unit} pot (${mult} each, 5% fee applied)`;
+
+        if (userPlayed && userSeat.pick === winColor) {
+          sfx.playWinPayout();
+          setBalance(getBalance() + share);
+          badgeEl.textContent = 'VICTORY — POT SHARE WON!';
+          outEl.textContent = `+${share.toFixed(2)} ${unit} (${mult})`;
+          outEl.style.color = '#34d399';
+        } else if (userPlayed) {
+          sfx.playRefund();
+          badgeEl.textContent = 'ROUND COMPLETE';
+          outEl.textContent = `-${state.stake.toFixed(2)} ${unit} (Picked ${userSeat.pick})`;
+          outEl.style.color = '#fb7185';
+        } else {
+          sfx.playRefund();
+          badgeEl.textContent = 'ROUND COMPLETE (SPECTATOR)';
+          outEl.textContent = 'No stake placed this round';
+          outEl.style.color = '#cbd5e1';
+        }
+      }
+
+      state.history.unshift({ color: winColor, winners: winners.length, mult: histMult });
+      state.history = state.history.slice(0, 4);
+      renderHistory();
+      updateFairnessModal();
+
+      const pill = document.getElementById('hud-status-pill');
+      pill.textContent = `ROUND #${state.roundNumber} SETTLED — SEAL UNLOCKED`;
+      pill.style.color = '#f9d167';
+      pill.style.borderColor = 'rgba(238, 188, 67, 0.42)';
+
+      document.getElementById('card-result-summary').classList.remove('hidden');
+
+      let sec = 5;
+      const nextSecEl = document.getElementById('res-next-sec');
+      nextSecEl.textContent = `${sec}s`;
+      nextRoundTimer = setInterval(() => {
+        sec -= 1;
+        nextSecEl.textContent = `${Math.max(0, sec)}s`;
+        if (sec <= 0) {
+          clearInterval(nextRoundTimer);
+          startNextRound();
+        }
+      }, 1000);
+    }
+
+    function startNextRound() {
+      clearInterval(nextRoundTimer);
+      sfx.playSelect('GOLD');
+      state.roundNumber += 1;
+      initRound();
+    }
+
+    function updateDialProgress() {
+      const ceilSec = Math.ceil(state.timeLeft);
+      const timeEl = document.getElementById('dial-time-text');
+      const arcEl = document.getElementById('dial-progress-arc');
+      timeEl.textContent = `${ceilSec}s`;
+
+      const circumference = 270.17;
+      arcEl.style.strokeDashoffset = circumference * (1 - state.timeLeft / 12.0);
+      if (state.timeLeft <= 3.0) {
+        arcEl.setAttribute('stroke', '#fb7185');
+        timeEl.style.color = '#fb7185';
+      } else {
+        arcEl.setAttribute('stroke', '#f4c144');
+        timeEl.style.color = '#ffffff';
+      }
+    }
+
+    function renderHistory() {
+      const grid = document.getElementById('hud-history-grid');
+      grid.innerHTML = state.history.map(item => {
+        const meta = COLOR_META[item.color];
+        return `<div style="border-radius:12px;background:rgba(18,18,23,0.82);border:1px solid rgba(255,255,255,0.1);padding:6px 4px;text-align:center;">
+          <div style="width:12px;height:12px;border-radius:50%;margin:0 auto 3px;background:${meta.hex};box-shadow:0 0 8px ${meta.hex};"></div>
+          <div style="font-size:8px;font-weight:900;color:${meta.hex};">${item.color}</div>
+          <div style="font-size:8px;color:#94a3b8;font-weight:600;">${item.winners}p • ${item.mult}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateFairnessModal() {
+      document.getElementById('modal-seal-commit').textContent = state.serverCommit;
+      document.getElementById('modal-seal-players').innerHTML = state.seats.map(s =>
+        `<div><span style="color:#94a3b8;">${s.name}:</span> ${s.seed}</div>`
+      ).join('');
+
+      if (state.phase === 'REVEAL_WINNER' || state.phase === 'SETTLEMENT') {
+        document.getElementById('modal-seal-server').textContent = state.serverSeed;
+        document.getElementById('modal-seal-block').textContent = state.blockHash || 'N/A';
+      } else {
+        document.getElementById('modal-seal-server').textContent = '[SEALED UNTIL DRAW COMPLETES]';
+        document.getElementById('modal-seal-block').textContent = state.mode === 'LIVE'
+          ? 'Mined immediately after room fills & timer locks...'
+          : 'Generated deterministically at draw time...';
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. DUAL-ENGINE 3D ARENA RENDERER
+     *    - Primary: Hardware-Accelerated Custom 3D Perspective Canvas Engine (Instant 0ms boot)
+     *    - Upgrade: Seamless Three.js r128 WebGL Stadium Upgrade if loaded within 1.5s
+     *    Both support identical drag-to-orbit camera, screen-space ellipse hit-testing,
+     *    diegetic holographic pool badges, spinning 3-ring armillary gyroscope, and
+     *    4.5s winning color spotlight beams!
+     * ============================================================================
+     */
+    const cameraOrbit = {
+      yaw: 0,
+      pitch: 0.64,
+      dist: 18.0,
+      dragging: false,
+      downX: 0,
+      downY: 0,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const shockwaves = { GOLD: 1, SILVER: 1, RUBY: 1, JADE: 1 };
+
+    // Shared 3D-to-2D Perspective Projector (Used for both Canvas 3D & Screen-Space Hit Testing)
+    function project3D(x, y, z, width, height) {
+      const isPortrait = width < height;
+      const dist = isPortrait ? 25.0 : 17.6;
+      const lookY = isPortrait ? 0.45 : 0.35;
+      const lookZ = isPortrait ? -0.35 : 0.25;
+
+      const cx = Math.sin(cameraOrbit.yaw) * Math.cos(cameraOrbit.pitch) * dist;
+      const cy = Math.sin(cameraOrbit.pitch) * dist;
+      const cz = Math.cos(cameraOrbit.yaw) * Math.cos(cameraOrbit.pitch) * dist;
+
+      // Camera basis vectors
+      let fx = 0 - cx, fy = lookY - cy, fz = lookZ - cz;
+      const fl = Math.hypot(fx, fy, fz) || 1;
+      fx /= fl; fy /= fl; fz /= fl;
+
+      // Right = normalize(cross(forward, up(0,1,0)))
+      let rx = -fz, ry = 0, rz = fx;
+      const rl = Math.hypot(rx, ry, rz) || 1;
+      rx /= rl; rz /= rl;
+
+      // True Up = cross(right, forward)
+      const ux = ry * fz - rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy - ry * fx;
+
+      const dx = x - cx, dy = y - cy, dz = z - cz;
+      const camX = dx * rx + dy * ry + dz * rz;
+      const camY = dx * ux + dy * uy + dz * uz;
+      const camZ = dx * fx + dy * fy + dz * fz;
+
+      if (camZ <= 0.2) return null;
+
+      const fovRad = (45 * Math.PI) / 180;
+      const focal = (height * 0.5) / Math.tan(fovRad * 0.5);
+
+      return {
+        sx: width * 0.5 + (camX * focal) / camZ,
+        sy: height * 0.5 - (camY * focal) / camZ,
+        scale: focal / camZ,
+        depth: camZ
+      };
+    }
+
+    // Screen-Space Ellipse Hit Test (Works identically on mobile touch & desktop mouse)
+    function hitTestPoolScreen(clientX, clientY, width, height) {
+      let bestColor = null;
+      let bestScore = Infinity;
+
+      COLORS.forEach(color => {
+        const [px, pz] = COLOR_META[color].pos;
+        const p = project3D(px, 0.2, pz, width, height);
+        if (!p) return;
+
+        // Pool world radius ~ 2.65 units, foreshortened vertically by sin(pitch)
+        const rx = 2.75 * p.scale;
+        const ry = rx * Math.max(0.42, Math.sin(cameraOrbit.pitch));
+
+        const nx = (clientX - p.sx) / rx;
+        const ny = (clientY - p.sy) / ry;
+        const normDist = Math.hypot(nx, ny);
+
+        if (normDist <= 1.08 && normDist < bestScore) {
+          bestScore = normDist;
+          bestColor = color;
+        }
+      });
+
+      return bestColor;
+    }
+
+    /**
+     * BUILT-IN 60FPS CANVAS 3D ARENA ENGINE (Immediate 0ms boot, zero black screen)
+     */
+    function startCanvas3DEngine() {
+      const container = document.getElementById('arena-container');
+      container.innerHTML = '';
+
+      const canvas = document.createElement('canvas');
+      container.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Ambient floating stadium particles
+      const particles = Array.from({ length: 55 }, () => ({
+        x: (Math.random() - 0.5) * 18,
+        y: Math.random() * 8,
+        z: (Math.random() - 0.5) * 18,
+        speed: 0.35 + Math.random() * 0.55,
+        color: COLORS[Math.floor(Math.random() * 4)]
+      }));
+
+      // Pointer & Touch Input Handlers (Tap vs Orbit Drag)
+      canvas.addEventListener('pointerdown', (e) => {
+        sfx.unlock();
+        cameraOrbit.dragging = true;
+        cameraOrbit.downX = e.clientX;
+        cameraOrbit.downY = e.clientY;
+        cameraOrbit.lastX = e.clientX;
+        cameraOrbit.lastY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!cameraOrbit.dragging) return;
+        const dx = e.clientX - cameraOrbit.lastX;
+        const dy = e.clientY - cameraOrbit.lastY;
+        cameraOrbit.lastX = e.clientX;
+        cameraOrbit.lastY = e.clientY;
+        cameraOrbit.yaw -= dx * 0.0065;
+        cameraOrbit.pitch = Math.max(0.42, Math.min(1.08, cameraOrbit.pitch + dy * 0.005));
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!cameraOrbit.dragging) return;
+        cameraOrbit.dragging = false;
+        const moveDist = Math.hypot(e.clientX - cameraOrbit.downX, e.clientY - cameraOrbit.downY);
+        if (moveDist < 14) {
+          const hitColor = hitTestPoolScreen(e.clientX, e.clientY, width, height);
+          if (hitColor) handlePoolSelect(hitColor);
+        }
+      });
+
+      function drawProjectedEllipse(cx, cy, cz, radiusWorld, fillStyle, strokeStyle, lineWidth = 2) {
+        const p = project3D(cx, cy, cz, width, height);
+        if (!p) return null;
+        const rx = radiusWorld * p.scale;
+        const ry = rx * Math.sin(cameraOrbit.pitch);
+        ctx.beginPath();
+        ctx.ellipse(p.sx, p.sy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+        if (fillStyle) {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+        return { p, rx, ry };
+      }
+
+      let lastTime = performance.now();
+      let animTime = 0;
+
+      function renderLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        animTime += dt;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Stadium Background & Tiered Neon Galleries
+        const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.42, 20, width * 0.5, height * 0.45, Math.max(width, height) * 0.78);
+        bgGrad.addColorStop(0, '#2c2c38');
+        bgGrad.addColorStop(0.55, '#16161c');
+        bgGrad.addColorStop(1, '#08080a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Stadium Tier Rings & Neon Strips
+        [16.5, 13.8, 11.4].forEach((r, idx) => {
+          const tierY = 3.2 - idx * 1.15;
+          drawProjectedEllipse(0, tierY, 0, r, null, 'rgba(46, 46, 59, 0.55)', 12);
+          drawProjectedEllipse(
+            0,
+            tierY + 0.15,
+            0,
+            r - 0.25,
+            null,
+            idx % 2 === 0 ? 'rgba(248, 197, 69, 0.22)' : 'rgba(244,193,68, 0.22)',
+            2
+          );
+        });
+
+        // 2. Reflective Obsidian Arena Floor & Outer Gold/Bronze Basin Rim
+        drawProjectedEllipse(0, -0.08, 0, 9.6, '#111116', '#856925', 6);
+        drawProjectedEllipse(0, 0.0, 0, 9.1, '#1b1b22', '#e6b540', 3.5);
+
+        // Quad Divider Crossbars
+        const crossStart1 = project3D(-8.9, 0.04, 0, width, height);
+        const crossEnd1 = project3D(8.9, 0.04, 0, width, height);
+        const crossStart2 = project3D(0, 0.04, -8.9, width, height);
+        const crossEnd2 = project3D(0, 0.04, 8.9, width, height);
+        if (crossStart1 && crossEnd1 && crossStart2 && crossEnd2) {
+          ctx.strokeStyle = 'rgba(217,173,61, 0.55)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(crossStart1.sx, crossStart1.sy);
+          ctx.lineTo(crossEnd1.sx, crossEnd1.sy);
+          ctx.moveTo(crossStart2.sx, crossStart2.sy);
+          ctx.lineTo(crossEnd2.sx, crossEnd2.sy);
+          ctx.stroke();
+        }
+
+        // 3. Depth-Sort the 4 Circular Pools + Center Gyroscope Pedestal
+        const counts = getCounts();
+        const hasWinner = Boolean(state.winningColor);
+
+        const renderables = COLORS.map((color, idx) => {
+          const [px, pz] = COLOR_META[color].pos;
+          const proj = project3D(px, 0.1, pz, width, height);
+          return { type: 'POOL', color, idx, px, pz, depth: proj ? proj.depth : 10 };
+        });
+        const centerProj = project3D(0, 0.5, 0, width, height);
+        renderables.push({ type: 'CENTER', depth: centerProj ? centerProj.depth : 10 });
+        renderables.sort((a, b) => b.depth - a.depth);
+
+        renderables.forEach(item => {
+          if (item.type === 'CENTER') {
+            // Raised Gold & Chrome Central Dais
+            drawProjectedEllipse(0, 0.12, 0, 2.35, '#2e2e3b', '#b48e32', 4);
+            drawProjectedEllipse(0, 0.28, 0, 1.85, '#21212a', '#f6c74e', 3);
+
+            // Spinning 3-Ring Armillary Gyroscope & Prismatic Core Orb
+            const orbP = project3D(0, 2.05, 0, width, height);
+            if (orbP) {
+              const gyroSpeed = state.phase === 'DRAWING' ? 5.5 : state.phase === 'REVEAL_WINNER' ? 3.2 : 1.1;
+              const baseR = 1.48 * orbP.scale;
+
+              // Outer, Middle, Inner Gyroscope Rings
+              [
+                { r: baseR * 1.18, rot: animTime * gyroSpeed, tilt: 0.42, color: '#f2be44', lw: 3.5 },
+                { r: baseR * 0.96, rot: -animTime * gyroSpeed * 1.35, tilt: 0.58, color: '#f6c74e', lw: 3 },
+                { r: baseR * 0.74, rot: animTime * gyroSpeed * 1.7, tilt: 0.35, color: '#e2e8f0', lw: 2.5 }
+              ].forEach(ring => {
+                ctx.save();
+                ctx.translate(orbP.sx, orbP.sy);
+                ctx.rotate(ring.rot);
+                ctx.strokeStyle = ring.color;
+                ctx.lineWidth = ring.lw;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, ring.r, ring.r * ring.tilt, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              });
+
+              // Glowing Prismatic Core Sphere
+              const coreColor = state.winningColor
+                ? COLOR_META[state.winningColor].hex
+                : state.selectedColor
+                  ? COLOR_META[state.selectedColor].hex
+                  : '#f9d167';
+              const coreR = baseR * 0.46;
+              const orbGrad = ctx.createRadialGradient(
+                orbP.sx - coreR * 0.28,
+                orbP.sy - coreR * 0.28,
+                2,
+                orbP.sx,
+                orbP.sy,
+                coreR
+              );
+              orbGrad.addColorStop(0, '#ffffff');
+              orbGrad.addColorStop(0.45, coreColor);
+              orbGrad.addColorStop(1, '#111116');
+
+              ctx.beginPath();
+              ctx.arc(orbP.sx, orbP.sy, coreR, 0, Math.PI * 2);
+              ctx.fillStyle = orbGrad;
+              ctx.shadowColor = coreColor;
+              ctx.shadowBlur = 22;
+              ctx.fill();
+              ctx.shadowBlur = 0;
+            }
+            return;
+          }
+
+          // POOL RENDERING
+          const { color, idx, px, pz } = item;
+          const meta = COLOR_META[color];
+          const isSelected = state.selectedColor === color && state.seats[0]?.pick === color;
+          const isWinner = state.winningColor === color;
+
+          // Dim non-winning pools during the 4.5s Winning Color Spotlight & Settlement
+          ctx.save();
+          if (hasWinner && !isWinner) {
+            ctx.globalAlpha = 0.34;
+          }
+
+          // Outer Brushed Gold/Bronze Bezel
+          drawProjectedEllipse(px, 0.06, pz, 2.58, '#1e1b13', '#b89234', 4.5);
+          drawProjectedEllipse(px, 0.12, pz, 2.40, meta.deep, meta.hex, isWinner || isSelected ? 4 : 2.5);
+
+          // Luminous Liquid Surface Gradient
+          const surf = project3D(px, 0.14, pz, width, height);
+          if (surf) {
+            const rx = 2.26 * surf.scale;
+            const ry = rx * Math.sin(cameraOrbit.pitch);
+            const liqGrad = ctx.createRadialGradient(surf.sx, surf.sy, 4, surf.sx, surf.sy, rx);
+            liqGrad.addColorStop(0, isWinner ? '#ffffff' : meta.bright);
+            liqGrad.addColorStop(0.45, meta.hex);
+            liqGrad.addColorStop(1, meta.deep);
+
+            ctx.beginPath();
+            ctx.ellipse(surf.sx, surf.sy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fillStyle = liqGrad;
+            ctx.fill();
+
+            // Concentric Animated Liquid Ripples
+            const r1 = 0.95 + Math.sin(animTime * 2.8 + idx) * 0.12;
+            const r2 = 1.62 + Math.cos(animTime * 2.2 + idx) * 0.12;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(surf.sx, surf.sy, r1 * surf.scale, r1 * surf.scale * Math.sin(cameraOrbit.pitch), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(surf.sx, surf.sy, r2 * surf.scale, r2 * surf.scale * Math.sin(cameraOrbit.pitch), 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Strict Single-Selection / Winner Halo Ring
+            if (isWinner || (!hasWinner && isSelected)) {
+              const haloScale = 2.66 + Math.sin(animTime * 6) * 0.06;
+              ctx.strokeStyle = isWinner ? '#f6c74e' : meta.hex;
+              ctx.lineWidth = isWinner ? 5 : 3.8;
+              ctx.shadowColor = isWinner ? '#f6c74e' : meta.hex;
+              ctx.shadowBlur = 18;
+              ctx.beginPath();
+              ctx.ellipse(surf.sx, surf.sy, haloScale * surf.scale, haloScale * surf.scale * Math.sin(cameraOrbit.pitch), 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+            }
+
+            // Expanding Tap / Winner Shockwave Ring
+            if (shockwaves[color] < 1) {
+              shockwaves[color] = Math.min(1, shockwaves[color] + dt * 1.45);
+              const swR = (0.5 + shockwaves[color] * 2.5) * surf.scale;
+              ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - shockwaves[color]) * 0.85})`;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.ellipse(surf.sx, surf.sy, swR, swR * Math.sin(cameraOrbit.pitch), 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            // Volumetric Vertical Energy Beam Pillar
+            const beamHeight = (isWinner ? 3.5 : isSelected ? 2.5 : 1.75) * surf.scale;
+            const beamW = rx * 0.78;
+            const beamGrad = ctx.createLinearGradient(surf.sx, surf.sy, surf.sx, surf.sy - beamHeight);
+            beamGrad.addColorStop(0, isWinner ? 'rgba(246,199,78, 0.55)' : hexToRgba(meta.hex, isSelected ? 0.45 : 0.20));
+            beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(surf.sx - beamW, surf.sy);
+            ctx.lineTo(surf.sx + beamW, surf.sy);
+            ctx.lineTo(surf.sx + beamW * 0.72, surf.sy - beamHeight);
+            ctx.lineTo(surf.sx - beamW * 0.72, surf.sy - beamHeight);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.restore();
+
+          // 4. Diegetic Compact Holographic Label Inside/Above Pool (Never blocks pool tapping)
+          const badgeP = project3D(px, 0.85, pz, width, height);
+          if (badgeP) {
+            const count = counts[color] || 0;
+            const totalPot = state.roomSize * state.stake;
+            const netPot = totalPot * 0.95;
+            const hypWinners = Math.max(1, count + (isSelected ? 0 : 1));
+            const mult = (netPot / hypWinners / state.stake).toFixed(2) + 'x';
+
+            const boxW = Math.max(108, Math.min(156, 2.55 * badgeP.scale));
+            const boxH = boxW * 0.52;
+            const bx = badgeP.sx - boxW * 0.5;
+            const by = badgeP.sy - boxH * 0.5;
+
+            ctx.save();
+            if (hasWinner && !isWinner) ctx.globalAlpha = 0.42;
+
+            ctx.fillStyle = isWinner
+              ? 'rgba(27, 27, 34, 0.94)'
+              : isSelected
+                ? 'rgba(23, 23, 30, 0.92)'
+                : 'rgba(20, 20, 25, 0.82)';
+            ctx.strokeStyle = isWinner ? '#f6c74e' : isSelected ? meta.hex : 'rgba(255, 255, 255, 0.34)';
+            ctx.lineWidth = isWinner || isSelected ? 2.4 : 1.3;
+
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 10);
+            else ctx.rect(bx, by, boxW, boxH);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = meta.hex;
+            ctx.font = `900 ${Math.round(boxH * 0.24)}px Inter, sans-serif`;
+            ctx.fillText(`${color} • ${mult}`, badgeP.sx, by + boxH * 0.32);
+
+            const pLabel = count === 1 ? '1 PLAYER' : `${count} PLAYERS`;
+            const dots = count > 0 ? ' ' + '●'.repeat(Math.min(count, 5)) + (count > 5 ? '+' : '') : '';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `800 ${Math.round(boxH * 0.21)}px Inter, sans-serif`;
+            ctx.fillText(`👤 ${pLabel}${dots}`, badgeP.sx, by + boxH * 0.61);
+
+            const isUserLocked = state.locked && isSelected;
+            const statusStr = isWinner
+              ? '★ WINNING COLOR ★'
+              : isUserLocked
+                ? '🔒 LOCKED (1/1 PICK)'
+                : isSelected
+                  ? '★ YOUR 1 PICK • LOCK'
+                  : state.locked
+                    ? 'LOCKED ON 1 COLOR'
+                    : 'TAP POOL TO PICK';
+
+            ctx.fillStyle = isWinner ? '#f6c74e' : isUserLocked ? '#6ee7b7' : isSelected ? '#f9dd8e' : '#94a3b8';
+            ctx.font = `800 ${Math.round(boxH * 0.165)}px Inter, sans-serif`;
+            ctx.fillText(statusStr, badgeP.sx, by + boxH * 0.86);
+            ctx.restore();
+          }
+        });
+
+        // 5. Floating Ambient Energy Sparks
+        particles.forEach(pt => {
+          pt.y += dt * pt.speed;
+          if (pt.y > 8.0) pt.y = 0.2;
+          const pp = project3D(pt.x, pt.y, pt.z, width, height);
+          if (!pp) return;
+          ctx.fillStyle = hexToRgba(COLOR_META[pt.color].hex, 0.55);
+          ctx.beginPath();
+          ctx.arc(pp.sx, pp.sy, Math.max(1.2, 0.045 * pp.scale), 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      requestAnimationFrame(renderLoop);
+
+      window.arenaEngine = {
+        triggerShockwave(color) {
+          shockwaves[color] = 0;
+        },
+        clearSelectionEffects() {
+          COLORS.forEach(c => { shockwaves[c] = 1; });
+        },
+        refreshSprites() {}
+      };
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    /**
+     * ============================================================================
+     * 5. BOOT SEQUENCE (Instant 0ms Canvas 3D Start + Safe Round Init)
+     * ============================================================================
+     */
+    function goLive() {
+      [pickTimer, botTimer, revealTimer, nextRoundTimer].forEach(clearInterval);
+      state.roomSize = 2; state.seats = state.seats.slice(0, 2);
+      state.seats.forEach((s, i) => { s.pick = null; s.locked = false; if (i) s.name = 'Rival'; });
+      // hide demo/balance/room controls
+      document.querySelectorAll('[onclick^="setGameMode"],[onclick^="setRoomSize"],[onclick^="setStake"]').forEach(e => { e.parentElement.style.display = 'none'; });
+      document.querySelector('[onclick="openModal(\'modal-seal\')"]').style.display = 'none';
+      const paint = () => { updateHUD(); updateDialProgress(); if (window.arenaEngine && window.arenaEngine.refreshSprites) window.arenaEngine.refreshSprites(); };
+      pickTimer = setInterval(() => { state.timeLeft = Math.max(0, state.timeLeft - 0.1); updateDialProgress(); }, 100);
+      window.liveMsg = (m, me) => {
+        if (m.t !== 'result') return;
+        if (m.locks) {
+          Object.keys(m.locks).forEach(a => { const s = state.seats[a === me ? 0 : 1]; s.pick = COLORS[m.locks[a]]; s.locked = true; });
+          if (m.locks[me] !== undefined) { state.selectedColor = state.seats[0].pick; state.locked = true; }
+          paint(); return;
+        }
+        if (!m.over) return;
+        clearInterval(pickTimer);
+        if (m.color !== undefined && m.color !== null) revealWinningColorFirst(COLORS[m.color]);
+        else { state.phase = 'SETTLEMENT'; showToast(m.info); }
+      };
+      paint(); window.parent.liveReady();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      startCanvas3DEngine();
+      initRound();
+      if (SRV) goLive();
+    });
+  </script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Crash Duel 3D | Onyx Capital</title>
+  <style>
+    :root {
+      --bg: #0d0d11;
+      --panel: rgba(23, 23, 29, 0.9);
+      --panel-soft: rgba(35, 35, 45, 0.82);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #f8c545;
+      --gold: #e6b540;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { min-height: 100vh; background: #09090c; color: var(--text); display: flex; justify-content: center; padding: 14px; }
+    .app { width: 100%; max-width: 1120px; background: linear-gradient(180deg, #131318 0%, #0d0d11 100%); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85); display: flex; flex-direction: column; }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: rgba(19, 19, 24, 0.96); border-bottom: 1px solid var(--border); }
+    .brand-tabs { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 900; letter-spacing: 0.04em; font-size: 0.95rem; line-height: 1.15; }
+    .brand span { display: block; font-size: 0.65rem; color: var(--muted); font-weight: 600; }
+    .tab-btn { background: rgba(46, 46, 59, 0.6); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-weight: 700; font-size: 0.78rem; padding: 7px 11px; cursor: pointer; }
+    .tab-btn.active { color: var(--text); border-color: var(--blue); background: rgba(248, 197, 69, 0.16); }
+    .wallet-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; color: #fff; }
+    .deposit-btn { background: linear-gradient(135deg, #10b981, #059669); }
+    .withdraw-btn { background: linear-gradient(135deg, #ec4899, #f6cc5c); }
+    .balance-box { background: rgba(33, 33, 42, 0.92); border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; text-align: right; font-variant-numeric: tabular-nums; }
+    .balance-box .name { font-size: 0.72rem; color: var(--muted); }
+    .balance-box .amount { font-size: 0.92rem; font-weight: 800; color: #f6c74e; }
+
+    .history-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 18px; background: rgba(14, 14, 18, 0.95); border-bottom: 1px solid var(--border); overflow-x: auto; font-variant-numeric: tabular-nums; }
+    .history-chips { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .chip { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: rgba(46, 46, 59, 0.75); border: 1px solid var(--border); white-space: nowrap; }
+    .chip.high { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); background: rgba(20, 83, 45, 0.35); }
+    .chip.low { color: #f8c545; border-color: rgba(248, 197, 69, 0.3); }
+    .live-meta { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .live-meta .dot { color: var(--green); font-weight: 800; }
+
+    .stage-3d { position: relative; height: 430px; background: radial-gradient(circle at 60% 35%, #252530 0%, #0f0f13 75%); overflow: hidden; }
+    #crash-canvas { width: 100%; height: 100%; display: block; }
+    .hud-left, .hud-right { position: absolute; top: 16px; z-index: 4; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .hud-left { left: 16px; }
+    .hud-right { right: 16px; align-items: flex-end; }
+    .player-card { background: rgba(22, 22, 28, 0.82); border: 1px solid rgba(248, 197, 69, 0.35); border-radius: 12px; padding: 10px 14px; min-width: 145px; backdrop-filter: blur(8px); }
+    .player-card.rival { border-color: rgba(239, 68, 68, 0.35); text-align: right; }
+    .player-card .who { font-weight: 800; font-size: 0.88rem; }
+    .player-card .status { font-size: 0.72rem; color: var(--green); margin-top: 2px; }
+    .status-pill { background: rgba(22, 22, 28, 0.84); border: 1px solid var(--border); border-radius: 12px; padding: 9px 13px; font-variant-numeric: tabular-nums; backdrop-filter: blur(8px); }
+    .status-pill .lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .status-pill .val { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
+
+    .center-hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+    .mult-readout { font-size: clamp(3rem, 7vw, 4.7rem); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #4ade80; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85); }
+    .mult-readout.crashed { color: var(--red); }
+    .mult-readout.waiting { color: #e2e8f0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+    .mult-sub { margin-top: 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #cbd5e1; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+    .live-payout-tag { margin-top: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(33, 33, 42, 0.82); border: 1px solid rgba(74, 222, 128, 0.35); color: #4ade80; font-weight: 800; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+
+    .bottom-dock { display: grid; grid-template-columns: 1fr 310px; gap: 14px; padding: 16px 18px 18px; background: rgba(19, 19, 24, 0.97); border-top: 1px solid var(--border); }
+    .controls-panel { display: flex; flex-direction: column; gap: 14px; }
+    .bet-grid { display: grid; grid-template-columns: 1.2fr auto 1.2fr; gap: 12px; align-items: end; }
+    .field label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .bet-input { width: 100%; background: rgba(9, 9, 12, 0.9); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); font-weight: 700; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+    .btn-row { display: flex; gap: 6px; align-items: center; }
+    .mini-btn { background: rgba(46, 46, 59, 0.85); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 9px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .auto-box { display: flex; align-items: center; gap: 6px; }
+    .auto-box .bet-input { width: 92px; text-align: center; }
+    .action-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+    .primary-btn { width: 100%; padding: 14px 20px; border-radius: 12px; border: none; font-size: 1rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; cursor: pointer; background: linear-gradient(90deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25); }
+    .primary-btn.bet-mode { background: linear-gradient(90deg, #c79c38 0%, #ebba42 100%); box-shadow: 0 10px 25px rgba(199, 156, 56, 0.25); }
+    .primary-btn.crashed-mode { background: linear-gradient(90deg, #dc2626 0%, #991b1b 100%); box-shadow: none; }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .auto-toggle { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); user-select: none; cursor: pointer; }
+
+    .lobby { background: rgba(12, 12, 15, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 155px; }
+    .lobby-head { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .lobby-head .active { color: var(--green); }
+    .chat-feed { flex: 1; overflow-y: auto; max-height: 92px; font-size: 0.78rem; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input { flex: 1; background: rgba(33, 33, 42, 0.92); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; color: var(--text); font-size: 0.78rem; }
+    .chat-form button { background: rgba(248, 197, 69, 0.22); border: 1px solid rgba(248, 197, 69, 0.45); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    @media (max-width: 860px) {
+      .bet-grid { grid-template-columns: 1fr; }
+      .bottom-dock { grid-template-columns: 1fr; }
+      .hud-left, .hud-right { display: none; }
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-tabs">
+        <div class="brand">CRASH DUEL 3D <span>ROCKET · DEMO COINS</span></div>
+        <button class="tab-btn active" id="tab-crash" type="button">CRASH DUEL</button>
+        <button class="tab-btn active" id="sound-btn" type="button">SOUND: ON</button>
+      </div>
+      <div class="wallet-bar">
+        <button class="pill-btn deposit-btn" id="deposit-btn" type="button">DEPOSIT +$100</button>
+        <button class="pill-btn withdraw-btn" id="withdraw-btn" type="button">RESET $500</button>
+        <div class="balance-box">
+          <div class="name">Player_1</div>
+          <div class="amount" id="balance-display">$500.00</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="history-bar">
+      <div class="history-chips" id="history-chips"></div>
+      <div class="live-meta" id="pool-meta"><span class="dot">● DEMO</span> • ROUNDS RUN LOCALLY</div>
+    </div>
+
+    <section class="stage-3d" id="stage-3d">
+      <canvas id="crash-canvas"></canvas>
+
+      <div class="hud-left">
+        <div class="player-card">
+          <div class="who">Player_1</div>
+          <div class="status" id="p1-status">● Online</div>
+        </div>
+        <div class="status-pill" id="p1-bet-box">
+          <div class="lbl">Your Active Bet</div>
+          <div class="val" id="p1-bet-val">$0.00</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="player-card rival">
+          <div class="who">DiceMaster</div>
+          <div class="status" id="rival-status">● Online</div>
+        </div>
+        <div class="status-pill">
+          <div class="lbl">Round #</div>
+          <div class="val" id="round-num">#4821</div>
+        </div>
+      </div>
+
+      <div class="center-hud">
+        <div class="mult-readout waiting" id="mult-readout">NEXT ROUND</div>
+        <div class="mult-sub" id="mult-sub">PLACE BET BEFORE LAUNCH</div>
+        <div class="live-payout-tag" id="live-payout-tag" style="display:none;">EST. PAYOUT: +$0.00</div>
+      </div>
+    </section>
+
+    <section class="bottom-dock">
+      <div class="controls-panel">
+        <div class="bet-grid">
+          <div class="field">
+            <label for="bet-amount">Bet Amount ($)</label>
+            <input class="bet-input" id="bet-amount" type="number" min="1" step="1" value="50" />
+          </div>
+
+          <div class="field">
+            <label>Quick Multiplier</label>
+            <div class="btn-row">
+              <button class="mini-btn" id="min-btn" type="button">Min</button>
+              <button class="mini-btn" id="x2-btn" type="button">2x</button>
+              <button class="mini-btn" id="max-btn" type="button">Max</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Auto Cash Out</label>
+            <div class="auto-box">
+              <button class="mini-btn" id="auto-minus" type="button">-</button>
+              <input class="bet-input" id="auto-target" type="number" min="1.1" step="0.1" value="2.00" />
+              <button class="mini-btn" id="auto-plus" type="button">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="primary-btn bet-mode" id="main-btn" type="button">PLACE BET</button>
+          <label class="auto-toggle">
+            <input type="checkbox" id="auto-rebet" />
+            <span>AUTO BET</span>
+          </label>
+        </div>
+      </div>
+
+      <aside class="lobby">
+        <div>
+          <div class="lobby-head">
+            <span>ROUND LOG</span>
+            <span class="active">● Demo</span>
+          </div>
+          <div class="chat-feed" id="chat-feed"></div>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" type="text" placeholder="Note to self..." maxlength="90" />
+          <button type="submit">Send</button>
+        </form>
+      </aside>
+    </section>
+  </div>
+
+  <script type="module">
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    const THREE = await (async () => {
+      for (const u of ["../vendor/three-0.169.0/three.module.js", "../vendor/three-0.169.0/three.module.js"]) {
+        try { return await import(u); } catch (e) { /* try next mirror */ }
+      }
+      document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#050506;color:#f8fafc;font:700 14px system-ui,sans-serif;text-align:center;padding:24px">3D engine could not load.<br>Check your connection and reopen the game.</div>');
+      throw new Error("three.js failed to load");
+    })();
+
+    // Demo balance is shared with the other Onyx demo games.
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+    };
+    const savedBal = Number(store.get("onyx_bal", 500));
+    let lastSavedBal = null;
+
+    const state = {
+      balance: Number.isFinite(savedBal) ? savedBal : 500,
+      roundNumber: 4821,
+      phase: "WAITING", // WAITING | RUNNING | CRASHED
+      multiplier: 1.0,
+      crashPoint: 2.5,
+      elapsed: 0,
+      waitTimer: 2.4,
+      activeBet: 0,
+      queuedBet: 0,
+      cashedOutAt: null,
+      soundOn: true,
+      history: [1.24, 5.80, 1.08, 14.20, 2.11, 1.85, 3.10],
+      rivalCashedOut: null
+    };
+
+    const el = {
+      stage: document.getElementById("stage-3d"),
+      canvas: document.getElementById("crash-canvas"),
+      balanceDisplay: document.getElementById("balance-display"),
+      historyChips: document.getElementById("history-chips"),
+      p1Status: document.getElementById("p1-status"),
+      p1BetVal: document.getElementById("p1-bet-val"),
+      rivalStatus: document.getElementById("rival-status"),
+      roundNum: document.getElementById("round-num"),
+      multReadout: document.getElementById("mult-readout"),
+      multSub: document.getElementById("mult-sub"),
+      livePayoutTag: document.getElementById("live-payout-tag"),
+      betAmount: document.getElementById("bet-amount"),
+      minBtn: document.getElementById("min-btn"),
+      x2Btn: document.getElementById("x2-btn"),
+      maxBtn: document.getElementById("max-btn"),
+      autoMinus: document.getElementById("auto-minus"),
+      autoTarget: document.getElementById("auto-target"),
+      autoPlus: document.getElementById("auto-plus"),
+      mainBtn: document.getElementById("main-btn"),
+      autoRebet: document.getElementById("auto-rebet"),
+      soundBtn: document.getElementById("sound-btn"),
+      depositBtn: document.getElementById("deposit-btn"),
+      withdrawBtn: document.getElementById("withdraw-btn"),
+      chatFeed: document.getElementById("chat-feed"),
+      chatForm: document.getElementById("chat-form"),
+      chatInput: document.getElementById("chat-input")
+    };
+
+    // --- Web Audio Synth ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(freq, endFreq, dur, type = "sine", vol = 0.06, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    function sfxLaunch() { playSound(140, 480, 0.28, "sawtooth", 0.045); }
+    function sfxCashOut() {
+      playSound(587.33, null, 0.12, "triangle", 0.08, 0);
+      playSound(880, null, 0.22, "triangle", 0.08, 0.08);
+    }
+    function sfxCrash() {
+      playSound(190, 42, 0.42, "sawtooth", 0.09);
+      playSound(95, 32, 0.48, "square", 0.05, 0.03);
+    }
+
+    // --- Three.js 3D Rocket + Trajectory + Starfield ---
+    const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f0f13);
+
+    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 100);
+    camera.position.set(0, 0, 10.5);
+
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.75));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(5, 8, 7);
+    scene.add(keyLight);
+
+    const flameLight = new THREE.PointLight(0xff8c24, 5, 8);
+    scene.add(flameLight);
+
+    const starCount = 260;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 22;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      starPositions[i * 3 + 2] = -2 - Math.random() * 10;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.065, transparent: true, opacity: 0.75 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    const rocketGroup = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.72, roughness: 0.24 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.45, roughness: 0.35 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xf8c545, metalness: 0.2, roughness: 0.1, emissive: 0xc79c38, emissiveIntensity: 0.35 });
+
+    rocketGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.35, 24), hullMat));
+
+    const noseMesh = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 24), accentMat);
+    noseMesh.position.y = 1.0;
+    rocketGroup.add(noseMesh);
+
+    const cockpitMesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), glassMat);
+    cockpitMesh.position.set(0, 0.28, 0.24);
+    rocketGroup.add(cockpitMesh);
+
+    for (const side of [-1, 1]) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.52, 0.42), accentMat);
+      fin.position.set(side * 0.34, -0.45, 0);
+      fin.rotation.z = side * -0.35;
+      rocketGroup.add(fin);
+    }
+
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9e2c });
+    const flameMesh = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 16), flameMat);
+    flameMesh.position.y = -1.05;
+    flameMesh.rotation.x = Math.PI;
+    rocketGroup.add(flameMesh);
+
+    rocketGroup.position.set(-4.2, -2.2, 0);
+    rocketGroup.rotation.z = -Math.PI / 3;
+    scene.add(rocketGroup);
+
+    const maxCurvePts = 120;
+    const curvePositions = new Float32Array(maxCurvePts * 3);
+    const curveGeo = new THREE.BufferGeometry();
+    curveGeo.setAttribute("position", new THREE.BufferAttribute(curvePositions, 3));
+    const trajectoryLine = new THREE.Line(curveGeo, new THREE.LineBasicMaterial({ color: 0xf8c545 }));
+    trajectoryLine.frustumCulled = false;
+    scene.add(trajectoryLine);
+
+    function updateTrajectory(progress) {
+      const points = [];
+      const steps = Math.max(2, Math.floor(progress * maxCurvePts));
+      for (let i = 0; i <= steps; i++) {
+        const u = i / maxCurvePts;
+        points.push(new THREE.Vector3(-4.2 + u * 8.4, -2.2 + Math.pow(u, 1.45) * 4.8, 0));
+      }
+      const lastPt = points[points.length - 1];
+      const prevPt = points[Math.max(0, points.length - 2)];
+
+      rocketGroup.position.copy(lastPt);
+      rocketGroup.rotation.z = Math.atan2(lastPt.y - prevPt.y, lastPt.x - prevPt.x) - Math.PI / 2;
+      flameLight.position.set(lastPt.x, lastPt.y - 0.8, 1.2);
+
+      const posAttr = curveGeo.getAttribute("position");
+      for (let i = 0; i < maxCurvePts; i++) {
+        const pt = points[Math.min(i, points.length - 1)];
+        posAttr.setXYZ(i, pt.x, pt.y, pt.z);
+      }
+      posAttr.needsUpdate = true;
+      curveGeo.setDrawRange(0, Math.min(points.length, maxCurvePts));
+    }
+
+    function resizeStage() {
+      const w = el.stage.clientWidth;
+      const h = el.stage.clientHeight;
+      if (w < 2 || h < 2) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", resizeStage);
+    if (window.ResizeObserver) new ResizeObserver(resizeStage).observe(el.stage);
+    resizeStage();
+    updateTrajectory(0);
+
+    // --- Game (simulated rival, rounds run locally) ---
+    function fmtMoney(n) { return `$${Number(n).toFixed(2)}`; }
+
+    function addLog(author, text, color = "#cbd5e1") {
+      const line = document.createElement("div");
+      const a = document.createElement("strong");
+      a.style.color = color;
+      a.textContent = author + ":";
+      const t = document.createElement("span");
+      t.textContent = " " + text;
+      line.append(a, t);
+      el.chatFeed.appendChild(line);
+      el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+      while (el.chatFeed.children.length > 60) el.chatFeed.removeChild(el.chatFeed.firstChild);
+    }
+
+    function randUnit() {
+      try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+      catch (e) { return Math.random(); }
+    }
+
+    // Standard crash curve: P(crash >= x) = 0.99 / x, so average return is about 99%.
+    function sampleCrashPoint() {
+      const val = 0.99 / (1 - randUnit());
+      return Math.min(100, Math.max(1.0, Math.floor(val * 100) / 100));
+    }
+
+    function renderHistory() {
+      el.historyChips.innerHTML = "";
+      state.history.slice(0, 8).forEach((m) => {
+        const chip = document.createElement("span");
+        chip.className = `chip ${m >= 2 ? "high" : "low"}`;
+        chip.textContent = `${m.toFixed(2)}x`;
+        el.historyChips.appendChild(chip);
+      });
+    }
+
+    function syncUI() {
+      el.balanceDisplay.textContent = fmtMoney(state.balance);
+      if (state.balance !== lastSavedBal) { lastSavedBal = state.balance; store.set("onyx_bal", state.balance); }
+      el.roundNum.textContent = `#${state.roundNumber}`;
+      el.p1BetVal.textContent = fmtMoney(state.activeBet || state.queuedBet);
+
+      el.mainBtn.classList.remove("bet-mode", "crashed-mode");
+      el.mainBtn.disabled = false;
+
+      if (state.phase === "WAITING") {
+        el.multReadout.className = "mult-readout waiting";
+        el.multReadout.textContent = `LAUNCHING IN ${Math.max(0, state.waitTimer).toFixed(1)}s`;
+        el.multSub.textContent = state.queuedBet > 0 ? `BET QUEUED: ${fmtMoney(state.queuedBet)}` : "PLACE BET BEFORE LAUNCH";
+        el.livePayoutTag.style.display = "none";
+        el.mainBtn.classList.add("bet-mode");
+        el.mainBtn.textContent = state.queuedBet > 0 ? "BET LOCKED" : "PLACE BET";
+        if (state.queuedBet > 0) el.mainBtn.disabled = true;
+      } else if (state.phase === "RUNNING") {
+        el.multReadout.className = "mult-readout";
+        el.multReadout.textContent = `${state.multiplier.toFixed(2)}x`;
+        el.multSub.textContent = "CURRENT MULTIPLIER";
+
+        if (state.activeBet > 0 && state.cashedOutAt === null) {
+          const est = state.activeBet * state.multiplier;
+          el.livePayoutTag.style.display = "inline-block";
+          el.livePayoutTag.textContent = `CASH OUT +${fmtMoney(est)}`;
+          el.mainBtn.textContent = `CASH OUT +${fmtMoney(est)}`;
+        } else if (state.cashedOutAt !== null) {
+          el.livePayoutTag.style.display = "inline-block";
+          el.livePayoutTag.textContent = `CASHED OUT @ ${state.cashedOutAt.toFixed(2)}x`;
+          el.mainBtn.textContent = `CASHED OUT @ ${state.cashedOutAt.toFixed(2)}x`;
+          el.mainBtn.disabled = true;
+        } else {
+          el.livePayoutTag.style.display = "none";
+          el.mainBtn.textContent = "ROUND IN FLIGHT";
+          el.mainBtn.disabled = true;
+        }
+      } else {
+        el.multReadout.className = "mult-readout crashed";
+        el.multReadout.textContent = `CRASHED @ ${state.crashPoint.toFixed(2)}x`;
+        el.multSub.textContent = state.cashedOutAt !== null
+          ? `YOU CASHED @ ${state.cashedOutAt.toFixed(2)}x`
+          : state.lostBet > 0
+          ? `LOST ${fmtMoney(state.lostBet)}`
+          : "NEW ROUND STARTING SOON";
+        el.livePayoutTag.style.display = "none";
+        el.mainBtn.classList.add("crashed-mode");
+        el.mainBtn.textContent = "CRASHED";
+        el.mainBtn.disabled = true;
+      }
+    }
+
+    function cashOutPlayer(auto = false) {
+      if (state.phase !== "RUNNING" || state.activeBet <= 0 || state.cashedOutAt !== null) return;
+      state.cashedOutAt = state.multiplier;
+      const winAmt = Number((state.activeBet * state.multiplier).toFixed(2));
+      state.balance = Number((state.balance + winAmt).toFixed(2));
+      el.p1Status.textContent = `● Cashed ${state.multiplier.toFixed(2)}x`;
+      addLog("System", `Player_1 ${auto ? "auto-" : ""}cashed out @ ${state.multiplier.toFixed(2)}x (+${fmtMoney(winAmt)})`, "#4ade80");
+      sfxCashOut();
+      syncUI();
+    }
+
+    function triggerCrash() {
+      state.phase = "CRASHED";
+      state.multiplier = state.crashPoint;
+      state.history.unshift(state.crashPoint);
+      renderHistory();
+      flameMesh.visible = false;
+      sfxCrash();
+
+      state.lostBet = (state.activeBet > 0 && state.cashedOutAt === null) ? state.activeBet : 0;
+      if (state.lostBet > 0) {
+        addLog("System", `Crashed @ ${state.crashPoint.toFixed(2)}x. Player_1 lost ${fmtMoney(state.lostBet)}`, "#f87171");
+      } else {
+        addLog("System", `Round #${state.roundNumber} crashed @ ${state.crashPoint.toFixed(2)}x`, "#f3c044");
+      }
+
+      state.activeBet = 0;
+      el.p1Status.textContent = "● Online";
+      syncUI();
+
+      setTimeout(startWaitingPhase, 1700);
+    }
+
+    function startRunningPhase() {
+      state.phase = "RUNNING";
+      state.elapsed = 0;
+      state.multiplier = 1.0;
+      state.crashPoint = sampleCrashPoint();
+      state.activeBet = state.queuedBet;
+      state.queuedBet = 0;
+      state.cashedOutAt = null;
+      state.lostBet = 0;
+      state.rivalCashedOut = (1.35 + randUnit() * 2.4).toFixed(2);
+      flameMesh.visible = true;
+      el.rivalStatus.textContent = "● In Flight";
+      addLog("System", `Round #${state.roundNumber} launched!`, "#f8c545");
+      sfxLaunch();
+      syncUI();
+    }
+
+    function startWaitingPhase() {
+      state.roundNumber += 1;
+      state.phase = "WAITING";
+      state.waitTimer = 2.4;
+      state.multiplier = 1.0;
+      state.cashedOutAt = null;
+      state.rivalCashedOut = null;
+      flameMesh.visible = false;
+      updateTrajectory(0);
+      el.rivalStatus.textContent = "● Online";
+
+      if (el.autoRebet.checked && state.queuedBet === 0) {
+        const amt = Math.floor(Number(el.betAmount.value));
+        if (Number.isFinite(amt) && amt >= 1 && amt <= state.balance) {
+          state.balance -= amt;
+          state.queuedBet = amt;
+          addLog("System", `Auto-bet queued ${fmtMoney(amt)} for #${state.roundNumber}`, "#f8c545");
+        } else {
+          el.autoRebet.checked = false;
+        }
+      }
+      syncUI();
+    }
+
+    // --- Main Loop ---
+    let lastTime = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      stars.rotation.z += dt * 0.015;
+
+      if (SRV) {
+        if (state.phase === "RUNNING") { updateTrajectory(Math.min(1, Math.log(state.multiplier) / 0.28 / 5.5)); flameMesh.scale.setScalar(0.85 + Math.sin(now * 0.03) * 0.22); }
+      } else if (state.phase === "WAITING") {
+        state.waitTimer -= dt;
+        if (state.waitTimer <= 0) startRunningPhase();
+        else syncUI();
+      } else if (state.phase === "RUNNING") {
+        state.elapsed += dt;
+        state.multiplier = Number(Math.pow(Math.E, 0.28 * state.elapsed).toFixed(2));
+
+        updateTrajectory(Math.min(1, state.elapsed / 5.5));
+        flameMesh.scale.setScalar(0.85 + Math.sin(now * 0.03) * 0.22);
+
+        if (state.rivalCashedOut && state.multiplier >= Number(state.rivalCashedOut)) {
+          addLog("DiceMaster", `Cashed out @ ${state.multiplier.toFixed(2)}x!`, "#fcdc84");
+          el.rivalStatus.textContent = `● Cashed ${state.multiplier.toFixed(2)}x`;
+          state.rivalCashedOut = null;
+        }
+
+        const autoVal = Number(el.autoTarget.value);
+        if (state.activeBet > 0 && state.cashedOutAt === null && Number.isFinite(autoVal) && autoVal >= 1.05 && state.multiplier >= autoVal && state.multiplier < state.crashPoint) {
+          cashOutPlayer(true);
+        }
+
+        if (state.multiplier >= state.crashPoint) triggerCrash();
+        else syncUI();
+      }
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+
+    // --- Controls ---
+    el.mainBtn.addEventListener("click", () => {
+      if (SRV) { if (state.phase === "RUNNING" && state.cashedOutAt === null) { el.mainBtn.disabled = true; window.parent.vaultSend({ t: 'pick', value: 0 }); } return; }
+      if (state.phase === "RUNNING" && state.activeBet > 0 && state.cashedOutAt === null) {
+        cashOutPlayer(false);
+        return;
+      }
+      if (state.phase === "WAITING" && state.queuedBet === 0) {
+        const amt = Math.floor(Number(el.betAmount.value));
+        if (!Number.isFinite(amt) || amt < 1 || amt > state.balance) {
+          addLog("System", "Invalid bet amount or insufficient balance.", "#f87171");
+          return;
+        }
+        state.balance -= amt;
+        state.queuedBet = amt;
+        el.p1Status.textContent = "● Bet Ready";
+        addLog("Player_1", `Placed ${fmtMoney(amt)} for Round #${state.roundNumber}`, "#f8c545");
+        syncUI();
+      }
+    });
+
+    el.minBtn.addEventListener("click", () => { el.betAmount.value = state.balance >= 1 ? 1 : 0; });
+    el.x2Btn.addEventListener("click", () => {
+      const cur = Math.max(1, Math.floor(Number(el.betAmount.value) || 1));
+      el.betAmount.value = Math.min(Math.floor(state.balance), cur * 2);
+    });
+    el.maxBtn.addEventListener("click", () => { el.betAmount.value = Math.max(0, Math.floor(state.balance)); });
+    el.autoMinus.addEventListener("click", () => {
+      el.autoTarget.value = Math.max(1.1, Number((Number(el.autoTarget.value || 2) - 0.1).toFixed(2))).toFixed(2);
+    });
+    el.autoPlus.addEventListener("click", () => {
+      el.autoTarget.value = Math.min(20, Number((Number(el.autoTarget.value || 2) + 0.1).toFixed(2))).toFixed(2);
+    });
+    el.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      el.soundBtn.textContent = state.soundOn ? "SOUND: ON" : "SOUND: MUTED";
+      el.soundBtn.classList.toggle("active", state.soundOn);
+    });
+    el.depositBtn.addEventListener("click", () => {
+      state.balance += 100;
+      addLog("System", "Added +$100.00 demo coins", "#f8c545");
+      syncUI();
+    });
+    el.withdrawBtn.addEventListener("click", () => {
+      if (state.queuedBet > 0 || state.activeBet > 0) {
+        addLog("System", "Finish your current bet before resetting.", "#f87171");
+        return;
+      }
+      state.balance = 500;
+      addLog("System", "Balance reset to $500.00", "#fcdc84");
+      syncUI();
+    });
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = el.chatInput.value.trim();
+      if (!msg) return;
+      addLog("Player_1", msg, "#f8c545");
+      el.chatInput.value = "";
+    });
+
+    renderHistory();
+    addLog("System", "Crash Duel 3D ready (demo coins). Place a bet before launch.", "#f3c044");
+    syncUI();
+    if (SRV) {
+      const hide = id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; };
+      ['deposit-btn', 'withdraw-btn', 'history-chips', 'p1-bet-box'].forEach(hide);
+      [document.getElementById('balance-display'), el.betAmount, document.getElementById('min-btn'), el.autoRebet, el.autoTarget].forEach(e => { e.parentElement.style.display = 'none'; });
+      document.getElementById('pool-meta').textContent = '● LIVE TESTNET • SERVER DECIDES';
+      state.phase = "WAITING"; state.history = [];
+      const paint = () => {
+        syncUI();
+        el.mainBtn.disabled = state.phase !== "RUNNING" || state.cashedOutAt !== null;
+        el.mainBtn.textContent = state.cashedOutAt !== null ? 'CASHED OUT @ ' + state.cashedOutAt.toFixed(2) + 'x' : state.phase === "RUNNING" ? 'CASH OUT ' + state.multiplier.toFixed(2) + 'x' : state.phase === "CRASHED" ? 'ROUND OVER' : 'GET READY';
+      };
+      window.liveMsg = m => {
+        if (m.t === 'mult' && state.phase !== "CRASHED") {
+          if (state.phase !== "RUNNING") { state.phase = "RUNNING"; flameMesh.visible = true; el.rivalStatus.textContent = '● In Flight'; }
+          state.multiplier = Number(m.value); paint();
+        } else if (m.t === 'result' && m.cashed) {
+          state.cashedOutAt = m.cashed; el.p1Status.textContent = '● Cashed ' + m.cashed.toFixed(2) + 'x'; paint();
+        } else if (m.t === 'result' && m.over) {
+          state.phase = "CRASHED"; state.multiplier = state.crashPoint = m.crash; flameMesh.visible = false; el.rivalStatus.textContent = m.info; paint();
+        }
+      };
+      paint(); window.parent.liveReady();
+    }
+  </script>
+<script>/* How to play */
+(function(){var R=["Place your bet before launch.", "The multiplier climbs. Cash out before the crash to win your bet times the multiplier.", "If it crashes first, you lose the bet."];
+var b=document.createElement('button');b.type='button';b.textContent='?';b.setAttribute('aria-label','How to play');
+b.style.cssText='position:fixed;left:0;top:50%;z-index:2147483000;width:32px;height:40px;border:1px solid #ffd25c;border-left:0;border-radius:0 10px 10px 0;background:#18181f;color:#fff;font:700 18px sans-serif';
+var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:20px';
+var c=document.createElement('div');c.style.cssText='max-width:360px;max-height:80vh;overflow:auto;background:#18181f;color:#eee;border:1px solid #ffd25c;border-radius:14px;padding:18px;font:15px/1.5 sans-serif';
+var h=document.createElement('h3');h.textContent='How to play';h.style.cssText='margin:0 0 8px;font-size:18px';c.appendChild(h);
+R.concat('Demo coins and amounts shown here have no cash value.').forEach(function(t){var p=document.createElement('p');p.textContent=t;p.style.margin='0 0 8px';c.appendChild(p)});
+var k=document.createElement('button');k.type='button';k.textContent='Got it';k.style.cssText='width:100%;padding:10px;border:0;border-radius:10px;background:#ffd25c;color:#fff;font-weight:700';c.appendChild(k);
+o.appendChild(c);document.body.appendChild(o);document.body.appendChild(b);
+b.onclick=function(){o.style.display='flex'};k.onclick=function(){o.style.display='none'};})();</script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

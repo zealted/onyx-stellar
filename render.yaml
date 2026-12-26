@@ -1,0 +1,35 @@
+# Render blueprint for the OnyxCapital games server. In Render: New > Blueprint > pick this repo.
+# A persistent disk needs a paid instance; without WALLET_DB the server still runs (browser-held balances, no disk needed).
+services:
+  - type: web
+    name: onyx-games
+    runtime: node
+    plan: starter
+    buildCommand: npm install --omit=dev
+    startCommand: node server/game-server.js
+    healthCheckPath: /health
+    disk:
+      name: onyx-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: WALLET_DB
+        value: /var/data/wallet.db
+      - key: FEE_PCT
+        value: "5"
+      - key: ALLOWED_ORIGINS        # your site, e.g. https://onyxcapital.netlify.app (comma separated)
+        sync: false
+      - key: SUPABASE_URL           # same project your site signs in with
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: RELAYER_BASE_URL       # Stellar passkey relayer (testnet)
+        value: https://channels.openzeppelin.com/testnet
+      - key: RELAYER_API_KEY        # free testnet key: https://channels.openzeppelin.com/testnet/gen (server only!)
+        sync: false
+      - key: ANTHROPIC_API_KEY      # turns on Zeal AI (get one at console.anthropic.com). Costs money per message.
+        sync: false
+      - key: AI_MODEL               # optional: claude-sonnet-5-5 (default, best answers) or claude-haiku-5-5 (cheaper, faster)
+        value: claude-sonnet-5-5

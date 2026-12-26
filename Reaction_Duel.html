@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>REACTION DUEL — 0G Chain Skill Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #090d0c;
+      --bg-panel: rgba(14, 21, 19, 0.84);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --emerald: #22c55e;
+      --emerald-bright: #4ade80;
+      --emerald-glow: rgba(34, 197, 94, 0.45);
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: #f3f7f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient Studio Arena Background */
+    .arena-bg {
+      background:
+        radial-gradient(circle at 50% 44%, var(--arena-ambient, rgba(34, 197, 94, 0.16)) 0%, rgba(16, 26, 23, 0.45) 38%, #090d0c 78%),
+        linear-gradient(180deg, #0b100f 0%, #080b0a 100%);
+      transition: --arena-ambient 0.25s ease;
+    }
+
+    /* Brushed Metal & Frosted Glass Surfaces */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 30, 27, 0.86) 0%, rgba(12, 18, 16, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .glass-pill {
+      background: rgba(13, 20, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Primary Tactical Trigger Button */
+    .trigger-btn {
+      background: linear-gradient(180deg, rgba(22, 46, 35, 0.92) 0%, rgba(12, 26, 20, 0.96) 100%);
+      border: 1.5px solid rgba(34, 197, 94, 0.65);
+      box-shadow:
+        0 0 24px rgba(34, 197, 94, 0.25),
+        inset 0 1px 0 rgba(134, 239, 172, 0.25);
+      transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .trigger-btn:hover {
+      border-color: #4ade80;
+      box-shadow:
+        0 0 32px rgba(34, 197, 94, 0.42),
+        inset 0 1px 0 rgba(134, 239, 172, 0.35);
+    }
+
+    .trigger-btn:active, .trigger-btn.pressed {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        0 0 14px rgba(34, 197, 94, 0.35),
+        inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .trigger-btn.state-wait {
+      background: linear-gradient(180deg, rgba(55, 32, 14, 0.92) 0%, rgba(28, 16, 8, 0.96) 100%);
+      border-color: rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(253, 224, 71, 0.2);
+    }
+
+    .trigger-btn.state-go {
+      background: linear-gradient(180deg, rgba(22, 101, 52, 0.96) 0%, rgba(15, 62, 34, 0.98) 100%);
+      border-color: #4ade80;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 0.65), inset 0 1px 0 rgba(187, 247, 208, 0.45);
+    }
+
+    .trigger-btn.state-foul {
+      background: linear-gradient(180deg, rgba(69, 18, 22, 0.94) 0%, rgba(36, 10, 13, 0.98) 100%);
+      border-color: rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
+    }
+
+    /* Digital Display Readout Overlay positioned cleanly over the 3D dome bezel */
+    .dome-readout-bezel {
+      background: linear-gradient(180deg, rgba(10, 15, 14, 0.92) 0%, rgba(16, 23, 21, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.75),
+        inset 0 1px 2px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Subtle LED Pulse */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.92); }
+    }
+    .led-pulse {
+      animation: ledPulse 2s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar for Match Log if needed */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 15, 14, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+  </style>
+<link rel="stylesheet" href="assets/onyx-premium.css">
+</head>
+<body class="arena-bg min-h-screen flex flex-col justify-between selection:bg-emerald-500/30">
+
+  <!-- TOP TELEMETRY & MATCH HEADER -->
+  <header class="w-full max-w-[1380px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-2 z-20">
+    <div class="glass-card rounded-2xl px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Left: Brand LED, Title, Network Mode Toggle & Series Format -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-emerald-950/90 border border-emerald-500/40 flex items-center justify-center shadow-[0_0_14px_rgba(34,197,94,0.45)]">
+            <span id="headerLedDot" class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#4ade80] led-pulse"></span>
+          </div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white">REACTION DUEL</h1>
+        </div>
+
+        <!-- Mode Toggle Pill -->
+        <button id="modeToggleBtn" type="button" title="Switch between Demo and Live 0G Chain mode"
+          class="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide uppercase transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="modeBadgeText">LIVE MATCH · 0G CHAIN</span>
+        </button>
+
+        <!-- Format Selector (Single / Best of 3 / Best of 5) -->
+        <div class="flex items-center bg-black/40 rounded-lg p-0.5 border border-white/10" role="group" aria-label="Match Format">
+          <button type="button" data-format="1" class="format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold tracking-wider text-zinc-400 hover:text-white transition">SINGLE</button>
+          <button type="button" data-format="3" class="format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-bold tracking-wider bg-white/10 text-white shadow-sm transition">BEST OF 3</button>
+          <button type="button" data-format="5" class="format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold tracking-wider text-zinc-400 hover:text-white transition">BEST OF 5</button>
+        </div>
+      </div>
+
+      <!-- Center: Round Counter & Visual Round Track -->
+      <div class="flex flex-col items-center justify-center mx-auto sm:mx-0 order-3 sm:order-2 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-white/5">
+        <div id="roundHeaderLabel" class="text-[11px] font-bold tracking-[0.18em] text-zinc-300 uppercase mb-1">
+          ROUND 1 / 3
+        </div>
+        <div id="roundIndicators" class="flex items-center gap-2">
+          <!-- Dynamically populated round slots -->
+        </div>
+      </div>
+
+      <!-- Right: Balance, Wallet & Audio Mute -->
+      <div class="flex items-center gap-2 order-2 sm:order-3 ml-auto sm:ml-0">
+        <button id="soundToggleBtn" type="button" title="Toggle Sound Effects"
+          class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition flex items-center justify-center">
+          <svg id="soundOnIcon" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-zinc-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+
+        <div class="px-3 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-500/35 text-emerald-300 font-mono-tech font-bold text-xs sm:text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <span id="balanceDisplay">$1,240.50</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-300 font-mono-tech text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="walletBadge">0x4115...7A29</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN 3D HARDWARE ARENA & FLOATING TELEMETRY CARDS -->
+  <main class="relative flex-1 w-full max-w-[1380px] mx-auto px-3 sm:px-6 flex flex-col justify-center items-center my-1">
+    
+    <!-- Interactive 3D Hardware Stage Container -->
+    <div id="arenaStage" class="relative w-full h-[380px] sm:h-[440px] md:h-[490px] rounded-3xl overflow-hidden flex items-center justify-center">
+      
+      <!-- Three.js WebGL Photorealistic Brushed Aluminum & Smoked Glass Rig -->
+      <canvas id="hardwareCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+      <!-- Floating Player Card (Top-Left of Hardware Deck) -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 absolute top-3 left-3 sm:top-7 sm:left-8 md:left-16 z-10 pointer-events-none">
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500/25 to-zinc-900 border border-emerald-400/35 flex items-center justify-center overflow-hidden shrink-0">
+          <!-- Crisp Vector Cyber-Athlete Avatar -->
+          <svg class="w-7 h-7 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20c1.5-4 4.5-6 7-6s5.5 2 7 6" stroke-linecap="round" />
+          </svg>
+          <span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0e1513]"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs sm:text-sm font-bold text-white tracking-tight">YOU (0x4115)</span>
+          </div>
+          <div class="text-[11px] text-zinc-400 leading-tight">Player · <span id="playerWinsTag" class="text-emerald-400 font-semibold">0 Wins</span></div>
+          <div id="playerAvgDisplay" class="font-mono-tech text-xs sm:text-sm font-bold text-zinc-100 mt-0.5">245 ms avg</div>
+        </div>
+      </div>
+
+      <!-- Floating Rival Card (Top-Right of Hardware Deck) -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 absolute top-3 right-3 sm:top-7 sm:right-8 md:right-16 z-10 pointer-events-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-zinc-700/40 to-zinc-900 border border-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <rect x="4" y="6" width="16" height="12" rx="3" />
+            <circle cx="9" cy="12" r="1.5" fill="currentColor" />
+            <circle cx="15" cy="12" r="1.5" fill="currentColor" />
+            <path d="M12 2v4M8 2h8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs sm:text-sm font-bold text-white tracking-tight">DiceMaster</div>
+          <div class="text-[11px] text-zinc-400 leading-tight"><span id="rivalTypeLabel">0G Live Rival</span> · <span id="rivalWinsTag" class="text-zinc-300 font-semibold">0 Wins</span></div>
+          <div id="rivalAvgDisplay" class="font-mono-tech text-xs sm:text-sm font-bold text-zinc-100 mt-0.5">218 ms avg</div>
+        </div>
+      </div>
+
+      <!-- Center Digital Millisecond Readout Bezel (Anchored below Center 3D Dome) -->
+      <div class="dome-readout-bezel rounded-xl px-4 py-1.5 sm:px-5 sm:py-2 flex flex-col items-center justify-center absolute top-[55%] sm:top-[56%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none min-w-[146px] sm:min-w-[172px]">
+        <div id="timerReadout" class="font-mono-tech text-lg sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
+          00:000 ms
+        </div>
+        <div id="domeSubStatus" class="text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-emerald-400 mt-0.5">
+          READY!
+        </div>
+      </div>
+
+      <!-- Interactive Front-Left Hardware Puck Touch Hitbox Overlay -->
+      <button id="leftPuckHitbox" type="button" aria-label="Tap Hardware Trigger Puck"
+        class="absolute left-[11%] sm:left-[18%] md:left-[22%] bottom-[16%] sm:bottom-[15%] w-28 h-20 sm:w-36 sm:h-24 rounded-full bg-transparent cursor-pointer z-10 focus:outline-none"
+        title="Click or press SPACEBAR to trigger">
+      </button>
+
+      <!-- Status Prompt Banner & Main Action Trigger Button -->
+      <div class="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2.5 w-[92%] max-w-[440px]">
+        
+        <!-- Dynamic Phase Prompt Pill -->
+        <div id="statusPromptPill" class="glass-pill rounded-xl px-4 py-1.5 text-center w-full">
+          <span id="statusPromptText" class="text-xs sm:text-[13px] font-semibold tracking-wide text-zinc-200">
+            Ready up — press <span class="text-emerald-400 font-bold">START ROUND</span> or <span class="text-white font-bold">[SPACEBAR]</span>
+          </span>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button id="mainActionBtn" type="button"
+          class="trigger-btn w-full sm:w-auto sm:min-w-[270px] px-7 py-3 rounded-xl font-mono-tech text-sm sm:text-base font-extrabold tracking-wider uppercase text-white cursor-pointer flex items-center justify-center gap-2">
+          <span id="mainActionText">START ROUND [SPACEBAR]</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM STAKE, POT & LIVE ROUND TELEMETRY LOG -->
+  <footer class="w-full max-w-[1380px] mx-auto px-3 sm:px-6 pb-3 sm:pb-5 pt-1 z-20">
+    
+    <!-- Stake & Pot Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="glass-pill rounded-lg px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-zinc-300 flex items-center gap-2">
+          <span class="text-zinc-400">STAKE:</span>
+          <span id="activeStakeLabel" class="font-mono-tech font-bold text-white">10 CHIPS ($10.00)</span>
+        </div>
+        <!-- Stake Quick Chips -->
+        <div id="stakeChipsContainer" class="flex items-center gap-1">
+          <!-- Populated dynamically per Demo/Live mode -->
+        </div>
+      </div>
+
+      <!-- Rematch Button (Appears on Match Complete) -->
+      <button id="rematchBtn" type="button"
+        class="hidden px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(34,197,94,0.45)] transition cursor-pointer">
+        NEW MATCH · REMATCH
+      </button>
+    </div>
+
+    <!-- Bottom Log Console Box -->
+    <div class="glass-card rounded-2xl overflow-hidden">
+      <!-- Top Pot Header Row -->
+      <div class="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-sm">💰</span>
+          <span id="potDisplay" class="font-mono-tech text-xs sm:text-sm font-extrabold text-amber-300">$19.00 POT</span>
+          <span class="text-[11px] text-zinc-400">(5% fee)</span>
+        </div>
+        <div id="matchScoreSummary" class="text-[11px] sm:text-xs font-mono-tech font-semibold text-zinc-300">
+          SERIES SCORE: <span class="text-emerald-400">0</span> - <span class="text-zinc-300">0</span> (First to 2)
+        </div>
+      </div>
+
+      <!-- Round History Rows -->
+      <div id="roundHistoryList" class="divide-y divide-white/[0.05] max-h-[112px] overflow-y-auto px-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Persistent Bottom Rule Info Bar -->
+      <div class="px-4 py-2 bg-black/30 border-t border-white/[0.06] flex items-center justify-center text-center">
+        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs text-zinc-400">
+          <span class="w-4 h-4 rounded-full border border-zinc-500/60 text-zinc-300 flex items-center justify-center text-[10px] font-bold shrink-0">i</span>
+          <span>Ready up: Wait for <strong class="text-emerald-400 font-semibold">GREEN</strong> lamp, tap instantly! False start &lt; 100ms</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * REACTION DUEL — 3D HARDWARE ENGINE & PRECISION REFLEX GAME LOGIC
+     * ============================================================================
+     */
+
+    // --- 1. GAME STATE & CONFIGURATION ---
+    const STAKE_OPTIONS = {
+      live: [
+        { label: '0.05', val: 0.05, unit: '0G' },
+        { label: '0.1',  val: 0.10, unit: '0G' },
+        { label: '0.5',  val: 0.50, unit: '0G' },
+        { label: '1',    val: 1.00, unit: '0G' }
+      ],
+      demo: [
+        { label: '1',  val: 1,  unit: 'CHIPS' },
+        { label: '5',  val: 5,  unit: 'CHIPS' },
+        { label: '10', val: 10, unit: 'CHIPS' },
+        { label: '25', val: 25, unit: 'CHIPS' }
+      ]
+    };
+
+    const state = {
+      isLiveMode: true,          // Starts in LIVE MATCH · 0G CHAIN matching mockup
+      demoBalance: 1240.50,
+      liveBalance: 1240.50,
+      stakeIndex: 2,             // Default: 10 CHIPS ($10.00) or 0.5 0G
+      totalRounds: 3,            // Best of 3 default
+      currentRound: 1,
+      playerWins: 0,
+      rivalWins: 0,
+      matchActive: false,
+      stakeLocked: false,
+      phase: 'IDLE',             // 'IDLE' | 'WAITING' | 'GREEN' | 'ROUND_OVER' | 'MATCH_OVER'
+      greenTimestamp: 0,
+      waitTimeoutId: null,
+      rivalTimeoutId: null,
+      roundResults: [],          // Array of { round, playerMs, rivalMs, winner, note }
+      playerHistoryMs: [245],    // Seeded initial average matching HUD
+      rivalHistoryMs: [218],
+      soundEnabled: true,
+      puckDepressTarget: 0,      // 0 = up, 1 = depressed
+      puckDepressCurrent: 0,
+      domeColorMode: 'READY'     // 'READY' | 'WAIT' | 'GREEN' | 'FOUL'
+    };
+
+    // --- 2. WEB AUDIO API HARDWARE SOUND SYNTHESIZER ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'arm') {
+        // Tactile relay arm click
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } else if (type === 'green') {
+        // High-precision emerald reflex chime
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.09);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else if (type === 'tap') {
+        // Mechanical aluminum switch thock
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.055);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } else if (type === 'foul') {
+        // False start low buzz
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.linearRampToValueAtTime(88, now + 0.28);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      } else if (type === 'win') {
+        // Victory triad chord
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + idx * 0.06);
+          g.gain.setValueAtTime(0.14, now + idx * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.35);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now + idx * 0.06);
+          o.stop(now + idx * 0.06 + 0.36);
+        });
+      }
+    }
+
+    // --- 3. THREE.JS PHOTOREALISTIC BRUSHED ALUMINUM & SMOKED GLASS HARDWARE CONSOLE ---
+    const canvas = document.getElementById('hardwareCanvas');
+    const stage = document.getElementById('arenaStage');
+    let scene, camera, renderer;
+    let domeMesh, domeInnerCore, domeRingMat, domePointLight;
+    let leftPlungerGroup, leftPuckRingMat, leftPuckLight;
+    let consoleGroup;
+
+    // Procedural Brushed Metal Texture Generator
+    function createBrushedMetalTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1b2220';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Fine anisotropic brushed grain
+      for (let i = 0; i < 4500; i++) {
+        const y = Math.random() * 512;
+        const alpha = Math.random() * 0.07;
+        ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha * 1.4})`;
+        ctx.fillRect(0, y, 512, 1);
+      }
+
+      // Subtle concentric radial lathe rings
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 1;
+      for (let r = 20; r < 256; r += 6) {
+        ctx.beginPath();
+        ctx.arc(256, 256, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // Procedural "TAP / SPACE" Crisp Label Texture for Front-Left Plunger Cap
+    function createPlungerCapTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Deep emerald-tinted smoked glass gradient
+      const grad = ctx.createRadialGradient(256, 230, 30, 256, 256, 250);
+      grad.addColorStop(0, '#1e4635');
+      grad.addColorStop(0.7, '#0f261d');
+      grad.addColorStop(1, '#081410');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle inner rim ring
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(256, 256, 228, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crisp Typography
+      ctx.fillStyle = '#eafff3';
+      ctx.font = '800 54px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(34, 197, 94, 0.65)';
+      ctx.shadowBlur = 14;
+      ctx.fillText('TAP / SPACE', 256, 258);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // Procedural Center Calibration Ring Texture (Ticks around Center Dome)
+    function createCalibrationTrackTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 1024);
+
+      const cx = 512, cy = 512;
+      // Outer and inner etched rings
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 440, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 360, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4 Cardinal luminous ticks + 32 minor ticks
+      for (let i = 0; i < 36; i++) {
+        const angle = (i / 36) * Math.PI * 2;
+        const isCardinal = i % 9 === 0;
+        const r1 = isCardinal ? 372 : 395;
+        const r2 = 432;
+        ctx.strokeStyle = isCardinal ? '#4ade80' : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = isCardinal ? 6 : 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+        ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    function init3DHardware() {
+      scene = new THREE.Scene();
+
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+      camera.position.set(0, 6.4, 7.6);
+      camera.lookAt(0, 0.15, 0.25);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const brushedTex = createBrushedMetalTexture();
+
+      // Shared PBR Materials
+      const darkAnodizedMat = new THREE.MeshStandardMaterial({
+        color: 0x1c2422,
+        map: brushedTex,
+        roughness: 0.34,
+        metalness: 0.86
+      });
+
+      const machinedRimMat = new THREE.MeshStandardMaterial({
+        color: 0x333f3c,
+        map: brushedTex,
+        roughness: 0.24,
+        metalness: 0.92
+      });
+
+      const darkDeckMat = new THREE.MeshStandardMaterial({
+        color: 0x121217,
+        map: brushedTex,
+        roughness: 0.48,
+        metalness: 0.72
+      });
+
+      consoleGroup = new THREE.Group();
+      scene.add(consoleGroup);
+
+      // 1. Circular Machined Console Base Deck with Seam Lines
+      const deckGeo = new THREE.CylinderGeometry(5.6, 5.9, 0.35, 96);
+      const deckMesh = new THREE.Mesh(deckGeo, darkDeckMat);
+      deckMesh.position.y = -0.25;
+      consoleGroup.add(deckMesh);
+
+      // Etched Calibration Track around Center Dome
+      const trackTex = createCalibrationTrackTexture();
+      const trackPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.7, 4.7),
+        new THREE.MeshBasicMaterial({ map: trackTex, transparent: true, depthWrite: false })
+      );
+      trackPlane.rotation.x = -Math.PI / 2;
+      trackPlane.position.y = -0.065;
+      consoleGroup.add(trackPlane);
+
+      // Subtle Cross Seam Lines on Deck
+      const seamMat = new THREE.MeshBasicMaterial({ color: 0x060908 });
+      const seamX = new THREE.Mesh(new THREE.PlaneGeometry(11.1, 0.03), seamMat);
+      seamX.rotation.x = -Math.PI / 2;
+      seamX.position.y = -0.068;
+      consoleGroup.add(seamX);
+
+      const seamZ = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 11.1), seamMat);
+      seamZ.rotation.x = -Math.PI / 2;
+      seamZ.position.y = -0.068;
+      consoleGroup.add(seamZ);
+
+      // 2. CENTER SIGNAL DOME HOUSING & TRANSLUCENT HEMISPHERE
+      const centerHousingGroup = new THREE.Group();
+      consoleGroup.add(centerHousingGroup);
+
+      // Outer sloped aluminum collar
+      const collarGeo = new THREE.CylinderGeometry(1.22, 1.56, 0.46, 72);
+      const collarMesh = new THREE.Mesh(collarGeo, darkAnodizedMat);
+      collarMesh.position.y = 0.16;
+      centerHousingGroup.add(collarMesh);
+
+      // Top metallic bezel lip
+      const bezelGeo = new THREE.TorusGeometry(1.18, 0.065, 24, 72);
+      const bezelMesh = new THREE.Mesh(bezelGeo, machinedRimMat);
+      bezelMesh.rotation.x = Math.PI / 2;
+      bezelMesh.position.y = 0.39;
+      centerHousingGroup.add(bezelMesh);
+
+      // Glowing Emissive LED Ring around Dome Base
+      domeRingMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+      const domeLedRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.04, 16, 72), domeRingMat);
+      domeLedRing.rotation.x = Math.PI / 2;
+      domeLedRing.position.y = 0.41;
+      centerHousingGroup.add(domeLedRing);
+
+      // Translucent Glass Signal Dome Hemisphere
+      const domeGeo = new THREE.SphereGeometry(1.08, 64, 40, 0, Math.PI * 2, 0, Math.PI * 0.52);
+      const domeMat = new THREE.MeshPhysicalMaterial({
+        color: 0x22c55e,
+        emissive: 0x16a34a,
+        emissiveIntensity: 0.72,
+        roughness: 0.14,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.92,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08
+      });
+      domeMesh = new THREE.Mesh(domeGeo, domeMat);
+      domeMesh.position.y = 0.38;
+      centerHousingGroup.add(domeMesh);
+
+      // Bright Inner Emitter Core inside Dome
+      const coreGeo = new THREE.SphereGeometry(0.68, 32, 24);
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0.75 });
+      domeInnerCore = new THREE.Mesh(coreGeo, coreMat);
+      domeInnerCore.position.y = 0.52;
+      centerHousingGroup.add(domeInnerCore);
+
+      // Dynamic Center Point Light
+      domePointLight = new THREE.PointLight(0x22c55e, 3.2, 11);
+      domePointLight.position.set(0, 1.55, 0.2);
+      centerHousingGroup.add(domePointLight);
+
+      // 3. HELPER TO BUILD MACHINED HARDWARE PUCKS (4 SATELLITES)
+      function buildSatellitePuck(x, z, scale = 1, isInteractiveLeft = false) {
+        const puckGroup = new THREE.Group();
+        puckGroup.position.set(x, 0, z);
+        puckGroup.scale.setScalar(scale);
+
+        // Outer puck base
+        const baseMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.06, 0.24, 64),
+          darkAnodizedMat
+        );
+        baseMesh.position.y = 0.05;
+        puckGroup.add(baseMesh);
+
+        // Machined metallic upper rim
+        const rimMesh = new THREE.Mesh(
+          new THREE.TorusGeometry(0.92, 0.04, 20, 64),
+          machinedRimMat
+        );
+        rimMesh.rotation.x = Math.PI / 2;
+        rimMesh.position.y = 0.17;
+        puckGroup.add(rimMesh);
+
+        if (isInteractiveLeft) {
+          // Glowing Emerald LED Ring
+          leftPuckRingMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+          const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 16, 64), leftPuckRingMat);
+          ledRing.rotation.x = Math.PI / 2;
+          ledRing.position.y = 0.185;
+          puckGroup.add(ledRing);
+
+          // Moving Plunger Group (Depresses on Tap / Space)
+          leftPlungerGroup = new THREE.Group();
+          const plungerCyl = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.71, 0.73, 0.18, 64),
+            machinedRimMat
+          );
+          plungerCyl.position.y = 0.23;
+          leftPlungerGroup.add(plungerCyl);
+
+          const capTex = createPlungerCapTexture();
+          const capDisk = new THREE.Mesh(
+            new THREE.CircleGeometry(0.70, 64),
+            new THREE.MeshStandardMaterial({
+              map: capTex,
+              roughness: 0.2,
+              metalness: 0.3,
+              emissive: 0x14532d,
+              emissiveIntensity: 0.45
+            })
+          );
+          capDisk.rotation.x = -Math.PI / 2;
+          capDisk.position.y = 0.322;
+          leftPlungerGroup.add(capDisk);
+
+          puckGroup.add(leftPlungerGroup);
+
+          leftPuckLight = new THREE.PointLight(0x22c55e, 1.6, 5);
+          leftPuckLight.position.set(0, 0.7, 0);
+          puckGroup.add(leftPuckLight);
+        } else {
+          // Passive brushed aluminum cap
+          const passiveCap = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.72, 0.76, 0.14, 64),
+            machinedRimMat
+          );
+          passiveCap.position.y = 0.20;
+          puckGroup.add(passiveCap);
+
+          const innerDisc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.56, 0.56, 0.155, 64),
+            darkAnodizedMat
+          );
+          innerDisc.position.y = 0.205;
+          puckGroup.add(innerDisc);
+        }
+
+        consoleGroup.add(puckGroup);
+        return puckGroup;
+      }
+
+      // Position the 4 Satellite Pucks exactly matching the studio render layout
+      buildSatellitePuck(-2.85,  1.25, 1.04, true);   // Front-Left Interactive TAP / SPACE Puck
+      buildSatellitePuck( 2.85,  1.25, 1.04, false);  // Front-Right Passive Puck
+      buildSatellitePuck(-2.55, -1.65, 0.78, false);  // Rear-Left Puck (under Player Card)
+      buildSatellitePuck( 2.55, -1.65, 0.78, false);  // Rear-Right Puck (under Rival Card)
+
+      // 4. STUDIO THREE-POINT LIGHTING
+      const ambientLight = new THREE.AmbientLight(0xd1fae5, 0.55);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+      keyLight.position.set(-4, 9, 6);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x6ee7b7, 0.75);
+      rimLight.position.set(5, 6, -5);
+      scene.add(rimLight);
+    }
+
+    // Update 3D Dome Lighting & Colors based on Phase
+    function setDomeVisualState(mode) {
+      state.domeColorMode = mode;
+      if (!domeMesh) return;
+
+      const body = document.body;
+      if (mode === 'READY') {
+        domeMesh.material.color.setHex(0x22c55e);
+        domeMesh.material.emissive.setHex(0x15803d);
+        domeMesh.material.emissiveIntensity = 0.65;
+        domeInnerCore.material.color.setHex(0x86efac);
+        domeRingMat.color.setHex(0x22c55e);
+        domePointLight.color.setHex(0x22c55e);
+        domePointLight.intensity = 2.8;
+        body.style.setProperty('--arena-ambient', 'rgba(34, 197, 94, 0.16)');
+      } else if (mode === 'WAIT') {
+        domeMesh.material.color.setHex(0xf59e0b);
+        domeMesh.material.emissive.setHex(0xb45309);
+        domeMesh.material.emissiveIntensity = 0.75;
+        domeInnerCore.material.color.setHex(0xfde68a);
+        domeRingMat.color.setHex(0xf59e0b);
+        domePointLight.color.setHex(0xf59e0b);
+        domePointLight.intensity = 3.1;
+        body.style.setProperty('--arena-ambient', 'rgba(245, 158, 11, 0.16)');
+      } else if (mode === 'GREEN') {
+        domeMesh.material.color.setHex(0x4ade80);
+        domeMesh.material.emissive.setHex(0x22c55e);
+        domeMesh.material.emissiveIntensity = 1.45;
+        domeInnerCore.material.color.setHex(0xffffff);
+        domeRingMat.color.setHex(0x4ade80);
+        domePointLight.color.setHex(0x4ade80);
+        domePointLight.intensity = 5.2;
+        body.style.setProperty('--arena-ambient', 'rgba(34, 197, 94, 0.30)');
+      } else if (mode === 'FOUL') {
+        domeMesh.material.color.setHex(0xef4444);
+        domeMesh.material.emissive.setHex(0xb91c1c);
+        domeMesh.material.emissiveIntensity = 1.1;
+        domeInnerCore.material.color.setHex(0xfecaca);
+        domeRingMat.color.setHex(0xef4444);
+        domePointLight.color.setHex(0xef4444);
+        domePointLight.intensity = 4.0;
+        body.style.setProperty('--arena-ambient', 'rgba(239, 68, 68, 0.22)');
+      }
+    }
+
+    // Handle Responsive Resize for 3D Canvas
+    function onWindowResize() {
+      if (!renderer || !camera || !stage) return;
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      camera.aspect = w / h;
+      // Slightly pull camera back on narrow mobile portrait screens so all 4 pucks stay framed
+      if (w < 540) {
+        camera.position.set(0, 7.6, 9.6);
+      } else if (w < 840) {
+        camera.position.set(0, 6.9, 8.4);
+      } else {
+        camera.position.set(0, 6.4, 7.6);
+      }
+      camera.lookAt(0, 0.15, 0.25);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    // Main Render & Real-Time Millisecond Timer Loop
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      // Smooth mechanical plunger spring animation
+      state.puckDepressCurrent += (state.puckDepressTarget - state.puckDepressCurrent) * 0.32;
+      if (leftPlungerGroup) {
+        leftPlungerGroup.position.y = -state.puckDepressCurrent * 0.085;
+      }
+
+      // Live high-precision millisecond timer when lamp is GREEN
+      if (state.phase === 'GREEN') {
+        const elapsed = performance.now() - state.greenTimestamp;
+        document.getElementById('timerReadout').textContent = formatMsReadout(elapsed);
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // --- 4. GAME MECHANICS & UI UPDATES ---
+    function formatMsReadout(ms) {
+      const clamped = Math.max(0, Math.floor(ms));
+      const secs = Math.floor(clamped / 1000);
+      const millis = clamped % 1000;
+      return `${String(secs).padStart(2, '0')}:${String(millis).padStart(3, '0')} ms`;
+    }
+
+    function getCurrentStakeObj() {
+      const list = state.isLiveMode ? STAKE_OPTIONS.live : STAKE_OPTIONS.demo;
+      return list[state.stakeIndex] || list[2];
+    }
+
+    function getActiveBalance() {
+      return state.isLiveMode ? state.liveBalance : state.demoBalance;
+    }
+
+    function setActiveBalance(newVal) {
+      const rounded = Math.max(0, Math.round(newVal * 100) / 100);
+      if (state.isLiveMode) state.liveBalance = rounded;
+      else state.demoBalance = rounded;
+    }
+
+    function getCryptoRandomRange(min, max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return min + (arr[0] / 4294967295) * (max - min);
+      }
+      return min + Math.random() * (max - min);
+    }
+
+    function renderStakeChips() {
+      const container = document.getElementById('stakeChipsContainer');
+      const list = state.isLiveMode ? STAKE_OPTIONS.live : STAKE_OPTIONS.demo;
+      container.innerHTML = '';
+
+      list.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = idx === state.stakeIndex;
+        btn.className = `px-2.5 py-1 rounded-md font-mono-tech text-[11px] font-bold transition cursor-pointer ${
+          active
+            ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 shadow-[0_0_10px_rgba(34,197,94,0.2)]'
+            : 'bg-white/[0.04] text-zinc-400 border border-white/10 hover:text-white hover:bg-white/10'
+        }`;
+        btn.textContent = state.isLiveMode ? `${opt.label} 0G` : `${opt.label}`;
+        btn.disabled = state.matchActive;
+        btn.addEventListener('click', () => {
+          if (state.matchActive) return;
+          state.stakeIndex = idx;
+          playTone('arm');
+          updateHUD();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRoundIndicators() {
+      const container = document.getElementById('roundIndicators');
+      container.innerHTML = '';
+
+      for (let r = 1; r <= state.totalRounds; r++) {
+        const res = state.roundResults.find(item => item.round === r);
+        const box = document.createElement('div');
+
+        if (res) {
+          if (res.winner === 'PLAYER') {
+            box.className = 'w-5 h-5 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-300 flex items-center justify-center text-[11px] font-extrabold shadow-[0_0_8px_rgba(34,197,94,0.35)]';
+            box.innerHTML = '✓';
+          } else {
+            box.className = 'w-5 h-5 rounded bg-red-500/25 border border-red-400 text-red-300 flex items-center justify-center text-[11px] font-extrabold';
+            box.innerHTML = '✕';
+          }
+        } else if (r === state.currentRound && state.phase !== 'MATCH_OVER') {
+          box.className = 'w-5 h-5 rounded bg-emerald-500/15 border border-emerald-400/80 flex items-center justify-center';
+          box.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>';
+        } else {
+          box.className = 'w-5 h-5 rounded bg-white/[0.03] border border-white/15';
+        }
+        container.appendChild(box);
+      }
+    }
+
+    function renderRoundHistory() {
+      const listEl = document.getElementById('roundHistoryList');
+      listEl.innerHTML = '';
+
+      if (state.roundResults.length === 0) {
+        const row = document.createElement('div');
+        row.className = 'py-2.5 flex items-center justify-between text-xs text-zinc-400';
+        row.innerHTML = `
+          <span>Round 1: <span class="text-zinc-300">Waiting for signal...</span></span>
+          <span class="font-mono-tech text-[11px] text-zinc-500">STANDBY</span>
+        `;
+        listEl.appendChild(row);
+        return;
+      }
+
+      state.roundResults.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'py-2 flex items-center justify-between gap-2 text-xs';
+        const isWin = r.winner === 'PLAYER';
+        const playerText = r.playerFoul ? `FALSE START (${r.note})` : `${r.playerMs} ms`;
+        row.innerHTML = `
+          <div class="text-zinc-300">
+            <span class="font-semibold text-white">Round ${r.round}:</span>
+            You (<span class="font-mono-tech ${isWin ? 'text-emerald-300' : 'text-red-300'}">${playerText}</span>)
+            vs DiceMaster (<span class="font-mono-tech text-zinc-200">${r.rivalMs} ms</span>)
+          </div>
+          <span class="font-mono-tech text-[11px] font-extrabold tracking-wider px-2 py-0.5 rounded ${
+            isWin ? 'text-emerald-400 bg-emerald-500/10' : 'text-red-400 bg-red-500/10'
+          }">
+            ${isWin ? 'YOU WON!' : 'RIVAL WON'}
+          </span>
+        `;
+        listEl.appendChild(row);
+      });
+
+      // If match isn't over yet, show active next round line
+      if (state.phase !== 'MATCH_OVER' && state.roundResults.length < state.currentRound) {
+        const pending = document.createElement('div');
+        pending.className = 'py-2 flex items-center justify-between text-xs text-zinc-400';
+        pending.innerHTML = `
+          <span><span class="font-semibold text-zinc-200">Round ${state.currentRound}:</span> Waiting for reaction...</span>
+          <span class="font-mono-tech text-[11px] text-emerald-400/80">LIVE</span>
+        `;
+        listEl.appendChild(pending);
+      }
+
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function updateHUD() {
+      const stakeObj = getCurrentStakeObj();
+      const bal = getActiveBalance();
+      const winsNeeded = Math.ceil(state.totalRounds / 2);
+
+      // Mode & Balance
+      document.getElementById('modeBadgeText').textContent = state.isLiveMode ? 'LIVE MATCH · 0G CHAIN' : 'DEMO ARENA · TEST COINS';
+      document.getElementById('rivalTypeLabel').textContent = state.isLiveMode ? '0G Live Rival' : 'Bot Rival';
+      document.getElementById('balanceDisplay').textContent = state.isLiveMode
+        ? `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : `${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CHIPS`;
+
+      // Stake & Pot (bet * 2 minus 5% fee)
+      const potNet = Math.floor(stakeObj.val * 2 * (1 - 0.05) * 100) / 100;
+      document.getElementById('activeStakeLabel').textContent = state.isLiveMode
+        ? `${stakeObj.label} 0G ($${stakeObj.val.toFixed(2)})`
+        : `${stakeObj.label} CHIPS ($${stakeObj.val.toFixed(2)})`;
+      document.getElementById('potDisplay').textContent = `$${potNet.toFixed(2)} POT`;
+
+      // Round Header & Score
+      const displayRound = Math.min(state.currentRound, state.totalRounds);
+      document.getElementById('roundHeaderLabel').textContent = `ROUND ${displayRound} / ${state.totalRounds}`;
+      document.getElementById('playerWinsTag').textContent = `${state.playerWins} ${state.playerWins === 1 ? 'Win' : 'Wins'}`;
+      document.getElementById('rivalWinsTag').textContent = `${state.rivalWins} ${state.rivalWins === 1 ? 'Win' : 'Wins'}`;
+      document.getElementById('matchScoreSummary').innerHTML =
+        `SERIES SCORE: <span class="text-emerald-400">${state.playerWins}</span> - <span class="text-zinc-200">${state.rivalWins}</span> (First to ${winsNeeded})`;
+
+      // Averages
+      const pAvg = Math.round(state.playerHistoryMs.reduce((a, b) => a + b, 0) / state.playerHistoryMs.length);
+      const rAvg = Math.round(state.rivalHistoryMs.reduce((a, b) => a + b, 0) / state.rivalHistoryMs.length);
+      document.getElementById('playerAvgDisplay').textContent = `${pAvg} ms avg`;
+      document.getElementById('rivalAvgDisplay').textContent = `${rAvg} ms avg`;
+
+      renderStakeChips();
+      renderRoundIndicators();
+      renderRoundHistory();
+    }
+
+    function setActionButtonUI(styleClass, label, subStatus, promptHtml) {
+      const btn = document.getElementById('mainActionBtn');
+      btn.classList.remove('state-wait', 'state-go', 'state-foul');
+      if (styleClass) btn.classList.add(styleClass);
+
+      document.getElementById('mainActionText').textContent = label;
+      document.getElementById('domeSubStatus').textContent = subStatus;
+      document.getElementById('statusPromptText').innerHTML = promptHtml;
+    }
+
+    // --- 5. ROUND & MATCH FLOW CONTROLLERS ---
+    function startRound() {
+      const stakeObj = getCurrentStakeObj();
+      if (!state.stakeLocked) {
+        if (getActiveBalance() < stakeObj.val) {
+          setActionButtonUI('state-foul', 'INSUFFICIENT BALANCE', 'NO FUNDS', '<span class="text-red-400 font-bold">Insufficient balance for selected stake!</span>');
+          playTone('foul');
+          return;
+        }
+        setActiveBalance(getActiveBalance() - stakeObj.val);
+        state.stakeLocked = true;
+        state.matchActive = true;
+      }
+
+      clearTimeout(state.waitTimeoutId);
+      clearTimeout(state.rivalTimeoutId);
+
+      state.phase = 'WAITING';
+      document.getElementById('timerReadout').textContent = '00:000 ms';
+      document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-amber-400 mt-0.5';
+      setDomeVisualState('WAIT');
+      playTone('arm');
+
+      setActionButtonUI(
+        'state-wait',
+        'WAIT FOR GREEN... [HOLD]',
+        'WAIT...',
+        'WAIT... HOLD STEADY... <span class="text-amber-300 font-bold">DO NOT TAP YET!</span>'
+      );
+      updateHUD();
+
+      // Cryptographically random delay between 1600ms and 4800ms
+      const delayMs = getCryptoRandomRange(1600, 4800);
+      state.waitTimeoutId = setTimeout(() => {
+        if (state.phase !== 'WAITING') return;
+        triggerGreenSignal();
+      }, delayMs);
+    }
+
+    function triggerGreenSignal() {
+      state.phase = 'GREEN';
+      state.greenTimestamp = performance.now();
+      document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-emerald-300 mt-0.5';
+      setDomeVisualState('GREEN');
+      playTone('green');
+
+      setActionButtonUI(
+        'state-go',
+        'TAP NOW! [SPACEBAR]',
+        'GO! TAP!',
+        'WAIT... <span class="text-emerald-400 font-extrabold">GREEN! REACT NOW!</span> or <span class="text-white font-bold">GO! TAP!</span>'
+      );
+    }
+
+    function depressPuckAnimation() {
+      state.puckDepressTarget = 1;
+      const btn = document.getElementById('mainActionBtn');
+      btn.classList.add('pressed');
+      setTimeout(() => {
+        state.puckDepressTarget = 0;
+        btn.classList.remove('pressed');
+      }, 130);
+    }
+
+    function handlePlayerReaction() {
+      depressPuckAnimation();
+
+      if (state.phase === 'IDLE' || state.phase === 'ROUND_OVER') {
+        startRound();
+        return;
+      }
+
+      if (state.phase === 'MATCH_OVER') {
+        resetMatch();
+        return;
+      }
+
+      // Case 1: Tapped too early before lamp turned green -> FALSE START
+      if (state.phase === 'WAITING') {
+        clearTimeout(state.waitTimeoutId);
+        playTone('foul');
+        setDomeVisualState('FOUL');
+        document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-red-400 mt-0.5';
+        const rivalSimulated = Math.round(getCryptoRandomRange(185, 255));
+        concludeRound({
+          playerMs: 0,
+          rivalMs: rivalSimulated,
+          winner: 'RIVAL',
+          playerFoul: true,
+          note: 'EARLY TAP'
+        });
+        return;
+      }
+
+      // Case 2: Lamp is GREEN -> Calculate exact millisecond delta
+      if (state.phase === 'GREEN') {
+        const reactionMs = Math.round(performance.now() - state.greenTimestamp);
+        document.getElementById('timerReadout').textContent = formatMsReadout(reactionMs);
+
+        // Anti-cheat / human threshold check (< 100ms counts as false start)
+        if (reactionMs < 100) {
+          playTone('foul');
+          setDomeVisualState('FOUL');
+          document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-red-400 mt-0.5';
+          const rivalSimulated = Math.round(getCryptoRandomRange(185, 255));
+          concludeRound({
+            playerMs: reactionMs,
+            rivalMs: rivalSimulated,
+            winner: 'RIVAL',
+            playerFoul: true,
+            note: '< 100ms'
+          });
+          return;
+        }
+
+        // Valid human reflex! Simulate DiceMaster's competitive reaction time
+        playTone('tap');
+        const rivalMs = Math.round(getCryptoRandomRange(178, 286));
+        const playerWon = reactionMs <= rivalMs;
+
+        state.playerHistoryMs.push(reactionMs);
+        state.rivalHistoryMs.push(rivalMs);
+
+        if (playerWon) {
+          setDomeVisualState('READY');
+          document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-emerald-400 mt-0.5';
+        } else {
+          setDomeVisualState('FOUL');
+          document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-amber-400 mt-0.5';
+        }
+
+        concludeRound({
+          playerMs: reactionMs,
+          rivalMs: rivalMs,
+          winner: playerWon ? 'PLAYER' : 'RIVAL',
+          playerFoul: false,
+          note: ''
+        });
+      }
+    }
+
+    function concludeRound({ playerMs, rivalMs, winner, playerFoul, note }) {
+      state.phase = 'ROUND_OVER';
+      if (winner === 'PLAYER') state.playerWins++;
+      else state.rivalWins++;
+
+      state.roundResults.push({
+        round: state.currentRound,
+        playerMs,
+        rivalMs,
+        winner,
+        playerFoul,
+        note
+      });
+
+      const winsNeeded = Math.ceil(state.totalRounds / 2);
+      const matchFinished = state.playerWins >= winsNeeded || state.rivalWins >= winsNeeded;
+
+      if (matchFinished) {
+        state.phase = 'MATCH_OVER';
+        state.matchActive = false;
+        const stakeObj = getCurrentStakeObj();
+        const potNet = Math.floor(stakeObj.val * 2 * (1 - 0.05) * 100) / 100;
+
+        if (state.playerWins > state.rivalWins) {
+          setActiveBalance(getActiveBalance() + potNet);
+          playTone('win');
+          setDomeVisualState('GREEN');
+          setActionButtonUI(
+            'state-go',
+            'MATCH WON! PLAY AGAIN',
+            'VICTORY!',
+            `<span class="text-emerald-400 font-extrabold">MATCH VICTORY!</span> +$${potNet.toFixed(2)} credited to balance!`
+          );
+        } else {
+          setDomeVisualState('FOUL');
+          setActionButtonUI(
+            'state-foul',
+            'DEFEAT · REMATCH [SPACE]',
+            'DEFEAT',
+            playerFoul
+              ? `<span class="text-red-400 font-bold">FALSE START (${note})!</span> DiceMaster wins the match.`
+              : `<span class="text-red-400 font-bold">DiceMaster (${rivalMs} ms)</span> beat your <span class="text-white font-bold">${playerMs} ms</span>.`
+          );
+        }
+        document.getElementById('rematchBtn').classList.remove('hidden');
+      } else {
+        state.currentRound++;
+        const nextLabel = `NEXT ROUND (${state.currentRound}/${state.totalRounds}) [SPACE]`;
+        if (playerFoul) {
+          setActionButtonUI(
+            'state-foul',
+            nextLabel,
+            'FALSE START!',
+            `<span class="text-red-400 font-bold">FALSE START (${note})!</span> Point awarded to DiceMaster.`
+          );
+        } else if (winner === 'PLAYER') {
+          setActionButtonUI(
+            '',
+            nextLabel,
+            'YOU WON!',
+            `<span class="text-emerald-400 font-bold">YOU WON ROUND!</span> ${playerMs} ms vs DiceMaster ${rivalMs} ms`
+          );
+        } else {
+          setActionButtonUI(
+            'state-wait',
+            nextLabel,
+            'TOO SLOW',
+            `<span class="text-amber-300 font-bold">RIVAL FASTER!</span> Your ${playerMs} ms vs DiceMaster ${rivalMs} ms`
+          );
+        }
+      }
+
+      updateHUD();
+    }
+
+    function resetMatch() {
+      clearTimeout(state.waitTimeoutId);
+      clearTimeout(state.rivalTimeoutId);
+      state.currentRound = 1;
+      state.playerWins = 0;
+      state.rivalWins = 0;
+      state.roundResults = [];
+      state.matchActive = false;
+      state.stakeLocked = false;
+      state.phase = 'IDLE';
+
+      document.getElementById('rematchBtn').classList.add('hidden');
+      document.getElementById('timerReadout').textContent = '00:000 ms';
+      document.getElementById('domeSubStatus').className = 'text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-emerald-400 mt-0.5';
+      setDomeVisualState('READY');
+      setActionButtonUI(
+        '',
+        'START ROUND [SPACEBAR]',
+        'READY!',
+        'Ready up — press <span class="text-emerald-400 font-bold">START ROUND</span> or <span class="text-white font-bold">[SPACEBAR]</span>'
+      );
+      updateHUD();
+    }
+
+    // --- 6. EVENT BINDINGS (MOUSE, TOUCH, KEYBOARD) ---
+    document.getElementById('mainActionBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handlePlayerReaction();
+    });
+
+    document.getElementById('leftPuckHitbox').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handlePlayerReaction();
+    });
+
+    // Tapping directly on the 3D hardware rig during active rounds triggers instant reaction
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.phase === 'WAITING' || state.phase === 'GREEN') {
+        e.preventDefault();
+        handlePlayerReaction();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (e.repeat) return;
+        handlePlayerReaction();
+      }
+    });
+
+    // Format Buttons (Single, Best of 3, Best of 5)
+    document.querySelectorAll('.format-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.matchActive) return;
+        const rounds = parseInt(btn.dataset.format, 10);
+        state.totalRounds = rounds;
+        document.querySelectorAll('.format-btn').forEach(b => {
+          b.className = 'format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold tracking-wider text-zinc-400 hover:text-white transition';
+        });
+        btn.className = 'format-btn px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-bold tracking-wider bg-white/10 text-white shadow-sm transition';
+        playTone('arm');
+        resetMatch();
+      });
+    });
+
+    // Demo / Live Mode Toggle
+    document.getElementById('modeToggleBtn').addEventListener('click', () => {
+      if (state.matchActive) return;
+      state.isLiveMode = !state.isLiveMode;
+      state.stakeIndex = 2;
+      playTone('arm');
+      resetMatch();
+    });
+
+    // Sound Mute Toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+    });
+
+    // Rematch Button
+    document.getElementById('rematchBtn').addEventListener('click', () => {
+      playTone('arm');
+      resetMatch();
+    });
+
+    window.addEventListener('resize', onWindowResize);
+
+    // Initialize on Window Load
+    window.onload = function () {
+      init3DHardware();
+      onWindowResize();
+      setDomeVisualState('READY');
+      updateHUD();
+      animateLoop();
+    };
+  </script>
+<script src="assets/onyx-lang.js" defer></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

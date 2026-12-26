@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Rock Paper Scissors — Demo Cyber Arena</title>
+
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="../assets/games.css">
+
+  <!-- Three.js r128 -->
+  <script src="../vendor/three-0.128.0/three.min.js"></script>
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #252530 0%, #0d0d11 68%, #060608 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Fullscreen WebGL Canvas Container */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Curved Sci-Fi Hologram Visor Frame */
+    .holo-visor {
+      position: fixed;
+      inset: 8px;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 200, 71, 0.22);
+      box-shadow:
+        inset 0 0 60px rgba(255, 200, 71, 0.06),
+        0 0 35px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Corner HUD Brackets */
+    .holo-visor::before,
+    .holo-visor::after {
+      content: '';
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-color: rgba(255, 200, 71, 0.65);
+      border-style: solid;
+    }
+    .holo-visor::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: 26px;
+    }
+    .holo-visor::after {
+      top: -1px;
+      right: -1px;
+      border-width: 2px 2px 0 0;
+      border-top-right-radius: 26px;
+    }
+
+    /* Glassmorphism HUD Surfaces */
+    .glass-panel {
+      background: rgba(23, 23, 29, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .glass-cyan {
+      border-color: rgba(255, 200, 71, 0.38);
+      box-shadow: 0 0 24px rgba(255, 200, 71, 0.12), inset 0 0 16px rgba(255, 200, 71, 0.06);
+    }
+
+    /* Result Banner Glow Keyframes */
+    @keyframes win-glow {
+      0%, 100% {
+        text-shadow: 0 0 16px rgba(255, 200, 71, 0.85), 0 0 38px rgba(255, 200, 71, 0.55);
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 0 0 28px rgba(255, 200, 71, 1), 0 0 62px rgba(255, 200, 71, 0.9);
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes lose-glow {
+      0%, 100% {
+        text-shadow: 0 0 16px rgba(255, 42, 85, 0.85), 0 0 38px rgba(255, 42, 85, 0.55);
+      }
+      50% {
+        text-shadow: 0 0 28px rgba(255, 42, 85, 1), 0 0 60px rgba(255, 42, 85, 0.9);
+      }
+    }
+
+    @keyframes tie-flash {
+      0%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 18px rgba(243,192,68, 0.85);
+      }
+      50% {
+        opacity: 0.72;
+        text-shadow: 0 0 34px rgba(243,192,68, 1);
+      }
+    }
+
+    .anim-win {
+      animation: win-glow 1.4s infinite ease-in-out;
+      color: #e0fbff;
+    }
+
+    .anim-lose {
+      animation: lose-glow 1.4s infinite ease-in-out;
+      color: #ffe4ea;
+    }
+
+    .anim-tie {
+      animation: tie-flash 1.1s infinite ease-in-out;
+      color: #f9dd8f;
+    }
+
+    /* Tactile Cyber Action Buttons */
+    .choice-btn {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(180deg, rgba(39, 39, 50, 0.9) 0%, rgba(19, 19, 24, 0.96) 100%);
+      border: 1px solid rgba(255, 200, 71, 0.3);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.03);
+      border-color: #ffc847;
+      box-shadow: 0 14px 30px rgba(255, 200, 71, 0.28), inset 0 0 18px rgba(255, 200, 71, 0.18);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .choice-btn.selected {
+      border-color: #ffc847;
+      background: linear-gradient(180deg, rgba(255, 200, 71, 0.24) 0%, rgba(33, 33, 42, 0.96) 100%);
+      box-shadow: 0 0 30px rgba(255, 200, 71, 0.45), inset 0 0 20px rgba(255, 200, 71, 0.28);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Bet Selector Pills */
+    .bet-pill {
+      transition: all 0.18s ease;
+    }
+    .bet-pill.active {
+      background: rgba(255, 200, 71, 0.22);
+      border-color: #ffc847;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 200, 71, 0.35);
+    }
+  </style>
+<style>/* phones: keep the balance and stake buttons on screen */
+@media (max-width:480px){#eth-balance{white-space:nowrap}.bet-pill{padding-left:5px;padding-right:5px}header{flex-wrap:wrap;row-gap:6px}}
+</style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body class="antialiased selection:bg-cyan-500/30">
+
+  <!-- Full-Viewport 3D WebGL Scene -->
+  <div id="canvas-container" title="Drag to orbit camera angle"></div>
+
+  <!-- Holographic Arena Frame -->
+  <div class="holo-visor"></div>
+
+  <!-- Translucent Cybernetic HUD Overlay -->
+  <div class="relative z-10 flex flex-col justify-between w-full h-full p-3 sm:p-5 pointer-events-none">
+
+    <!-- TOP HUD ROW -->
+    <header class="flex items-start justify-between gap-2 w-full max-w-6xl mx-auto">
+
+      <!-- Top-Left: Player Profile Badge (0xGamer / 1450 XP) -->
+      <div class="glass-panel glass-cyan rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2.5 sm:gap-3 pointer-events-auto">
+        <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-400/25 to-blue-600/35 border border-cyan-400/50 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z" />
+            <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+            <circle cx="10" cy="7.5" r="0.8" fill="currentColor" />
+            <circle cx="14" cy="7.5" r="0.8" fill="currentColor" />
+          </svg>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#141419]"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-sm sm:text-base tracking-wide text-white">0xGamer</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">PRO</span>
+          </div>
+          <div class="font-mono text-xs text-cyan-300/90 flex items-center gap-2">
+            <span id="xp-display">1450 XP</span>
+            <span class="text-slate-500">•</span>
+            <span id="streak-display" class="text-emerald-400">Streak: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Center: Round Countdown Timer & Arena Status Tag -->
+      <div class="flex flex-col items-center gap-1.5">
+        <div class="glass-panel rounded-2xl px-4 py-1.5 sm:px-6 sm:py-2 border-cyan-400/35 flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          <span id="timer-display" class="font-mono font-extrabold text-base sm:text-xl tracking-widest text-white">0:15</span>
+        </div>
+        <div class="px-2.5 py-0.5 rounded-full bg-cyan-950/70 border border-cyan-400/25 backdrop-blur-md">
+          <span class="font-display text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-300">
+            DEMO ONLY
+          </span>
+        </div>
+      </div>
+
+      <!-- Top-Right: Wallet Balance, Stake Selector & Audio Mute Toggle -->
+      <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+        <div class="flex items-center gap-2">
+          <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 text-right border-indigo-400/35">
+            <div class="flex items-center justify-end gap-1.5 font-mono font-bold text-xs sm:text-sm text-white">
+              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L4.5 12.5L12 17L19.5 12.5L12 2ZM12 18.8L4.5 14.3L12 22L19.5 14.3L12 18.8Z" />
+              </svg>
+              <span id="eth-balance">0.045 DEMO</span>
+            </div>
+            <div class="font-mono text-[11px] sm:text-xs text-slate-400 flex items-center justify-end gap-1.5">
+              <span id="usd-balance" style="display:none">$128.50</span>
+              <span id="payout-toast" class="hidden font-bold"></span>
+            </div>
+          </div>
+
+          <!-- Mute Toggle Button -->
+          <button id="mute-btn" aria-label="Toggle Sound" class="glass-panel rounded-2xl p-2.5 sm:p-3 text-cyan-300 hover:text-white hover:border-cyan-400/50 transition active:scale-95">
+            <svg id="icon-sound-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Stake Bet Selector Pills -->
+        <div class="glass-panel rounded-xl p-1 flex items-center gap-1 text-[10px] sm:text-[11px] font-mono">
+          <span class="px-1.5 text-slate-400 hidden sm:inline">STAKE:</span>
+          <button data-stake="0.005" class="bet-pill active px-2 py-0.5 rounded-lg border border-transparent text-slate-300 hover:text-white">0.005</button>
+          <button data-stake="0.01" class="bet-pill px-2 py-0.5 rounded-lg border border-transparent text-slate-300 hover:text-white">0.01</button>
+          <button data-stake="0.025" class="bet-pill px-2 py-0.5 rounded-lg border border-transparent text-slate-300 hover:text-white">0.025</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CENTER-STAGE FLOATING RESULT BANNER -->
+    <main class="flex flex-col items-center justify-center my-auto text-center px-2">
+      <div id="stage-banner" class="transition-all duration-300 transform">
+        <div id="result-subtitle" class="font-mono text-xs sm:text-sm uppercase tracking-[0.32em] text-cyan-300/90 mb-1">
+          BEST OF 5 • CYBER DUEL
+        </div>
+        <h1 id="result-title" class="font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase text-white drop-shadow-[0_6px_26px_rgba(0,0,0,0.9)]">
+          CHOOSE YOUR MOVE
+        </h1>
+      </div>
+    </main>
+
+    <!-- BOTTOM PEDESTAL DISPLAY & TACTILE CONTROLS -->
+    <footer class="w-full max-w-3xl mx-auto flex flex-col gap-2.5 sm:gap-3 pointer-events-auto">
+
+      <!-- Pedestal Scoreboard Readout -->
+      <div class="glass-panel rounded-2xl px-3 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-2 relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-cyan-400 to-blue-600"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-gradient-to-b from-rose-500 to-red-700"></div>
+
+        <!-- Player Move & Score -->
+        <div class="flex items-center gap-2.5 sm:gap-4">
+          <div class="text-left">
+            <div class="font-display font-bold text-[11px] sm:text-xs tracking-widest text-cyan-400">YOU:</div>
+            <div id="player-move-label" class="font-mono font-bold text-sm sm:text-lg text-white">READY</div>
+          </div>
+          <div id="player-score-box" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center font-mono font-extrabold text-lg sm:text-2xl text-cyan-300">
+            0
+          </div>
+        </div>
+
+        <!-- Center Round Counter & Score Pips -->
+        <div class="flex flex-col items-center px-2">
+          <span id="round-counter" class="font-mono text-[11px] sm:text-xs font-bold tracking-widest text-slate-200 uppercase">
+            ROUND 1 / 5
+          </span>
+          <div id="round-pips" class="flex items-center gap-1.5 mt-1.5">
+            <span class="w-2.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span class="w-2.5 h-1.5 rounded-full bg-slate-700"></span>
+            <span class="w-2.5 h-1.5 rounded-full bg-slate-700"></span>
+            <span class="w-2.5 h-1.5 rounded-full bg-slate-700"></span>
+            <span class="w-2.5 h-1.5 rounded-full bg-slate-700"></span>
+          </div>
+          <span id="active-stake-label" class="font-mono text-[10px] text-cyan-300/80 mt-1">BET: 0.005 DEMO</span>
+        </div>
+
+        <!-- Opponent Move & Score -->
+        <div class="flex items-center gap-2.5 sm:gap-4">
+          <div id="ai-score-box" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center font-mono font-extrabold text-lg sm:text-2xl text-rose-400">
+            0
+          </div>
+          <div class="text-right">
+            <div class="font-display font-bold text-[11px] sm:text-xs tracking-widest text-rose-400">OPPONENT:</div>
+            <div id="ai-move-label" class="font-mono font-bold text-sm sm:text-lg text-white">WAITING</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Cybernetic Action Buttons (ROCK / PAPER / SCISSORS) -->
+      <div id="controls-row" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <!-- ROCK [1] -->
+        <button data-move="rock" class="choice-btn rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center gap-1 group">
+          <div class="flex items-center justify-between w-full px-1">
+            <span class="font-mono text-[10px] text-cyan-400/80">[1]</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/50 group-hover:bg-cyan-400"></span>
+          </div>
+          <svg class="w-7 h-7 sm:w-9 sm:h-9 text-cyan-300 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 10V7a2 2 0 0 1 4 0v3m0-3a2 2 0 0 1 4 0v3m0-2a2 2 0 0 1 4 0v5a6 6 0 0 1-6 6H9a5 5 0 0 1-5-5v-3a2 2 0 0 1 2-2h12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-display font-bold text-xs sm:text-base tracking-wider text-white">ROCK</span>
+        </button>
+
+        <!-- PAPER [2] -->
+        <button data-move="paper" class="choice-btn rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center gap-1 group">
+          <div class="flex items-center justify-between w-full px-1">
+            <span class="font-mono text-[10px] text-cyan-400/80">[2]</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/50 group-hover:bg-cyan-400"></span>
+          </div>
+          <svg class="w-7 h-7 sm:w-9 sm:h-9 text-cyan-300 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4m0-5a2 2 0 0 0-4 0v5m0-4a2 2 0 0 0-4 0v7a6 6 0 0 0 12 0v-4a2 2 0 0 0-2-2z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-display font-bold text-xs sm:text-base tracking-wider text-white">PAPER</span>
+        </button>
+
+        <!-- SCISSORS [3] -->
+        <button data-move="scissors" class="choice-btn rounded-2xl p-2.5 sm:p-4 flex flex-col items-center justify-center gap-1 group">
+          <div class="flex items-center justify-between w-full px-1">
+            <span class="font-mono text-[10px] text-cyan-400/80">[3]</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/50 group-hover:bg-cyan-400"></span>
+          </div>
+          <svg class="w-7 h-7 sm:w-9 sm:h-9 text-cyan-300 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 12L6 4m9 8l3-8M7 13a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0v-4z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-display font-bold text-xs sm:text-base tracking-wider text-white">SCISSORS</span>
+        </button>
+      </div>
+
+      <!-- Rematch Button (Appears when Best-of-5 concludes) -->
+      <div id="rematch-row" class="hidden">
+        <button id="rematch-btn" class="w-full py-3.5 sm:py-4 rounded-2xl font-display font-bold text-base sm:text-lg tracking-widest uppercase text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-300 to-cyan-400 hover:brightness-110 shadow-[0_0_32px_rgba(255,200,71,0.55)] transition active:scale-[0.99]">
+          PLAY AGAIN / NEXT MATCH
+        </button>
+      </div>
+
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. SYNTHESIZED WEB AUDIO API SOUND ENGINE (Zero External Audio Dependencies)
+     * ============================================================================
+     */
+    class CyberAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, type, duration, gainPeak = 0.14, endFreq = null) {
+        if (this.muted) return;
+        this.unlock();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playTick() {
+        this.playTone(780, 'sine', 0.05, 0.05, 620);
+      }
+
+      playSelect() {
+        this.playTone(520, 'sine', 0.09, 0.14, 920);
+      }
+
+      playServoPump(beatIndex) {
+        // Mechanical servo whoosh + low impact thud on each fist pump
+        const pitch = 175 + beatIndex * 50;
+        this.playTone(pitch, 'triangle', 0.16, 0.18, pitch * 0.65);
+        this.playTone(95, 'sine', 0.14, 0.22, 48);
+      }
+
+      playShootImpact() {
+        // Dramatic snap + sub impact when hands lock into pose
+        this.playTone(240, 'sawtooth', 0.24, 0.16, 680);
+        this.playTone(110, 'sine', 0.3, 0.26, 38);
+      }
+
+      playVictoryChime() {
+        const chord = [523.25, 659.25, 783.99, 1046.50];
+        chord.forEach((freq, idx) => {
+          setTimeout(() => this.playTone(freq, 'triangle', 0.32, 0.16), idx * 80);
+        });
+      }
+
+      playDefeatTone() {
+        this.playTone(220, 'sawtooth', 0.35, 0.15, 115);
+        setTimeout(() => this.playTone(160, 'sawtooth', 0.45, 0.15, 78), 170);
+      }
+
+      playTieChime() {
+        this.playTone(440, 'sine', 0.15, 0.13);
+        setTimeout(() => this.playTone(440, 'sine', 0.22, 0.13), 140);
+      }
+    }
+
+    const sfx = new CyberAudioEngine();
+
+    /**
+     * ============================================================================
+     * 2. THREE.JS FULL-VIEWPORT 3D ARENA, GRID FLOOR & HEXAGONAL DUEL PEDESTAL
+     * ============================================================================
+     */
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0d0d11, 0.038);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2.35, 9.6);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    container.appendChild(renderer.domElement);
+
+    // Arena Lighting Rig
+    const ambientLight = new THREE.AmbientLight(0x2e2e3b, 1.35);
+    scene.add(ambientLight);
+
+    const overheadKey = new THREE.DirectionalLight(0xe2e8f0, 1.45);
+    overheadKey.position.set(0, 9, 5);
+    scene.add(overheadKey);
+
+    const playerCyanLight = new THREE.PointLight(0xffc847, 3.6, 18);
+    playerCyanLight.position.set(-4.4, 2.0, 3.4);
+    scene.add(playerCyanLight);
+
+    const aiCrimsonLight = new THREE.PointLight(0xff2a55, 3.6, 18);
+    aiCrimsonLight.position.set(4.4, 2.0, 3.4);
+    scene.add(aiCrimsonLight);
+
+    const clashFlashLight = new THREE.PointLight(0xffffff, 0, 12);
+    clashFlashLight.position.set(0, 0.7, 0.6);
+    scene.add(clashFlashLight);
+
+    // Arena Floor & Subtle Cyber Grid
+    const arenaGroup = new THREE.Group();
+    arenaGroup.position.set(0, -1.65, 0);
+    scene.add(arenaGroup);
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(22, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0x111116,
+        metalness: 0.85,
+        roughness: 0.25
+      })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -0.36;
+    arenaGroup.add(floorMesh);
+
+    const gridHelper = new THREE.GridHelper(32, 32, 0xffc847, 0x353544);
+    gridHelper.position.y = -0.35;
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.24;
+    arenaGroup.add(gridHelper);
+
+    // Concentric Holographic Arena Rings
+    const outerRing = new THREE.Mesh(
+      new THREE.RingGeometry(4.5, 4.58, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffc847, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+    );
+    outerRing.rotation.x = -Math.PI / 2;
+    outerRing.position.y = -0.34;
+    arenaGroup.add(outerRing);
+
+    // Hexagonal Duel Pedestal
+    const pedestalBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.65, 3.15, 0.56, 6),
+      new THREE.MeshStandardMaterial({
+        color: 0x21212a,
+        metalness: 0.82,
+        roughness: 0.26
+      })
+    );
+    pedestalBase.rotation.y = Math.PI / 6;
+    arenaGroup.add(pedestalBase);
+
+    // Pedestal Rim Trim
+    const pedestalRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.68, 2.68, 0.05, 6),
+      new THREE.MeshBasicMaterial({ color: 0xf8c545, transparent: true, opacity: 0.45 })
+    );
+    pedestalRim.rotation.y = Math.PI / 6;
+    pedestalRim.position.y = 0.26;
+    arenaGroup.add(pedestalRim);
+
+    // Left (Cyan) & Right (Crimson) Hex Duel Pads
+    const padGeo = new THREE.CylinderGeometry(0.88, 0.94, 0.06, 6);
+    const leftPad = new THREE.Mesh(
+      padGeo,
+      new THREE.MeshBasicMaterial({ color: 0xffc847, transparent: true, opacity: 0.48 })
+    );
+    leftPad.position.set(-1.15, 0.29, 0);
+    arenaGroup.add(leftPad);
+
+    const rightPad = new THREE.Mesh(
+      padGeo,
+      new THREE.MeshBasicMaterial({ color: 0xff2a55, transparent: true, opacity: 0.48 })
+    );
+    rightPad.position.set(1.15, 0.29, 0);
+    arenaGroup.add(rightPad);
+
+    // Center Divider Plasma Line
+    const dividerBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.08, 2.2),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+    );
+    dividerBeam.position.set(0, 0.3, 0);
+    arenaGroup.add(dividerBeam);
+
+    // Expanding Pedestal Shockwave Ring (Triggered on Reveal)
+    const shockwaveRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.3, 0.52, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0xffc847,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0
+      })
+    );
+    shockwaveRing.rotation.x = -Math.PI / 2;
+    shockwaveRing.position.set(0, 0.33, 0);
+    arenaGroup.add(shockwaveRing);
+    let shockwaveProgress = 0;
+
+    function triggerShockwave(hexColor) {
+      shockwaveRing.material.color.setHex(hexColor);
+      shockwaveRing.scale.set(1, 1, 1);
+      shockwaveRing.material.opacity = 0.95;
+      shockwaveProgress = 0.01;
+    }
+
+    /**
+     * ============================================================================
+     * 3. ARTICULATED 3D CYBERNETIC MECHANICAL HANDS (Left Cyan vs Right Crimson)
+     * ============================================================================
+     */
+    function createCyberneticHand(isPlayer) {
+      const emissiveHex = isPlayer ? 0xffc847 : 0xff2a55;
+      const sideSign = isPlayer ? 1 : -1;
+
+      const root = new THREE.Group();
+
+      // Metallic Armor & Dark Slate Mechanical Materials
+      const armorPlateMat = new THREE.MeshStandardMaterial({
+        color: 0xdbeafe,
+        metalness: 0.84,
+        roughness: 0.2
+      });
+
+      const darkSlateMat = new THREE.MeshStandardMaterial({
+        color: 0x2e2e3b,
+        metalness: 0.78,
+        roughness: 0.38
+      });
+
+      const neonEmissiveMat = new THREE.MeshBasicMaterial({
+        color: emissiveHex
+      });
+
+      // Forearm & Mechanical Wrist Assembly
+      const forearmGroup = new THREE.Group();
+      root.add(forearmGroup);
+
+      const forearmShell = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.58, 2.4, 16), armorPlateMat);
+      forearmShell.rotation.z = Math.PI / 2;
+      forearmShell.position.x = -1.9;
+      forearmGroup.add(forearmShell);
+
+      // Dual Neon Energy Conduits along Forearm
+      const conduitGeo = new THREE.BoxGeometry(1.95, 0.06, 0.06);
+      const conduitFront = new THREE.Mesh(conduitGeo, neonEmissiveMat);
+      conduitFront.position.set(-1.82, 0.18, 0.46);
+      forearmGroup.add(conduitFront);
+
+      const conduitBack = new THREE.Mesh(conduitGeo, neonEmissiveMat);
+      conduitBack.position.set(-1.82, 0.18, -0.46);
+      forearmGroup.add(conduitBack);
+
+      // Articulated Wrist Piston Collar
+      const wristCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.36, 16), darkSlateMat);
+      wristCollar.rotation.z = Math.PI / 2;
+      wristCollar.position.x = -0.62;
+      forearmGroup.add(wristCollar);
+
+      const wristHalo = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.032, 12, 32), neonEmissiveMat);
+      wristHalo.rotation.y = Math.PI / 2;
+      wristHalo.position.x = -0.62;
+      forearmGroup.add(wristHalo);
+
+      // Palm Chassis Group
+      const palmGroup = new THREE.Group();
+      palmGroup.position.x = -0.15;
+      root.add(palmGroup);
+
+      const palmArmor = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.44, 1.18), armorPlateMat);
+      palmArmor.position.x = 0.25;
+      palmGroup.add(palmArmor);
+
+      const palmInnerCore = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.48, 0.66), darkSlateMat);
+      palmInnerCore.position.x = 0.22;
+      palmGroup.add(palmInnerCore);
+
+      // Dorsal Glowing Reactor Core
+      const dorsalReactor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.5, 16), neonEmissiveMat);
+      dorsalReactor.position.set(0.24, 0.02, 0);
+      palmGroup.add(dorsalReactor);
+
+      // Builder for 3-Segment Articulated Mechanical Fingers
+      function buildArticulatedFinger(zOffset, lengthScale, isThumb = false) {
+        const basePivot = new THREE.Group();
+        if (isThumb) {
+          basePivot.position.set(0.12, -0.12, 0.64 * sideSign);
+          basePivot.rotation.y = -0.42 * sideSign;
+        } else {
+          basePivot.position.set(0.76, 0.05, zOffset);
+        }
+        palmGroup.add(basePivot);
+
+        // Knuckle Servo Joint
+        const knuckleJoint = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), darkSlateMat);
+        basePivot.add(knuckleJoint);
+
+        // Proximal Segment
+        const len1 = 0.44 * lengthScale;
+        const seg1 = new THREE.Mesh(new THREE.BoxGeometry(len1, 0.19, 0.2), armorPlateMat);
+        seg1.position.x = len1 / 2;
+        basePivot.add(seg1);
+
+        const glowStrip = new THREE.Mesh(new THREE.BoxGeometry(len1 * 0.72, 0.21, 0.05), neonEmissiveMat);
+        glowStrip.position.x = len1 / 2;
+        basePivot.add(glowStrip);
+
+        // Middle Pivot
+        const midPivot = new THREE.Group();
+        midPivot.position.x = len1;
+        basePivot.add(midPivot);
+
+        const midJoint = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 12), darkSlateMat);
+        midPivot.add(midJoint);
+
+        // Middle Segment
+        const len2 = 0.36 * lengthScale;
+        const seg2 = new THREE.Mesh(new THREE.BoxGeometry(len2, 0.17, 0.18), armorPlateMat);
+        seg2.position.x = len2 / 2;
+        midPivot.add(seg2);
+
+        // Distal Tip Pivot
+        const tipPivot = new THREE.Group();
+        tipPivot.position.x = len2;
+        midPivot.add(tipPivot);
+
+        const len3 = 0.28 * lengthScale;
+        const seg3 = new THREE.Mesh(new THREE.BoxGeometry(len3, 0.15, 0.16), armorPlateMat);
+        seg3.position.x = len3 / 2;
+        tipPivot.add(seg3);
+
+        return { basePivot, midPivot, tipPivot };
+      }
+
+      // 4 Fingers + Thumb
+      const index = buildArticulatedFinger(0.42 * sideSign, 1.02);
+      const middle = buildArticulatedFinger(0.14 * sideSign, 1.12);
+      const ring = buildArticulatedFinger(-0.14 * sideSign, 1.0);
+      const pinky = buildArticulatedFinger(-0.42 * sideSign, 0.84);
+      const thumb = buildArticulatedFinger(0, 0.88, true);
+
+      // Face Opponent Hand Leftward
+      if (!isPlayer) {
+        root.rotation.y = Math.PI;
+      }
+
+      // Spring/Lerp Target Curl State
+      const poseState = {
+        indexCurl: 1.48,
+        middleCurl: 1.48,
+        ringCurl: 1.48,
+        pinkyCurl: 1.48,
+        thumbCurl: 1.25,
+        vSpread: 0,
+        wristRoll: 0
+      };
+
+      function setPose(move) {
+        if (move === 'rock') {
+          // All fingers tightly curled into fist, thumb tucked over
+          poseState.indexCurl = 1.48;
+          poseState.middleCurl = 1.48;
+          poseState.ringCurl = 1.48;
+          poseState.pinkyCurl = 1.48;
+          poseState.thumbCurl = 1.28;
+          poseState.vSpread = 0;
+          poseState.wristRoll = 0.14 * sideSign;
+        } else if (move === 'paper') {
+          // All fingers and thumb extended straight and slightly fanned
+          poseState.indexCurl = 0.05;
+          poseState.middleCurl = 0.04;
+          poseState.ringCurl = 0.06;
+          poseState.pinkyCurl = 0.09;
+          poseState.thumbCurl = 0.12;
+          poseState.vSpread = 0.12;
+          poseState.wristRoll = -0.36 * sideSign;
+        } else if (move === 'scissors') {
+          // Index & middle extended in V-shape, ring & pinky curled, thumb tucked
+          poseState.indexCurl = 0.05;
+          poseState.middleCurl = 0.05;
+          poseState.ringCurl = 1.48;
+          poseState.pinkyCurl = 1.48;
+          poseState.thumbCurl = 1.28;
+          poseState.vSpread = 0.24;
+          poseState.wristRoll = 0.05 * sideSign;
+        }
+      }
+
+      function update(dt) {
+        const speed = Math.min(1, dt * 15);
+
+        const lerpFinger = (finger, curl, spreadAngle = 0) => {
+          finger.basePivot.rotation.z = THREE.MathUtils.lerp(
+            finger.basePivot.rotation.z,
+            -curl * 0.85,
+            speed
+          );
+          finger.midPivot.rotation.z = THREE.MathUtils.lerp(
+            finger.midPivot.rotation.z,
+            -curl * 0.95,
+            speed
+          );
+          finger.tipPivot.rotation.z = THREE.MathUtils.lerp(
+            finger.tipPivot.rotation.z,
+            -curl * 0.75,
+            speed
+          );
+          finger.basePivot.rotation.y = THREE.MathUtils.lerp(
+            finger.basePivot.rotation.y,
+            spreadAngle,
+            speed
+          );
+        };
+
+        lerpFinger(index, poseState.indexCurl, poseState.vSpread * sideSign);
+        lerpFinger(middle, poseState.middleCurl, -poseState.vSpread * 0.72 * sideSign);
+        lerpFinger(ring, poseState.ringCurl, -poseState.vSpread * 0.35 * sideSign);
+        lerpFinger(pinky, poseState.pinkyCurl, -poseState.vSpread * 0.65 * sideSign);
+
+        thumb.basePivot.rotation.z = THREE.MathUtils.lerp(
+          thumb.basePivot.rotation.z,
+          -poseState.thumbCurl * 0.65,
+          speed
+        );
+        thumb.midPivot.rotation.z = THREE.MathUtils.lerp(
+          thumb.midPivot.rotation.z,
+          -poseState.thumbCurl * 0.78,
+          speed
+        );
+
+        palmGroup.rotation.x = THREE.MathUtils.lerp(palmGroup.rotation.x, poseState.wristRoll, speed);
+      }
+
+      setPose('rock');
+      return { root, setPose, update };
+    }
+
+    const playerHand = createCyberneticHand(true);
+    playerHand.root.position.set(-2.35, 0.35, 0);
+    scene.add(playerHand.root);
+
+    const aiHand = createCyberneticHand(false);
+    aiHand.root.position.set(2.35, 0.35, 0);
+    scene.add(aiHand.root);
+
+    /**
+     * ============================================================================
+     * 4. AMBIENT ARENA DUST & DRAMATIC CLASH PARTICLE BURST SYSTEM
+     * ============================================================================
+     */
+    // Floating Ambient Cyber Dust
+    const ambientCount = 75;
+    const ambientGeo = new THREE.BufferGeometry();
+    const ambientPos = new Float32Array(ambientCount * 3);
+    for (let i = 0; i < ambientCount; i++) {
+      ambientPos[i * 3] = (Math.random() - 0.5) * 16;
+      ambientPos[i * 3 + 1] = (Math.random() - 0.2) * 7;
+      ambientPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+    }
+    ambientGeo.setAttribute('position', new THREE.BufferAttribute(ambientPos, 3));
+    const ambientParticles = new THREE.Points(
+      ambientGeo,
+      new THREE.PointsMaterial({
+        color: 0xf8c545,
+        size: 0.065,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    scene.add(ambientParticles);
+
+    // Reveal Clash Burst Particles
+    const burstCount = 100;
+    const burstGeo = new THREE.BufferGeometry();
+    const burstPos = new Float32Array(burstCount * 3);
+    const burstCol = new Float32Array(burstCount * 3);
+    const burstVel = [];
+
+    for (let i = 0; i < burstCount; i++) {
+      burstPos[i * 3 + 1] = -25;
+      burstVel.push({ vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+
+    burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
+    burstGeo.setAttribute('color', new THREE.BufferAttribute(burstCol, 3));
+
+    const burstSystem = new THREE.Points(
+      burstGeo,
+      new THREE.PointsMaterial({
+        size: 0.15,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    scene.add(burstSystem);
+
+    function triggerBurst(hexColor) {
+      const c = new THREE.Color(hexColor);
+      clashFlashLight.color.copy(c);
+      clashFlashLight.intensity = 6.0;
+
+      for (let i = 0; i < burstCount; i++) {
+        burstPos[i * 3] = (Math.random() - 0.5) * 0.4;
+        burstPos[i * 3 + 1] = 0.25 + (Math.random() - 0.5) * 0.3;
+        burstPos[i * 3 + 2] = (Math.random() - 0.5) * 0.4;
+
+        const speed = 2.4 + Math.random() * 4.8;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI;
+
+        burstVel[i] = {
+          vx: Math.sin(phi) * Math.cos(theta) * speed,
+          vy: Math.abs(Math.cos(phi)) * speed * 1.15 + 0.9,
+          vz: Math.sin(phi) * Math.sin(theta) * speed,
+          life: 0.75 + Math.random() * 0.5
+        };
+
+        burstCol[i * 3] = c.r;
+        burstCol[i * 3 + 1] = c.g;
+        burstCol[i * 3 + 2] = c.b;
+      }
+      burstGeo.attributes.position.needsUpdate = true;
+      burstGeo.attributes.color.needsUpdate = true;
+    }
+
+    /**
+     * ============================================================================
+     * 5. INTERACTIVE CAMERA PARALLAX & SUBTLE ORBIT DRAG
+     * ============================================================================
+     */
+    let isOrbitDragging = false;
+    let lastPointer = { x: 0, y: 0 };
+    let targetAngleX = 0;
+    let targetAngleY = 0;
+
+    container.addEventListener('pointerdown', (e) => {
+      isOrbitDragging = true;
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isOrbitDragging) {
+        targetAngleX = (e.clientX / window.innerWidth - 0.5) * 0.32;
+        targetAngleY = (e.clientY / window.innerHeight - 0.5) * 0.18;
+        return;
+      }
+      const dx = e.clientX - lastPointer.x;
+      const dy = e.clientY - lastPointer.y;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      targetAngleX = THREE.MathUtils.clamp(targetAngleX + dx * 0.006, -0.8, 0.8);
+      targetAngleY = THREE.MathUtils.clamp(targetAngleY + dy * 0.005, -0.35, 0.55);
+    });
+
+    window.addEventListener('pointerup', () => {
+      isOrbitDragging = false;
+    });
+
+    /**
+     * ============================================================================
+     * 6. BEST-OF-5 PLAY-TO-EARN GAMEPLAY & HUD STATE MACHINE
+     * ============================================================================
+     */
+    const MOVES = ['rock', 'paper', 'scissors'];
+    const ETH_USD_PRICE = 2855.56;
+
+    const state = {
+      round: 1,
+      maxRounds: 5,
+      playerScore: 0,
+      aiScore: 0,
+      history: [],
+      phase: 'idle', // 'idle' | 'pumping' | 'result' | 'match_over'
+      pumpAnim: 0,
+      ethBalance: 0.045,
+      stakeEth: 0.005,
+      xp: 1450,
+      streak: 0,
+      timer: 15
+    };
+
+    // Cached HUD References
+    const elTimer = document.getElementById('timer-display');
+    const elXp = document.getElementById('xp-display');
+    const elStreak = document.getElementById('streak-display');
+    const elEth = document.getElementById('eth-balance');
+    const elUsd = document.getElementById('usd-balance');
+    const elPayoutToast = document.getElementById('payout-toast');
+    const elResultSubtitle = document.getElementById('result-subtitle');
+    const elResultTitle = document.getElementById('result-title');
+    const elPlayerMove = document.getElementById('player-move-label');
+    const elAiMove = document.getElementById('ai-move-label');
+    const elPlayerScore = document.getElementById('player-score-box');
+    const elAiScore = document.getElementById('ai-score-box');
+    const elRoundCounter = document.getElementById('round-counter');
+    const elRoundPips = document.getElementById('round-pips');
+    const elActiveStake = document.getElementById('active-stake-label');
+    const elControlsRow = document.getElementById('controls-row');
+    const elRematchRow = document.getElementById('rematch-row');
+    const choiceBtns = document.querySelectorAll('.choice-btn');
+    const betPills = document.querySelectorAll('.bet-pill');
+
+    // Stake Selector Logic
+    betPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        if (state.phase === 'pumping') return;
+        sfx.playSelect();
+        betPills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        state.stakeEth = parseFloat(pill.dataset.stake);
+        elActiveStake.textContent = `BET: ${state.stakeEth} DEMO`;
+      });
+    });
+
+    // 1-Second Round Countdown Timer (Auto-picks if time expires)
+    setInterval(() => {
+      if (state.phase === 'idle' || state.phase === 'result') {
+        state.timer--;
+        if (state.timer <= 3 && state.timer > 0) {
+          sfx.playTick();
+        }
+        if (state.timer <= 0) {
+          if (SRV) { state.timer = 0; return; }
+          state.timer = 15;
+          const randomMove = MOVES[Math.floor(Math.random() * MOVES.length)];
+          executeRound(randomMove);
+          return;
+        }
+        const formatted = state.timer < 10 ? `0${state.timer}` : `${state.timer}`;
+        elTimer.textContent = `0:${formatted}`;
+      }
+    }, 1000);
+
+    function syncWalletAndProfileUI(ethDelta = 0) {
+      state.ethBalance = Math.max(0, +(state.ethBalance + ethDelta).toFixed(4));
+      const usdValue = (state.ethBalance * ETH_USD_PRICE).toFixed(2);
+      elEth.textContent = `${state.ethBalance.toFixed(3)} DEMO`;
+      elUsd.textContent = `$${usdValue}`;
+      elXp.textContent = `${state.xp} XP`;
+      elStreak.textContent = `Streak: ${state.streak}`;
+
+      if (ethDelta !== 0) {
+        elPayoutToast.textContent = ethDelta > 0 ? `+${ethDelta.toFixed(3)}` : `${ethDelta.toFixed(3)}`;
+        elPayoutToast.className = `font-bold ${ethDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        elPayoutToast.classList.remove('hidden');
+        setTimeout(() => elPayoutToast.classList.add('hidden'), 1800);
+      }
+    }
+
+    function syncScoreboardUI() {
+      elPlayerScore.textContent = state.playerScore;
+      elAiScore.textContent = state.aiScore;
+      elRoundCounter.textContent = `ROUND ${Math.min(state.round, state.maxRounds)} / ${state.maxRounds}`;
+
+      const pips = elRoundPips.children;
+      for (let i = 0; i < state.maxRounds; i++) {
+        const outcome = state.history[i];
+        if (outcome === 'win') {
+          pips[i].className = 'w-2.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#ffc847]';
+        } else if (outcome === 'lose') {
+          pips[i].className = 'w-2.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_8px_#ff2a55]';
+        } else if (outcome === 'tie') {
+          pips[i].className = 'w-2.5 h-1.5 rounded-full bg-amber-400';
+        } else if (i === state.round - 1 && state.phase !== 'match_over') {
+          pips[i].className = 'w-2.5 h-1.5 rounded-full bg-white animate-pulse';
+        } else {
+          pips[i].className = 'w-2.5 h-1.5 rounded-full bg-slate-700';
+        }
+      }
+    }
+
+    function getOutcome(player, ai) {
+      if (player === ai) return 'tie';
+      if (
+        (player === 'rock' && ai === 'scissors') ||
+        (player === 'paper' && ai === 'rock') ||
+        (player === 'scissors' && ai === 'paper')
+      ) {
+        return 'win';
+      }
+      return 'lose';
+    }
+
+    function setMoveButtonsDisabled(disabled) {
+      choiceBtns.forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    }
+
+    function executeRound(playerMove) {
+      if (state.phase === 'pumping' || state.phase === 'match_over') return;
+      if (SRV) return livePick(playerMove);
+
+      sfx.playSelect();
+      state.phase = 'pumping';
+      state.timer = 15;
+      elTimer.textContent = '0:15';
+      setMoveButtonsDisabled(true);
+
+      choiceBtns.forEach((btn) => {
+        btn.classList.toggle('selected', btn.dataset.move === playerMove);
+      });
+
+      // Reset both 3D hands to closed fist for the rhythmic 3-beat pump
+      playerHand.setPose('rock');
+      aiHand.setPose('rock');
+      elPlayerMove.textContent = playerMove.toUpperCase();
+      elAiMove.textContent = 'LOCKED';
+
+      elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase text-white';
+
+      const aiMove = MOVES[Math.floor(Math.random() * MOVES.length)];
+      const beats = [
+        { sub: '3...', main: 'ROCK...' },
+        { sub: '2...', main: 'PAPER...' },
+        { sub: '1...', main: 'SCISSORS...' }
+      ];
+      let beatIdx = 0;
+
+      const stepPump = () => {
+        if (beatIdx < 3) {
+          elResultSubtitle.textContent = beats[beatIdx].sub;
+          elResultTitle.textContent = beats[beatIdx].main;
+          sfx.playServoPump(beatIdx);
+          state.pumpAnim = 1.0;
+          beatIdx++;
+          setTimeout(stepPump, 350);
+        } else {
+          resolveShoot(playerMove, aiMove);
+        }
+      };
+
+      stepPump();
+    }
+
+    function resolveShoot(playerMove, aiMove) {
+      sfx.playShootImpact();
+      playerHand.setPose(playerMove);
+      aiHand.setPose(aiMove);
+
+      elPlayerMove.textContent = playerMove.toUpperCase();
+      elAiMove.textContent = aiMove.toUpperCase();
+
+      const outcome = getOutcome(playerMove, aiMove);
+      state.history.push(outcome);
+
+      if (outcome === 'win') {
+        state.playerScore++;
+        state.xp += 125;
+        state.streak++;
+        elResultSubtitle.textContent = 'SHOOT! • CLASH VICTORY';
+        elResultTitle.textContent = 'RESULT: WIN!';
+        elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase anim-win';
+        triggerBurst(0xffc847);
+        triggerShockwave(0xffc847);
+        syncWalletAndProfileUI(+state.stakeEth);
+        setTimeout(() => sfx.playVictoryChime(), 130);
+      } else if (outcome === 'lose') {
+        state.aiScore++;
+        state.xp += 25;
+        state.streak = 0;
+        elResultSubtitle.textContent = 'SHOOT! • OPPONENT COUNTERS';
+        elResultTitle.textContent = 'RESULT: LOSE!';
+        elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase anim-lose';
+        triggerBurst(0xff2a55);
+        triggerShockwave(0xff2a55);
+        syncWalletAndProfileUI(-state.stakeEth);
+        setTimeout(() => sfx.playDefeatTone(), 130);
+      } else {
+        state.xp += 50;
+        elResultSubtitle.textContent = 'SHOOT! • MIRRORED MOVE';
+        elResultTitle.textContent = 'RESULT: TIE!';
+        elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase anim-tie';
+        triggerBurst(0xfacc15);
+        triggerShockwave(0xfacc15);
+        syncWalletAndProfileUI(0);
+        setTimeout(() => sfx.playTieChime(), 130);
+      }
+
+      const winsNeeded = 3;
+      const matchFinished =
+        state.playerScore >= winsNeeded ||
+        state.aiScore >= winsNeeded ||
+        state.round >= state.maxRounds;
+
+      syncScoreboardUI();
+
+      if (matchFinished) {
+        state.phase = 'match_over';
+        setTimeout(() => {
+          if (state.playerScore > state.aiScore) {
+            elResultSubtitle.textContent = `FINAL SERIES (${state.playerScore} - ${state.aiScore}) • +0.01 DEMO BONUS`;
+            elResultTitle.textContent = 'ARENA CHAMPION!';
+            elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase anim-win';
+            state.xp += 300;
+            syncWalletAndProfileUI(+0.01);
+            sfx.playVictoryChime();
+          } else if (state.aiScore > state.playerScore) {
+            elResultSubtitle.textContent = `FINAL SERIES (${state.playerScore} - ${state.aiScore})`;
+            elResultTitle.textContent = 'MATCH DEFEAT';
+            elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase anim-lose';
+          } else {
+            elResultSubtitle.textContent = `FINAL SERIES (${state.playerScore} - ${state.aiScore})`;
+            elResultTitle.textContent = 'SERIES DRAW';
+            elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase anim-tie';
+          }
+          elControlsRow.classList.add('hidden');
+          elRematchRow.classList.remove('hidden');
+        }, 1250);
+      } else {
+        state.round++;
+        state.phase = 'result';
+        setMoveButtonsDisabled(false);
+        syncScoreboardUI();
+      }
+    }
+
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+const hide = e => { if (e) e.style.display = 'none'; };
+    function livePick(move) {
+      if (state.phase === 'locked') return;
+      state.phase = 'locked'; setMoveButtonsDisabled(true); elPlayerMove.textContent = move.toUpperCase(); elAiMove.textContent = 'CHOOSING';
+      window.parent.vaultSend({ t: 'pick', value: ['rock', 'paper', 'scissors'].indexOf(move) });
+    }
+    if (SRV) {
+      [document.getElementById('eth-balance').parentElement, document.getElementById('active-stake-label'), document.querySelector('.bet-pill').parentElement, document.getElementById('xp-display').parentElement].forEach(hide);
+      setTimeout(() => hide(elRematchRow), 0);
+      window.liveMsg = (m, me) => {
+        if (m.t !== 'round') return;
+        state.round = m.round; state.maxRounds = Math.max(m.rounds, m.round);
+        Array.from(elRoundPips.children).forEach((p, i) => { p.style.display = i < m.rounds ? '' : 'none'; });
+        state.history = m.history.map(w => w === me ? 'win' : w ? 'lose' : 'tie');
+        state.playerScore = state.history.filter(h => h === 'win').length; state.aiScore = state.history.filter(h => h === 'lose').length;
+        if (!m.ended) {
+          state.phase = 'idle'; state.timer = 15; setMoveButtonsDisabled(false);
+          choiceBtns.forEach(b => b.classList.remove('selected'));
+          playerHand.setPose('rock'); aiHand.setPose('rock'); elPlayerMove.textContent = 'READY'; elAiMove.textContent = 'WAITING';
+          elResultSubtitle.textContent = 'FIRST TO ' + m.rounds; elResultTitle.textContent = 'CHOOSE YOUR MOVE';
+        } else {
+          state.phase = 'locked'; setMoveButtonsDisabled(true);
+          const name = i => ['rock', 'paper', 'scissors'][i], mine = name(m.picks[me]), theirs = name(m.picks[Object.keys(m.picks).find(a => a !== me)]);
+          playerHand.setPose(mine || 'rock'); aiHand.setPose(theirs || 'rock');
+          elPlayerMove.textContent = (mine || 'NO PICK').toUpperCase(); elAiMove.textContent = (theirs || 'NO PICK').toUpperCase();
+          elResultSubtitle.textContent = 'ROUND ' + m.round;
+          elResultTitle.textContent = { win: 'RESULT: WIN!', lose: 'RESULT: LOSE!', tie: 'RESULT: TIE!' }[state.history[state.history.length - 1]];
+          sfx.playShootImpact();
+        }
+        syncScoreboardUI();
+      };
+      window.parent.liveReady();
+    }
+
+    function resetSeries() {
+      sfx.playSelect();
+      state.round = 1;
+      state.playerScore = 0;
+      state.aiScore = 0;
+      state.history = [];
+      state.phase = 'idle';
+      state.timer = 15;
+      elTimer.textContent = '0:15';
+
+      playerHand.setPose('rock');
+      aiHand.setPose('rock');
+
+      elPlayerMove.textContent = 'READY';
+      elAiMove.textContent = 'WAITING';
+      elResultSubtitle.textContent = 'BEST OF 5 • CYBER DUEL';
+      elResultTitle.textContent = 'CHOOSE YOUR MOVE';
+      elResultTitle.className = 'font-display font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase text-white';
+
+      choiceBtns.forEach((b) => b.classList.remove('selected'));
+      setMoveButtonsDisabled(false);
+      elRematchRow.classList.add('hidden');
+      elControlsRow.classList.remove('hidden');
+      syncScoreboardUI();
+    }
+
+    // Bind Action Buttons, Rematch, Mute & Keyboard Shortcuts (1, 2, 3)
+    choiceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => executeRound(btn.dataset.move));
+    });
+
+    document.getElementById('rematch-btn').addEventListener('click', resetSeries);
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      const isMuted = sfx.toggleMute();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '1' || e.key.toLowerCase() === 'r') executeRound('rock');
+      if (e.key === '2' || e.key.toLowerCase() === 'p') executeRound('paper');
+      if (e.key === '3' || e.key.toLowerCase() === 's') executeRound('scissors');
+      if (e.key === 'Enter' && state.phase === 'match_over') resetSeries();
+    });
+
+    // Responsive Resize Handler
+    function handleResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const isMobile = window.innerWidth < 640;
+      const handDistanceX = isMobile ? 1.75 : 2.35;
+      playerHand.root.position.x = -handDistanceX;
+      aiHand.root.position.x = handDistanceX;
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    /**
+     * ============================================================================
+     * 7. MAIN 60FPS WEBGL RENDER & PHYSICS ANIMATION LOOP
+     * ============================================================================
+     */
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth Camera Orbit & Parallax
+      const radius = window.innerWidth < 640 ? 11.4 : 9.6;
+      const desiredCamX = Math.sin(targetAngleX) * radius;
+      const desiredCamY = 2.35 + targetAngleY * 3.2;
+      const desiredCamZ = Math.cos(targetAngleX) * radius;
+
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, desiredCamX, dt * 5);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, desiredCamY, dt * 5);
+      camera.position.z = THREE.MathUtils.lerp(camera.position.z, desiredCamZ, dt * 5);
+      camera.lookAt(0, 0.25, 0);
+
+      // Rhythmic 3-Beat Fist Pump + Subtle Anti-Gravity Hover
+      let pumpLift = 0;
+      let pumpTilt = 0;
+      if (state.pumpAnim > 0) {
+        state.pumpAnim = Math.max(0, state.pumpAnim - dt * 3.5);
+        const arc = Math.sin(state.pumpAnim * Math.PI);
+        pumpLift = arc * 0.58;
+        pumpTilt = arc * 0.3;
+      }
+
+      const idleBob = Math.sin(elapsed * 2.4) * 0.08;
+      playerHand.root.position.y = 0.35 + idleBob + pumpLift;
+      aiHand.root.position.y = 0.35 - idleBob + pumpLift;
+
+      playerHand.root.rotation.z = pumpTilt;
+      aiHand.root.rotation.z = -pumpTilt;
+
+      // Update Articulated Finger Morphing
+      playerHand.update(dt);
+      aiHand.update(dt);
+
+      // Update Pedestal Shockwave Ring
+      if (shockwaveProgress > 0) {
+        shockwaveProgress += dt * 2.2;
+        const s = 1 + shockwaveProgress * 5.2;
+        shockwaveRing.scale.set(s, s, 1);
+        shockwaveRing.material.opacity = Math.max(0, 0.95 * (1 - shockwaveProgress));
+        if (shockwaveProgress >= 1) {
+          shockwaveProgress = 0;
+          shockwaveRing.material.opacity = 0;
+        }
+      }
+
+      // Decay Clash Flash Light
+      if (clashFlashLight.intensity > 0) {
+        clashFlashLight.intensity = Math.max(0, clashFlashLight.intensity - dt * 10);
+      }
+
+      // Update Clash Burst Particles
+      let hasActiveParticles = false;
+      for (let i = 0; i < burstCount; i++) {
+        const p = burstVel[i];
+        if (p.life > 0) {
+          hasActiveParticles = true;
+          p.life -= dt;
+          p.vy -= 6.0 * dt;
+          burstPos[i * 3] += p.vx * dt;
+          burstPos[i * 3 + 1] += p.vy * dt;
+          burstPos[i * 3 + 2] += p.vz * dt;
+          if (p.life <= 0) {
+            burstPos[i * 3 + 1] = -25;
+          }
+        }
+      }
+      if (hasActiveParticles) {
+        burstGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Gently Rotate Ambient Arena Particles & Outer Ring
+      ambientParticles.rotation.y = elapsed * 0.04;
+      outerRing.rotation.z = elapsed * 0.14;
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => {
+      animate();
+    };
+  </script>
+<script>/* How to play */
+(function(){var R=["Rock beats scissors, scissors beats paper, paper beats rock.", "Best of 5: the first to win 3 rounds takes the match.", "You have 15 seconds to choose."];
+var b=document.createElement('button');b.type='button';b.textContent='?';b.setAttribute('aria-label','How to play');
+b.style.cssText='position:fixed;left:0;top:50%;z-index:2147483000;width:32px;height:40px;border:1px solid #ffd25c;border-left:0;border-radius:0 10px 10px 0;background:#18181f;color:#fff;font:700 18px sans-serif';
+var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:20px';
+var c=document.createElement('div');c.style.cssText='max-width:360px;max-height:80vh;overflow:auto;background:#18181f;color:#eee;border:1px solid #ffd25c;border-radius:14px;padding:18px;font:15px/1.5 sans-serif';
+var h=document.createElement('h3');h.textContent='How to play';h.style.cssText='margin:0 0 8px;font-size:18px';c.appendChild(h);
+R.concat('Demo coins and amounts shown here have no cash value.').forEach(function(t){var p=document.createElement('p');p.textContent=t;p.style.margin='0 0 8px';c.appendChild(p)});
+var k=document.createElement('button');k.type='button';k.textContent='Got it';k.style.cssText='width:100%;padding:10px;border:0;border-radius:10px;background:#ffd25c;color:#fff;font-weight:700';c.appendChild(k);
+o.appendChild(c);document.body.appendChild(o);document.body.appendChild(b);
+b.onclick=function(){o.style.display='flex'};k.onclick=function(){o.style.display='none'};})();</script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

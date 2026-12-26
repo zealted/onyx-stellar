@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnyxCapital — Cyberpunk Trading, Play to Earn & Zeal AI</title>
+  <link rel="stylesheet" href="assets/cyber.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --bg-obsidian: #0C0C0F;
+      --bg-panel: #14141A;
+      --bg-elevated: #1e1e26;
+      --accent-cyan: #FFC847;
+      --accent-violet: #F7CA55;
+      --up-emerald: #02C076;
+      --down-crimson: #F6465D;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-obsidian);
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0C0C0F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30303E;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFC847;
+    }
+
+    @keyframes energeticOrbit {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes eyeBlinkShift {
+      0%, 42%, 48%, 100% { transform: scaleY(1); }
+      45% { transform: scaleY(0.12); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .zeal-ring-spin {
+      animation: energeticOrbit 7.5s linear infinite;
+    }
+
+    .zeal-ring-active {
+      animation: energeticOrbit 2s linear infinite;
+      filter: drop-shadow(0 0 20px rgba(255, 200, 71, 0.85)) drop-shadow(0 0 32px rgba(247, 202, 85, 0.75));
+    }
+
+    .zeal-eye {
+      animation: eyeBlinkShift 4.5s infinite;
+      transform-origin: center;
+    }
+
+    .mascot-float {
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+
+    .glass-surface {
+      background: linear-gradient(180deg, rgba(20, 20, 26, 0.94) 0%, rgba(12, 12, 15, 0.98) 100%);
+      backdrop-filter: blur(14px);
+    }
+
+    .cyber-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 200, 71, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(247, 202, 85, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+<style id="oxCyberFit">
+/* phones: no sideways sliding, and the header tabs get their own row */
+html,body{max-width:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+@media (max-width:639px){
+  header>div:first-child{flex-wrap:wrap;height:auto!important;padding-top:8px;padding-bottom:6px;row-gap:4px}
+  header>div:first-child>nav{order:10;flex:0 0 100%;min-width:0;justify-content:center}
+  header>div:first-child>nav+*{margin-left:auto}
+  header .nav-tab{white-space:nowrap;padding-left:10px;padding-right:10px}
+}
+</style>
+<link rel="stylesheet" href="assets/onyx-premium.css">
+</head>
+<body class="bg-[#0C0C0F] text-gray-100 min-h-screen flex flex-col cyber-grid-bg selection:bg-[#FFC847]/30 selection:text-[#FFC847]">
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-surface border-b border-[#FFC847]/25">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button type="button" id="backToMarkets" onclick="leaveDesk()" class="hidden shrink-0 px-3 py-2 rounded-xl bg-[#1e1e26] hover:bg-[#2A2A36] border border-[#FFC847]/35 text-xs font-semibold text-[#FFC847]">‹ Markets</button>
+      <!-- Brand Identity -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FFC847] to-[#F7CA55] p-[1.5px] shadow-lg shadow-[#FFC847]/20">
+          <div class="w-full h-full rounded-[10px] bg-[#0C0C0F] flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#FFC847] group-hover:text-[#F7CA55] transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+              <circle cx="12" cy="12" r="3.5" class="stroke-[#F7CA55]" />
+            </svg>
+          </div>
+        </div>
+        <div class="text-left">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg bg-gradient-to-r from-[#FFC847] via-white to-[#F7CA55] bg-clip-text text-transparent">
+              OnyxCapital
+            </span>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-md bg-[#FFC847]/15 text-[#FFC847] border border-[#FFC847]/35">
+              CYBER-FIN
+            </span>
+          </div>
+          <p class="hidden md:block text-[11px] text-gray-400 leading-none mt-0.5">Trading Desk • Apex Arena • Zeal AI</p>
+        </div>
+      </button>
+
+      <!-- Main Navigation Views -->
+      <nav aria-label="Main Navigation Views" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          Home
+        </button>
+        <button data-nav="trading" onclick="navigateTo('trading')" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          Trading Desk
+        </button>
+        <button data-nav="arena" onclick="navigateTo('arena')" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span>Play to Earn</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#F7CA55]/25 text-[#E9D5FF] border border-[#F7CA55]/45">APEX</span>
+        </button>
+      </nav>
+
+      <!-- Global Voice, Audio & AI Settings Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="toggleMuteSpeech()" id="globalMuteBtn" title="Mute or Unmute Zeal AI Voice" class="px-2.5 py-2 rounded-xl bg-[#1e1e26] hover:bg-[#2A2A36] border border-[#FFC847]/35 text-xs font-semibold text-[#FFC847] transition flex items-center gap-1.5">
+          <span id="globalMuteIcon">🔊</span>
+          <span id="globalMuteLabel" class="hidden md:inline">Voice On</span>
+        </button>
+        <button type="button" onclick="stopSpeakingNow()" id="globalStopSpeakBtn" title="Stop Speaking Immediately" class="hidden px-2.5 py-2 rounded-xl bg-[#F6465D]/20 hover:bg-[#F6465D]/30 border border-[#F6465D]/50 text-xs font-bold text-[#FCA5A5] transition">
+          ⏹ Stop
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#FFC847]/15 to-[#F7CA55]/15 hover:from-[#FFC847]/25 hover:to-[#F7CA55]/25 border border-[#F7CA55]/45 text-xs font-semibold text-white transition flex items-center gap-1.5">
+          <span id="aiModeIndicatorDot" class="w-2 h-2 rounded-full bg-[#FFC847]"></span>
+          <span class="hidden sm:inline">AI & Proxy Settings</span>
+          <span class="sm:hidden">AI</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Market Pulse Strip -->
+    <div class="bg-[#0C0C0F]/95 border-t border-white/5 px-3 sm:px-6 py-1.5 overflow-x-auto">
+      <div id="liveTickerStrip" class="max-w-[1600px] mx-auto flex items-center gap-6 text-xs font-mono whitespace-nowrap"></div>
+    </div>
+  </header>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toastBanner" class="fixed top-24 right-4 z-50 hidden max-w-sm rounded-2xl bg-[#1e1e26] border border-[#FFC847]/60 shadow-2xl shadow-[#FFC847]/20 px-4 py-3 text-xs text-white flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#FFC847] shrink-0 animate-pulse"></span>
+    <span id="toastMessage" class="leading-relaxed"></span>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 pb-28">
+    <!-- ==================== VIEW 1: HOME (OVERVIEW, MARKET PULSE & FULL ZEAL DRAWER) ==================== -->
+    <section id="view-home" class="app-view space-y-6">
+      <!-- Hero + Full Zeal AI Assistant Drawer Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Overview & Market Pulse -->
+        <div class="xl:col-span-7 space-y-6">
+          <div class="rounded-3xl bg-[#14141A]/95 border border-[#FFC847]/25 p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#FFC847]/12 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#F7CA55]/15 blur-3xl pointer-events-none"></div>
+
+            <div class="relative space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFC847]/10 border border-[#FFC847]/35 text-[#FFC847] text-xs font-mono font-semibold">
+                <span>⚡</span>
+                <span>ELECTRIC CYAN & LUMINOUS VIOLET TERMINAL</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
+                Next-Gen <span class="text-[#FFC847]">Cyberpunk Liquidity</span>, <span class="text-[#F7CA55]">Apex Reflex Arena</span> & <span class="bg-gradient-to-r from-[#FFC847] to-[#F7CA55] bg-clip-text text-transparent">Zeal AI</span>
+              </h1>
+              <p class="text-sm text-gray-300 leading-relaxed max-w-2xl">
+                Execute paper spot orders at live market prices with institutional safety guardrails, earn rewards inside the high-speed Apex Reflex & Surge Arena, and command the entire terminal hands-free with Zeal AI.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="button" onclick="navigateTo('trading')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFC847] to-[#F8C545] text-[#0C0C0F] font-extrabold text-xs sm:text-sm shadow-lg shadow-[#FFC847]/25 hover:brightness-110 transition">
+                  Open Trading Desk
+                </button>
+                <button type="button" onclick="navigateTo('arena')" class="px-5 py-3 rounded-xl bg-[#F7CA55]/20 hover:bg-[#F7CA55]/30 border border-[#F7CA55]/50 text-[#E9D5FF] font-bold text-xs sm:text-sm transition">
+                  Enter Apex Arena
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="px-4 py-3 rounded-xl bg-[#1e1e26] hover:bg-[#2A2A36] border border-white/15 text-gray-200 font-semibold text-xs sm:text-sm transition">
+                  Configure AI Engine
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Market Pulse Cards -->
+          <div class="rounded-3xl bg-[#14141A]/95 border border-white/10 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC847]"></span>
+                <span>Market Pulse & Real-Time Telemetry</span>
+              </h2>
+              <span class="text-xs font-mono text-gray-400"><span id="liveFeedStatus">Connecting to Binance…</span> • Click pair to trade</span>
+            </div>
+            <div id="homeMarketPulseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Portfolio & Arena Summary Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-[#14141A] border border-[#FFC847]/25 p-4">
+              <div class="text-[11px] font-mono uppercase text-gray-400">Simulated Balance</div>
+              <div id="homeBalanceStat" class="text-xl font-mono font-extrabold text-[#FFC847] mt-1">$10,000.00</div>
+              <div class="text-[11px] text-gray-400 mt-0.5">Protected by order guardrails</div>
+            </div>
+            <div class="rounded-2xl bg-[#14141A] border border-[#F7CA55]/25 p-4">
+              <div class="text-[11px] font-mono uppercase text-gray-400">Apex Arena Rewards</div>
+              <div id="homeRewardsStat" class="text-xl font-mono font-extrabold text-[#F7CA55] mt-1">1,250 ONYX</div>
+              <div class="text-[11px] text-gray-400 mt-0.5">High Score: <span id="homeHighScoreStat" class="text-white font-mono">0</span></div>
+            </div>
+            <div class="rounded-2xl bg-[#14141A] border border-white/10 p-4">
+              <div class="text-[11px] font-mono uppercase text-gray-400">Active AI Engine</div>
+              <div id="homeEngineStat" class="text-sm font-mono font-bold text-white mt-1.5">Backend Proxy (OnyxCapital API)</div>
+              <div id="homeCacheStat" class="text-[11px] text-[#02C076] mt-1">LRU Cache: 0 entries</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Full Zeal AI Assistant Drawer on Home View -->
+        <aside id="zealHomeDrawer" class="xl:col-span-5 rounded-3xl bg-[#14141A]/95 border-2 border-[#FFC847]/35 shadow-2xl shadow-[#FFC847]/10 flex flex-col overflow-hidden h-[660px]">
+          <!-- Drawer Header -->
+          <div class="p-4 bg-[#1e1e26] border-b border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-[#0C0C0F] border border-[#F7CA55]/50 flex items-center justify-center shrink-0">
+                <svg id="zealHomeSvg" class="w-9 h-9" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="27" fill="none" stroke="#FFC847" stroke-width="2.2" stroke-dasharray="10 6" class="zeal-ring-spin" />
+                  <circle cx="23" cy="30" r="3.5" fill="#FFC847" class="zeal-eye" />
+                  <circle cx="41" cy="30" r="3.5" fill="#F7CA55" class="zeal-eye" />
+                  <path d="M23 41 Q32 47 41 41" fill="none" stroke="#02C076" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-extrabold text-base text-white">Zeal AI Assistant</h2>
+                  <span id="zealActiveModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#FFC847]/15 text-[#FFC847] border border-[#FFC847]/35">
+                    Proxy Mode
+                  </span>
+                </div>
+                <p id="zealVoiceStatusText" class="text-[11px] text-gray-400">Hold mic ~500ms for voice or type a command</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stopSpeakingNow()" id="drawerStopBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-[#F6465D]/20 text-[#FCA5A5] border border-[#F6465D]/40 text-xs font-bold">
+                ⏹ Stop
+              </button>
+              <button type="button" onclick="clearZealChat()" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- SpeechRecognition Capability Fallback Banner -->
+          <div id="speechFallbackBanner" class="hidden px-4 py-2.5 bg-[#F59E0B]/15 border-b border-[#F59E0B]/35 text-xs text-[#FDE68A] flex items-center justify-between gap-2">
+            <span id="speechFallbackReason">Browser voice recognition is unavailable here—use fast text chat or quick action buttons below.</span>
+          </div>
+
+          <!-- Real-Time Interim Transcript Bar -->
+          <div id="interimTranscriptBar" class="hidden px-4 py-2 bg-[#FFC847]/10 border-b border-[#FFC847]/30 text-xs font-mono text-[#FFC847] flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#FFC847] animate-ping shrink-0"></span>
+            <span id="interimTranscriptText" class="truncate">Listening...</span>
+          </div>
+
+          <!-- Quick Command Router Chips -->
+          <div class="px-3 py-2 bg-[#0C0C0F]/80 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto text-xs">
+            <button type="button" onclick="handleZealInput('Hello Zeal')" class="px-2.5 py-1 rounded-lg bg-[#FFC847]/15 text-[#FFC847] border border-[#FFC847]/30 whitespace-nowrap">Say Hello</button>
+            <button type="button" onclick="handleZealInput('open trading desk')" class="px-2.5 py-1 rounded-lg bg-[#F7CA55]/20 text-[#E9D5FF] border border-[#F7CA55]/35 whitespace-nowrap">Trading Desk</button>
+            <button type="button" onclick="handleZealInput('start apex arena')" class="px-2.5 py-1 rounded-lg bg-[#FFC847]/15 text-[#FFC847] border border-[#FFC847]/30 whitespace-nowrap">Start Apex</button>
+            <button type="button" onclick="handleZealInput('buy 1500 btc')" class="px-2.5 py-1 rounded-lg bg-[#02C076]/15 text-[#34D399] border border-[#02C076]/35 whitespace-nowrap">Buy $1,500 BTC</button>
+          </div>
+
+          <!-- Chat Messages Feed -->
+          <div id="zealMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm"></div>
+
+          <!-- Voice Hold (~500ms) & Text Input Footer -->
+          <div class="p-3 bg-[#1e1e26] border-t border-white/10 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <button
+                id="homeVoiceHoldBtn"
+                type="button"
+                onpointerdown="onVoicePointerDown(event)"
+                onpointerup="onVoicePointerUp(event)"
+                onpointerleave="onVoicePointerCancel()"
+                onpointercancel="onVoicePointerCancel()"
+                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FFC847] to-[#F7CA55] text-[#0C0C0F] font-extrabold text-xs sm:text-sm shadow-lg shadow-[#FFC847]/20 hover:brightness-110 active:scale-[0.99] transition select-none touch-none flex items-center justify-center gap-2"
+              >
+                <span>🎙️</span>
+                <span id="homeVoiceBtnLabel">Hold (~500ms) to Speak Command</span>
+              </button>
+            </div>
+            <form onsubmit="submitZealTextForm(event)" class="flex items-center gap-2">
+              <input
+                id="zealTextInput"
+                type="text"
+                placeholder="Ask Zeal AI or command: 'open trading', 'start apex', 'buy 500 sol'..."
+                class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#0C0C0F] border border-white/15 focus:border-[#FFC847] focus:outline-none text-xs sm:text-sm text-white"
+              />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#FFC847] hover:bg-[#FFCA47] text-[#0C0C0F] font-extrabold text-xs sm:text-sm transition shrink-0">
+                Send
+              </button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRADING DESK ==================== -->
+    <section id="view-trading" class="app-view hidden space-y-5">
+      <!-- Top Pair Selector & Ticker Header -->
+      <div class="rounded-2xl bg-[#14141A] border border-[#FFC847]/25 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+          <div>
+            <label for="deskPairSelect" class="block text-[10px] font-mono uppercase text-gray-400">Trading Pair</label>
+            <select id="deskPairSelect" onchange="changeSelectedPair(this.value)" class="mt-0.5 px-3 py-1.5 rounded-xl bg-[#1e1e26] border border-[#FFC847]/45 font-mono font-bold text-sm text-white focus:outline-none"></select>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono uppercase text-gray-400">Last Price</div>
+            <div id="deskLastPrice" class="font-mono font-extrabold text-lg text-[#FFC847]">$0.00</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono uppercase text-gray-400">24h Change</div>
+            <div id="deskChange24h" class="font-mono font-bold text-sm">+0.00%</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono uppercase text-gray-400">Available USD</div>
+            <div id="deskAvailableBalance" class="font-mono font-bold text-sm text-white">$10,000.00</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-[#F7CA55]/15 border border-[#F7CA55]/40 text-xs font-mono text-[#E9D5FF]">
+            Confirmation Guardrail Active (&ge; $1,000)
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Desk Layout: Chart + News (6 cols) | Order Book (3 cols) | Order Ticket & Positions (3 cols) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Chart & Realized News Feed -->
+        <div class="xl:col-span-6 space-y-5">
+          <div class="rounded-2xl bg-[#14141A] border border-white/10 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#FFC847]"></span>
+                <span id="chartHeaderLabel">BTC/USD Live Price Action</span>
+              </h2>
+              <div class="flex items-center gap-1.5 text-xs font-mono">
+                <span class="px-2 py-0.5 rounded bg-[#FFC847]/15 text-[#FFC847]">1M LIVE</span>
+                <span class="px-2 py-0.5 rounded bg-[#F7CA55]/15 text-[#E9D5FF]">EMA-12</span>
+              </div>
+            </div>
+            <div class="relative h-72 sm:h-80 w-full rounded-xl bg-[#0C0C0F] border border-white/10 overflow-hidden">
+              <canvas id="tradingChartCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Realized News Feed -->
+          <div class="rounded-2xl bg-[#14141A] border border-[#F7CA55]/25 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#F7CA55]"></span>
+                <span>Realized Market & Execution Wire</span>
+              </h3>
+              <span class="text-[11px] font-mono text-gray-400">Live Stream</span>
+            </div>
+            <div id="realizedNewsList" class="space-y-2.5 max-h-52 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Simulated Order Book -->
+        <div class="xl:col-span-3 rounded-2xl bg-[#14141A] border border-white/10 p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <h3 class="text-sm font-extrabold text-white">Order Book</h3>
+              <span class="text-[11px] font-mono text-[#FFC847]">Click price to fill</span>
+            </div>
+            <div class="grid grid-cols-3 text-[10px] font-mono uppercase text-gray-400">
+              <span>Price (USD)</span>
+              <span class="text-right">Size</span>
+              <span class="text-right">Total</span>
+            </div>
+            <div id="orderBookAsksList" class="space-y-1 font-mono text-xs"></div>
+            <div id="orderBookSpreadBar" class="py-2 px-3 rounded-xl bg-[#1e1e26] border border-[#FFC847]/30 text-center font-mono text-xs font-bold text-[#FFC847]">
+              Spread: $0.00
+            </div>
+            <div id="orderBookBidsList" class="space-y-1 font-mono text-xs"></div>
+          </div>
+          <div class="text-[11px] text-gray-400 border-t border-white/10 pt-2">
+            Depth updates dynamically with live price ticks.
+          </div>
+        </div>
+
+        <!-- Buy/Sell Order Ticket & Active Positions -->
+        <div class="xl:col-span-3 space-y-5">
+          <div class="rounded-2xl bg-[#14141A] border border-[#FFC847]/30 p-4 space-y-3.5">
+            <h3 class="text-sm font-extrabold text-white">Spot Order Ticket</h3>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#1e1e26]">
+              <button type="button" id="ticketBuyTab" onclick="setTicketSide('BUY')" class="py-2 rounded-lg text-xs font-extrabold transition">
+                BUY / LONG
+              </button>
+              <button type="button" id="ticketSellTab" onclick="setTicketSide('SELL')" class="py-2 rounded-lg text-xs font-extrabold transition">
+                SELL / SHORT
+              </button>
+            </div>
+
+            <div>
+              <label for="ticketLimitPrice" class="text-xs text-gray-400 block mb-1">Execution Price (USD)</label>
+              <input id="ticketLimitPrice" type="number" step="any" class="w-full px-3 py-2 rounded-xl bg-[#1e1e26] border border-white/15 focus:border-[#FFC847] focus:outline-none font-mono text-sm text-white" />
+            </div>
+
+            <div>
+              <label for="ticketUsdAmount" class="text-xs text-gray-400 block mb-1">Order Size (USD)</label>
+              <input id="ticketUsdAmount" type="number" value="500" min="10" step="10" class="w-full px-3 py-2 rounded-xl bg-[#1e1e26] border border-white/15 focus:border-[#FFC847] focus:outline-none font-mono text-sm text-white" />
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
+              <button type="button" onclick="setTicketAmount(100)" class="py-1.5 rounded-lg bg-[#1e1e26] hover:bg-[#2E2E3B] text-gray-300">$100</button>
+              <button type="button" onclick="setTicketAmount(500)" class="py-1.5 rounded-lg bg-[#1e1e26] hover:bg-[#2E2E3B] text-gray-300">$500</button>
+              <button type="button" onclick="setTicketAmount(1500)" class="py-1.5 rounded-lg bg-[#1e1e26] hover:bg-[#2E2E3B] text-[#FFC847]">$1.5k</button>
+              <button type="button" onclick="setTicketAmount(3000)" class="py-1.5 rounded-lg bg-[#1e1e26] hover:bg-[#2E2E3B] text-[#F7CA55]">$3k</button>
+            </div>
+
+            <button type="button" id="ticketSubmitBtn" onclick="requestOrderExecution()" class="w-full py-3 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-lg">
+              Place Buy Order
+            </button>
+          </div>
+
+          <!-- Paper Positions & Recent Fills -->
+          <div class="rounded-2xl bg-[#14141A] border border-white/10 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">Paper Positions</h3>
+              <span id="positionsCountBadge" class="text-[11px] font-mono text-[#FFC847]">0 Open</span>
+            </div>
+            <div id="deskPositionsList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PLAY TO EARN (APEX REFLEX & SURGE ARENA) ==================== -->
+    <section id="view-arena" class="app-view hidden space-y-5">
+      <div class="rounded-3xl bg-[#14141A] border border-[#F7CA55]/35 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#F7CA55]/20 border border-[#F7CA55]/45 text-[#E9D5FF] text-xs font-mono font-semibold mb-1">
+              <span>PLAY TO EARN MINI-GAME</span>
+              <span>•</span>
+              <span id="arenaStatusPill" class="text-[#FFC847]">READY</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Apex Reflex & Surge Arena</h2>
+            <p class="text-xs sm:text-sm text-gray-400">
+              Harvest <span class="text-[#FFC847] font-semibold">Cyan Cores (+10)</span> & <span class="text-[#F7CA55] font-semibold">Violet Overdrive Orbs (+25)</span>, dodge Crimson Hazards, and trigger <span class="text-[#FFC847] font-semibold">Surge Boost</span>! Move with Arrow Keys / A-D or touch/drag inside the arena.
+            </p>
+          </div>
+
+          <!-- Score & Reward Telemetry -->
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+            <div class="px-3.5 py-2 rounded-xl bg-[#1e1e26] border border-[#FFC847]/35">
+              Score: <span id="arenaScoreVal" class="font-extrabold text-[#FFC847]">0</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-[#1e1e26] border border-[#F7CA55]/35">
+              Surge: <span id="arenaSurgeVal" class="font-extrabold text-[#F7CA55]">100%</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-[#1e1e26] border border-[#02C076]/35">
+              ONYX Earned: <span id="arenaRewardsVal" class="font-extrabold text-[#02C076]">1,250</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Game Canvas -->
+        <div id="arenaCanvasContainer" class="relative w-full h-80 sm:h-[420px] rounded-2xl bg-[#0C0C0F] border border-[#FFC847]/30 overflow-hidden">
+          <canvas id="apexArenaCanvas" class="w-full h-full block touch-none"></canvas>
+        </div>
+
+        <!-- Game Controls Outside Canvas -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button type="button" onclick="startApexArena()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#FFC847] to-[#F8C545] text-[#0C0C0F] font-extrabold text-xs sm:text-sm shadow-lg shadow-[#FFC847]/25 hover:brightness-110 transition">
+            ▶ Start Arena
+          </button>
+          <button type="button" onclick="pauseApexArena()" class="px-5 py-3 rounded-xl bg-[#1e1e26] hover:bg-[#2E2E3B] border border-white/15 text-white font-bold text-xs sm:text-sm transition">
+            ⏸ Pause
+          </button>
+          <button type="button" onclick="triggerArenaSurge()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#F7CA55] to-[#EC4899] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-[#F7CA55]/30 hover:brightness-110 transition">
+            ⚡ Surge Boost
+          </button>
+          <button type="button" onclick="resetApexArena()" class="px-5 py-3 rounded-xl bg-[#1e1e26] hover:bg-[#2E2E3B] border border-[#F6465D]/40 text-[#FCA5A5] font-bold text-xs sm:text-sm transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING MASCOT MODE (OUTSIDE HOME VIEW) ==================== -->
+  <div id="zealFloatingMascotContainer" class="fixed bottom-5 right-5 z-40 hidden flex flex-col items-end gap-2">
+    <!-- Expandable Mini Quick-Command Popover -->
+    <div id="mascotQuickPopover" class="hidden w-80 sm:w-96 rounded-2xl bg-[#14141A]/95 border border-[#FFC847]/45 shadow-2xl shadow-[#FFC847]/20 p-3.5 space-y-2.5 backdrop-blur-md">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#FFC847] animate-ping"></span>
+          <span class="text-xs font-extrabold text-white">Zeal AI Copilot</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="stopSpeakingNow()" id="mascotStopSpeakBtn" class="hidden px-2 py-0.5 rounded bg-[#F6465D]/20 text-[#FCA5A5] text-[10px] font-bold">⏹ Stop</button>
+          <button type="button" onclick="toggleMascotPopover(false)" class="text-xs text-gray-400 hover:text-white px-1.5">✕</button>
+        </div>
+      </div>
+      <div id="mascotLatestReply" class="text-xs text-gray-200 bg-[#1e1e26] rounded-xl p-2.5 border border-white/5 max-h-28 overflow-y-auto leading-relaxed">
+        Ready! Hold the mascot (~500ms) to speak or type below.
+      </div>
+      <form onsubmit="submitMascotQuickForm(event)" class="flex items-center gap-1.5">
+        <input id="mascotQuickInput" type="text" placeholder="Command Zeal (e.g. 'surge', 'home')..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#0C0C0F] border border-white/15 focus:border-[#FFC847] focus:outline-none text-xs text-white" />
+        <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#FFC847] text-[#0C0C0F] font-extrabold text-xs">Go</button>
+      </form>
+    </div>
+
+    <!-- Floating Mascot Pill Button -->
+    <button
+      id="floatingMascotBtn"
+      type="button"
+      title="Tap to toggle Zeal prompt or Hold (~500ms) for Voice Command"
+      onpointerdown="onVoicePointerDown(event)"
+      onpointerup="onMascotPointerUp(event)"
+      onpointerleave="onVoicePointerCancel()"
+      onpointercancel="onVoicePointerCancel()"
+      class="mascot-float group flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-[#14141A]/95 border-2 border-[#FFC847]/60 hover:border-[#F7CA55] shadow-2xl shadow-[#FFC847]/25 transition-all select-none touch-none"
+    >
+      <div class="w-10 h-10 rounded-full bg-[#1e1e26] border border-[#F7CA55]/55 flex items-center justify-center">
+        <svg id="zealMascotSvg" class="w-8 h-8" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="27" fill="none" stroke="#FFC847" stroke-width="2.4" stroke-dasharray="10 6" class="zeal-ring-spin" />
+          <circle cx="23" cy="30" r="3.5" fill="#FFC847" class="zeal-eye" />
+          <circle cx="41" cy="30" r="3.5" fill="#F7CA55" class="zeal-eye" />
+          <path d="M23 41 Q32 47 41 41" fill="none" stroke="#02C076" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="text-left">
+        <div id="mascotHeadline" class="text-xs font-extrabold text-white group-hover:text-[#FFC847] transition-colors">Zeal AI</div>
+        <div id="mascotSubline" class="text-[10px] font-mono text-[#F7CA55]">Tap Chat • Hold Voice</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- ==================== MODAL 1: HIGH-STAKES TRADE CONFIRMATION GUARDRAIL ==================== -->
+  <div id="tradeConfirmModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#14141A] border-2 border-[#F7CA55]/55 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-[#F7CA55]/20 border border-[#F7CA55]/50 flex items-center justify-center text-[#E9D5FF] font-bold">🛡️</span>
+        <div>
+          <h3 class="text-base font-extrabold text-white">Confirm Simulated Order</h3>
+          <p class="text-xs text-gray-400">Safety guardrail requires explicit approval before execution</p>
+        </div>
+      </div>
+
+      <div id="tradeConfirmDetails" class="rounded-2xl bg-[#1e1e26] border border-white/10 p-4 space-y-2 text-xs font-mono"></div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeTradeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-300">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmAndExecutePendingOrder()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFC847] to-[#F7CA55] text-[#0C0C0F] font-extrabold text-xs shadow-lg">
+          Confirm & Execute
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: AI & PROXY SETTINGS ==================== -->
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-3xl bg-[#14141A] border border-[#FFC847]/40 p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">AI & Proxy Settings</h3>
+          <p class="text-xs text-gray-400">Choose production backend proxy, local session keys, or offline built-in engine</p>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#1e1e26] hover:bg-white/10 text-xs text-gray-300">Close</button>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="space-y-2">
+        <label class="text-xs font-semibold text-gray-300 block">1. Select AI Execution Mode</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <button type="button" data-aimode="proxy" onclick="selectAiEngineMode('proxy')" class="ai-mode-card p-3 rounded-xl border text-left transition">
+            <div class="font-extrabold text-[#FFC847]">a) Backend Proxy</div>
+            <div class="text-[11px] text-gray-400 mt-0.5">Default: OnyxCapital API (rate-limited, no key in browser)</div>
+          </button>
+          <button type="button" data-aimode="session" onclick="selectAiEngineMode('session')" class="ai-mode-card p-3 rounded-xl border text-left transition">
+            <div class="font-extrabold text-[#F7CA55]">b) Direct Session Keys</div>
+            <div class="text-[11px] text-gray-400 mt-0.5">Groq + Gemini failover in <code>sessionStorage</code></div>
+          </button>
+          <button type="button" data-aimode="local" onclick="selectAiEngineMode('local')" class="ai-mode-card p-3 rounded-xl border text-left transition">
+            <div class="font-extrabold text-[#02C076]">c) Local Built-in Engine</div>
+            <div class="text-[11px] text-gray-400 mt-0.5">Offline zero-key assistant & router</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode A: Backend Proxy Config -->
+      <div id="settingsProxySection" class="rounded-2xl bg-[#1e1e26] border border-[#FFC847]/25 p-4 space-y-2.5 text-xs">
+        <div class="font-bold text-white">Backend Proxy Endpoint</div>
+        <input id="proxyEndpointInput" type="text" value="https://onyxlockapi.onrender.com/api/ai/chat" oninput="saveEngineSettings()" class="w-full px-3 py-2 rounded-xl bg-[#0C0C0F] border border-white/15 font-mono text-xs text-white" />
+        <p class="text-[11px] text-gray-400">
+          Recommended for public apps: keeps provider keys on your server and falls back to the built-in engine if unreachable.
+        </p>
+      </div>
+
+      <!-- Mode B: Direct Session Keys Config (Strictly sessionStorage, never hardcoded) -->
+      <div id="settingsSessionSection" class="hidden rounded-2xl bg-[#1e1e26] border border-[#F7CA55]/35 p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <div class="font-bold text-white">Direct Session Keys (Local Testing Only)</div>
+          <button type="button" onclick="clearSessionApiKeys()" class="px-2.5 py-1 rounded-lg bg-[#F6465D]/20 hover:bg-[#F6465D]/30 border border-[#F6465D]/45 text-[#FCA5A5] font-bold text-[11px]">
+            Clear Keys
+          </button>
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Primary: Groq API Key (<code>openai/gpt-oss-120b</code>)</label>
+          <input id="sessionGroqKeyInput" type="password" autocomplete="off" placeholder="Paste Groq key into sessionStorage..." oninput="saveSessionKeysFromInputs()" class="w-full px-3 py-2 rounded-xl bg-[#0C0C0F] border border-white/15 font-mono text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Automatic Failover: Gemini API Key (<code>x-goog-api-key</code>)</label>
+          <input id="sessionGeminiKeyInput" type="password" autocomplete="off" placeholder="Paste Gemini key into sessionStorage..." oninput="saveSessionKeysFromInputs()" class="w-full px-3 py-2 rounded-xl bg-[#0C0C0F] border border-white/15 font-mono text-xs text-white" />
+        </div>
+        <p class="text-[11px] text-gray-400">
+          Keys are stored strictly in <code>sessionStorage</code> for your current browser tab and are automatically wiped when the tab closes or when you click <strong>Clear Keys</strong>.
+        </p>
+      </div>
+
+      <!-- Cache & Reliability Controls -->
+      <div class="rounded-2xl bg-[#1e1e26] border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="font-bold text-white">LRU Response Cache:</span>
+          <span id="modalCacheCount" class="font-mono text-[#FFC847]">0 / 40 entries</span>
+        </div>
+        <button type="button" onclick="clearLruCache()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-semibold">
+          Flush Cache
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CORE APPLICATION STATE & MARKET DATA
+    // =========================================================================
+    const MARKET_PAIRS = [
+      { symbol: 'BTC', name: 'Bitcoin', price: 0, change24h: 0, vol: '--' },
+      { symbol: 'ETH', name: 'Ethereum', price: 0, change24h: 0, vol: '--' },
+      { symbol: 'SOL', name: 'Solana', price: 0, change24h: 0, vol: '--' },
+      { symbol: '0G', name: '0G Network', price: 0, change24h: 0, vol: '--' },
+      { symbol: 'AVAX', name: 'Avalanche', price: 0, change24h: 0, vol: '--' },
+      { symbol: 'TAO', name: 'Bittensor', price: 0, change24h: 0, vol: '--' },
+    ];
+
+    const appState = {
+      activeView: 'home',
+      selectedPair: 'BTC',
+      ticketSide: 'BUY',
+      balanceUsd: 10000.00,
+      positions: [],
+      realizedNews: [],
+      liveNews: [],
+      books: {},
+      priceHistory: {},
+      pendingOrder: null,
+      // Zeal AI & Voice State
+      aiMode: 'proxy', // 'proxy' | 'session' | 'local'
+      proxyEndpoint: 'https://onyxlockapi.onrender.com/api/ai/chat',
+      muted: false,
+      isSpeaking: false,
+      isListening: false,
+      speechSupported: false,
+      holdTimer: null,
+      longPressFired: false,
+      recognitionInstance: null,
+      interimText: '',
+      finalText: '',
+      messages: [
+        {
+          role: 'assistant',
+          text: 'Hello! Welcome to OnyxCapital. I am Zeal AI—hold the mic button for ~500ms to speak commands, switch views, control Apex Arena, or prepare simulated orders.',
+        },
+      ],
+      // Apex Arena State
+      arena: {
+        running: false,
+        score: 0,
+        highScore: 0,
+        rewardsOnyx: 0,
+        surgeEnergy: 100,
+        surgeActiveTimer: 0,
+        playerX: 0.5,
+        keys: { left: false, right: false },
+        entities: [],
+        particles: [],
+        lastFrame: 0,
+      },
+    };
+
+    // Price history is filled from live Binance 1m candles (see LIVE DATA section)
+    MARKET_PAIRS.forEach((coin) => { appState.priceHistory[coin.symbol] = []; });
+
+    // =========================================================================
+    // 2. LRU RESPONSE CACHE (CAPACITY: 40)
+    // =========================================================================
+    class LruResponseCache {
+      constructor(capacity = 40) {
+        this.capacity = capacity;
+        this.map = new Map();
+      }
+      get(key) {
+        if (!this.map.has(key)) return null;
+        const val = this.map.get(key);
+        this.map.delete(key);
+        this.map.set(key, val);
+        return val;
+      }
+      set(key, val) {
+        if (this.map.has(key)) this.map.delete(key);
+        else if (this.map.size >= this.capacity) {
+          const oldestKey = this.map.keys().next().value;
+          this.map.delete(oldestKey);
+        }
+        this.map.set(key, val);
+        updateCacheStatsUI();
+      }
+      clear() {
+        this.map.clear();
+        updateCacheStatsUI();
+      }
+      get size() {
+        return this.map.size;
+      }
+    }
+
+    const aiResponseCache = new LruResponseCache(40);
+
+    function updateCacheStatsUI() {
+      const homeStat = document.getElementById('homeCacheStat');
+      const modalStat = document.getElementById('modalCacheCount');
+      if (homeStat) homeStat.textContent = `LRU Cache: ${aiResponseCache.size} entries`;
+      if (modalStat) modalStat.textContent = `${aiResponseCache.size} / 40 entries`;
+    }
+
+    function clearLruCache() {
+      aiResponseCache.clear();
+      showToast('LRU response cache cleared.');
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & FLOATING MASCOT MODE
+    // =========================================================================
+    // ---- Account bridge: real paper wallet + positions live in the main app; we read/write them via postMessage ----
+    let account = null; // latest snapshot from the main app (null when this page runs on its own)
+    const hasHost = () => window.parent && window.parent !== window;
+    const getBalance = () => (account ? account.usdc : appState.balanceUsd);
+    const getPositions = () =>
+      account
+        ? account.positions.map((p) => ({
+            id: 'T' + p.openTime,
+            openTime: p.openTime,
+            pair: p.symbol,
+            side: p.side === 'Buy' ? 'BUY' : 'SELL',
+            usd: p.entryPrice * p.qty,
+            entry: p.entryPrice,
+            pnl: p.pnl,
+          }))
+        : appState.positions;
+    function requestAccount() { if (hasHost()) { try { window.parent.postMessage({ type: 'ox-account-req' }, '*'); } catch (e) {} } }
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'ox-account') {
+        account = d;
+        renderMarketPulse();
+        if (appState.activeView === 'trading') renderTradingDesk();
+      } else if (d.type === 'ox-place-result') {
+        if (d.ok) {
+          const msg = `Executed ${d.side} ${d.symbol} @ $${formatPrice(d.price)} (live paper wallet).`;
+          appState.realizedNews.unshift({ time: 'Just now', tag: 'FILLED', text: msg });
+          showToast(msg);
+          speakText(msg);
+        } else {
+          showToast(d.error || 'Order rejected.');
+        }
+        renderPositionsAndNews();
+      }
+    });
+    requestAccount();
+    setInterval(requestAccount, 2000);
+
+    function formatPrice(val) {
+      if (!(val > 0)) return '--';
+      return val >= 100
+        ? val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : val.toFixed(4);
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3600);
+    }
+
+    function navigateTo(view) {
+      const target = ['home', 'trading', 'arena'].includes(view) ? view : 'home';
+      appState.activeView = target;
+
+      document.querySelectorAll('.app-view').forEach((el) => {
+        el.classList.toggle('hidden', el.id !== `view-${target}`);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.nav === target;
+        btn.className = `nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+          active
+            ? 'bg-gradient-to-r from-[#FFC847]/25 to-[#F7CA55]/25 text-white border border-[#FFC847]/60 shadow-sm shadow-[#FFC847]/20'
+            : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
+        }`;
+      });
+
+      // Full assistant drawer on Home; floating mascot outside Home
+      const mascotContainer = document.getElementById('zealFloatingMascotContainer');
+      if (target === 'home') {
+        mascotContainer.classList.add('hidden');
+        toggleMascotPopover(false);
+      } else {
+        mascotContainer.classList.remove('hidden');
+      }
+
+      if (target === 'trading') {
+        renderTradingDesk();
+      } else if (target === 'arena') {
+        resizeArenaCanvas();
+        drawApexArenaFrame();
+      }
+    }
+
+    function toggleMascotPopover(forceState) {
+      const pop = document.getElementById('mascotQuickPopover');
+      if (!pop) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) {
+        const input = document.getElementById('mascotQuickInput');
+        if (input) input.focus();
+      }
+    }
+
+    // =========================================================================
+    // 4. HOME & TRADING DESK (ORDER BOOK, CHART, GUARDRAIL TICKET, NEWS)
+    // =========================================================================
+    function renderMarketPulse() {
+      const strip = document.getElementById('liveTickerStrip');
+      const grid = document.getElementById('homeMarketPulseGrid');
+
+      strip.innerHTML = MARKET_PAIRS.map((c) => {
+        const up = c.change24h >= 0;
+        return `
+          <button type="button" onclick="jumpToTradePair('${c.symbol}')" class="inline-flex items-center gap-2 hover:text-[#FFC847] transition">
+            <span class="font-bold text-white">${c.symbol}/USD</span>
+            <span class="text-gray-200">$${formatPrice(c.price)}</span>
+            <span class="${up ? 'text-[#02C076]' : 'text-[#F6465D]'}">${up ? '+' : ''}${c.change24h.toFixed(2)}%</span>
+          </button>
+        `;
+      }).join('');
+
+      if (grid) {
+        grid.innerHTML = MARKET_PAIRS.map((c) => {
+          const up = c.change24h >= 0;
+          return `
+            <button type="button" onclick="jumpToTradePair('${c.symbol}')" class="p-4 rounded-2xl bg-[#1e1e26] hover:bg-[#282833] border border-white/10 hover:border-[#FFC847]/50 text-left transition group">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-white group-hover:text-[#FFC847]">${c.symbol}/USD</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${up ? 'bg-[#02C076]/15 text-[#02C076]' : 'bg-[#F6465D]/15 text-[#F6465D]'}">
+                  ${up ? '+' : ''}${c.change24h.toFixed(2)}%
+                </span>
+              </div>
+              <div class="text-xs text-gray-400 mt-0.5">${c.name}</div>
+              <div class="flex items-baseline justify-between mt-3 font-mono">
+                <span class="text-base font-extrabold text-white">$${formatPrice(c.price)}</span>
+                <span class="text-[11px] text-gray-400">Vol ${c.vol}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('homeBalanceStat').textContent = `$${formatPrice(getBalance())}`;
+      document.getElementById('homeRewardsStat').textContent = `${appState.arena.rewardsOnyx.toLocaleString()} ONYX`;
+      document.getElementById('homeHighScoreStat').textContent = appState.arena.highScore;
+    }
+
+    function jumpToTradePair(symbol) {
+      appState.selectedPair = symbol;
+      navigateTo('trading');
+    }
+
+    function changeSelectedPair(symbol) {
+      appState.selectedPair = symbol;
+      renderTradingDesk();
+    }
+
+    function setTicketSide(side) {
+      appState.ticketSide = side === 'SELL' ? 'SELL' : 'BUY';
+      const buyBtn = document.getElementById('ticketBuyTab');
+      const sellBtn = document.getElementById('ticketSellTab');
+      const subBtn = document.getElementById('ticketSubmitBtn');
+      const coin = MARKET_PAIRS.find((c) => c.symbol === appState.selectedPair) || MARKET_PAIRS[0];
+
+      if (appState.ticketSide === 'BUY') {
+        buyBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#02C076] text-[#0C0C0F] shadow';
+        sellBtn.className = 'py-2 rounded-lg text-xs font-extrabold text-gray-400 hover:text-white';
+        subBtn.className = 'w-full py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-[#02C076] to-[#FFC847] text-[#0C0C0F] shadow-lg shadow-[#02C076]/20';
+        subBtn.textContent = `Buy / Long ${coin.symbol}`;
+      } else {
+        sellBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#F6465D] text-white shadow';
+        buyBtn.className = 'py-2 rounded-lg text-xs font-extrabold text-gray-400 hover:text-white';
+        subBtn.className = 'w-full py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-[#F6465D] to-[#F7CA55] text-white shadow-lg shadow-[#F6465D]/20';
+        subBtn.textContent = `Sell / Short ${coin.symbol}`;
+      }
+    }
+
+    function setTicketAmount(usd) {
+      const inp = document.getElementById('ticketUsdAmount');
+      if (inp) inp.value = usd;
+    }
+
+    function renderTradingDesk() {
+      const select = document.getElementById('deskPairSelect');
+      select.innerHTML = MARKET_PAIRS.map(
+        (c) => `<option value="${c.symbol}" ${c.symbol === appState.selectedPair ? 'selected' : ''}>${c.symbol}/USD — ${c.name}</option>`
+      ).join('');
+
+      const coin = MARKET_PAIRS.find((c) => c.symbol === appState.selectedPair) || MARKET_PAIRS[0];
+      const up = coin.change24h >= 0;
+
+      document.getElementById('deskLastPrice').textContent = `$${formatPrice(coin.price)}`;
+      const chgEl = document.getElementById('deskChange24h');
+      chgEl.textContent = `${up ? '+' : ''}${coin.change24h.toFixed(2)}%`;
+      chgEl.className = `font-mono font-bold text-sm ${up ? 'text-[#02C076]' : 'text-[#F6465D]'}`;
+      document.getElementById('deskAvailableBalance').textContent = `$${formatPrice(getBalance())}`;
+      document.getElementById('chartHeaderLabel').textContent = `${coin.symbol}/USD Live Price Action`;
+
+      const limitInput = document.getElementById('ticketLimitPrice');
+      if (limitInput && document.activeElement !== limitInput) {
+        limitInput.value = coin.price >= 100 ? coin.price.toFixed(2) : coin.price.toFixed(4);
+      }
+
+      setTicketSide(appState.ticketSide);
+      renderOrderBook(coin);
+      renderPositionsAndNews();
+      drawTradingChart();
+    }
+
+    function renderOrderBook(coin) {
+      const asksEl = document.getElementById('orderBookAsksList');
+      const bidsEl = document.getElementById('orderBookBidsList');
+      const spreadEl = document.getElementById('orderBookSpreadBar');
+      const bk = appState.books[coin.symbol];
+      if (!bk || !bk.asks.length || !bk.bids.length) {
+        asksEl.innerHTML = '<div class="text-gray-400 text-xs py-2 px-1.5">Loading live order book…</div>';
+        bidsEl.innerHTML = '';
+        spreadEl.textContent = 'Spread: --';
+        return;
+      }
+      const row = (r, cls, hov) => `
+          <button type="button" onclick="fillLimitFromBook(${r.price})" class="w-full grid grid-cols-3 py-1 px-1.5 rounded hover:bg-[${hov}]/15 text-left transition">
+            <span class="text-[${cls}]">$${formatPrice(r.price)}</span>
+            <span class="text-right text-gray-300">${r.size}</span>
+            <span class="text-right text-gray-400">$${r.total}</span>
+          </button>`;
+      asksEl.innerHTML = bk.asks.slice().reverse().map((a) => row(a, '#F6465D', '#F6465D')).join('');
+      bidsEl.innerHTML = bk.bids.map((b) => row(b, '#02C076', '#02C076')).join('');
+      const spread = bk.asks[0].price - bk.bids[0].price;
+      spreadEl.textContent = `Spread: $${formatPrice(spread)} (${((spread / bk.asks[0].price) * 100).toFixed(3)}%)`;
+    }
+
+    function fillLimitFromBook(price) {
+      const inp = document.getElementById('ticketLimitPrice');
+      if (inp) {
+        inp.value = price >= 100 ? price.toFixed(2) : price.toFixed(4);
+        showToast(`Order price set to $${formatPrice(price)}`);
+      }
+    }
+
+    function renderPositionsAndNews() {
+      const posEl = document.getElementById('deskPositionsList');
+      const countEl = document.getElementById('positionsCountBadge');
+      const plist = getPositions();
+      countEl.textContent = `${plist.length} Open`;
+
+      posEl.innerHTML = plist.length
+        ? plist
+            .map((p) => {
+              const coin = MARKET_PAIRS.find((c) => c.symbol === p.pair) || MARKET_PAIRS[0];
+              const diffPct = ((coin.price - p.entry) / p.entry) * (p.side === 'BUY' ? 1 : -1);
+              const pnl = typeof p.pnl === 'number' ? p.pnl : p.usd * diffPct;
+              const up = pnl >= 0;
+              return `
+                <div class="p-2.5 rounded-xl bg-[#1e1e26] border border-white/10 flex items-center justify-between font-mono">
+                  <div>
+                    <span class="font-bold text-white">${p.pair}</span>
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] ${p.side === 'BUY' ? 'bg-[#02C076]/20 text-[#02C076]' : 'bg-[#F6465D]/20 text-[#F6465D]'}">${p.side}</span>
+                    <div class="text-[11px] text-gray-400 mt-0.5">$${p.usd.toFixed(0)} @ $${formatPrice(p.entry)}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-bold ${up ? 'text-[#02C076]' : 'text-[#F6465D]'}">${up ? '+' : ''}$${pnl.toFixed(2)}</div>
+                    <button type="button" onclick="closeSimulatedPosition('${p.id}')" class="text-[10px] text-gray-400 hover:text-white underline mt-0.5">Close</button>
+                  </div>
+                </div>`;
+            })
+            .join('')
+        : '<div class="text-gray-400 text-xs">No open simulated positions.</div>';
+
+      const newsEl = document.getElementById('realizedNewsList');
+      const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const items = appState.realizedNews.concat(appState.liveNews);
+      newsEl.innerHTML = items.length
+        ? items
+            .map((n) => {
+              const safeUrl = n.url && /^https?:\/\//i.test(n.url) ? esc(n.url) : '';
+              const body = safeUrl
+                ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-gray-200 hover:text-[#FFC847]">${esc(n.text)}</a>`
+                : `<span class="text-gray-200">${esc(n.text)}</span>`;
+              return `
+          <div class="p-2.5 rounded-xl bg-[#1e1e26] border border-white/5 flex items-start justify-between gap-3">
+            <div>
+              <span class="px-1.5 py-0.5 rounded bg-[#FFC847]/15 text-[#FFC847] font-mono text-[10px] font-bold mr-1.5">${esc(n.tag)}</span>
+              ${body}
+            </div>
+            <span class="text-[10px] font-mono text-gray-500 shrink-0">${esc(n.time)}</span>
+          </div>`;
+            })
+            .join('')
+        : '<div class="text-gray-400 text-xs">Loading live headlines…</div>';
+    }
+
+    function closeSimulatedPosition(posId) {
+      if (account) {
+        const hp = account.positions.find((p) => 'T' + p.openTime === posId);
+        if (hp && hasHost()) {
+          window.parent.postMessage({ type: 'ox-close', openTime: hp.openTime }, '*');
+          showToast(`Closing ${hp.symbol} position…`);
+          setTimeout(requestAccount, 300);
+        }
+        return;
+      }
+      const idx = appState.positions.findIndex((p) => p.id === posId);
+      if (idx === -1) return;
+      const pos = appState.positions[idx];
+      const coin = MARKET_PAIRS.find((c) => c.symbol === pos.pair) || MARKET_PAIRS[0];
+      const diffPct = ((coin.price - pos.entry) / pos.entry) * (pos.side === 'BUY' ? 1 : -1);
+      const pnl = pos.usd * diffPct;
+      appState.balanceUsd += pos.usd + pnl;
+      appState.positions.splice(idx, 1);
+      appState.realizedNews.unshift({
+        time: 'Just now',
+        tag: 'REALIZED',
+        text: `Closed ${pos.side} ${pos.pair} ($${pos.usd}) with ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} PnL.`,
+      });
+      renderMarketPulse();
+      renderTradingDesk();
+      showToast(`Closed ${pos.pair} position (${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}).`);
+    }
+
+    // High-Stakes Order Confirmation Guardrail
+    function requestOrderExecution(prefilledOrder = null) {
+      const coin = prefilledOrder
+        ? MARKET_PAIRS.find((c) => c.symbol === prefilledOrder.pair) || MARKET_PAIRS[0]
+        : MARKET_PAIRS.find((c) => c.symbol === appState.selectedPair) || MARKET_PAIRS[0];
+
+      const side = prefilledOrder ? prefilledOrder.side : appState.ticketSide;
+      const usd = prefilledOrder
+        ? prefilledOrder.usd
+        : parseFloat(document.getElementById('ticketUsdAmount')?.value || '0');
+      const price = prefilledOrder
+        ? coin.price
+        : parseFloat(document.getElementById('ticketLimitPrice')?.value || String(coin.price));
+
+      if (!(coin.price > 0)) {
+        showToast('Waiting for the live price…');
+        return;
+      }
+      if (!usd || usd < 10) {
+        showToast('Minimum simulated order size is $10.');
+        return;
+      }
+      if (usd > getBalance()) {
+        showToast('Insufficient simulated USD balance.');
+        return;
+      }
+
+      const orderSpec = { pair: coin.symbol, side, usd, price };
+
+      // Require explicit confirmation modal for orders >= $1,000 or AI-initiated orders
+      if (usd >= 1000 || Boolean(prefilledOrder)) {
+        appState.pendingOrder = orderSpec;
+        const detailsEl = document.getElementById('tradeConfirmDetails');
+        detailsEl.innerHTML = `
+          <div class="flex justify-between"><span class="text-gray-400">Action:</span><span class="font-bold ${side === 'BUY' ? 'text-[#02C076]' : 'text-[#F6465D]'}">${side} ${coin.symbol}/USD</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Notional Value:</span><span class="text-white font-bold">$${usd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Execution Price:</span><span class="text-[#FFC847]">$${formatPrice(price)}</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Est. Units:</span><span class="text-gray-200">${(usd / price).toFixed(5)} ${coin.symbol}</span></div>
+        `;
+        document.getElementById('tradeConfirmModal').classList.remove('hidden');
+        return;
+      }
+
+      executeConfirmedOrder(orderSpec);
+    }
+
+    function closeTradeConfirmModal() {
+      appState.pendingOrder = null;
+      document.getElementById('tradeConfirmModal').classList.add('hidden');
+    }
+
+    function confirmAndExecutePendingOrder() {
+      if (!appState.pendingOrder) return;
+      const order = appState.pendingOrder;
+      closeTradeConfirmModal();
+      executeConfirmedOrder(order);
+    }
+
+    function executeConfirmedOrder(order) {
+      if (account && hasHost()) {
+        const qty = Number((order.usd / order.price).toPrecision(6));
+        window.parent.postMessage(
+          { type: 'ox-place', spec: { symbol: order.pair, side: order.side === 'BUY' ? 'Buy' : 'Sell', type: 'Market', price: order.price, qty, leverage: 1, tp: 0, sl: 0 }, livePrice: order.price },
+          '*'
+        );
+        showToast('Sending order to your wallet…');
+        setTimeout(requestAccount, 400);
+        return;
+      }
+      appState.balanceUsd -= order.usd;
+      appState.positions.unshift({
+        id: `POS-${Date.now().toString().slice(-4)}`,
+        pair: order.pair,
+        side: order.side,
+        usd: order.usd,
+        entry: order.price,
+      });
+      appState.realizedNews.unshift({
+        time: 'Just now',
+        tag: 'FILLED',
+        text: `Executed ${order.side} $${order.usd.toFixed(0)} ${order.pair} @ $${formatPrice(order.price)}.`,
+      });
+      renderMarketPulse();
+      renderTradingDesk();
+      const summary = `Executed ${order.side} $${order.usd} of ${order.pair} at $${formatPrice(order.price)}.`;
+      showToast(summary);
+      speakText(summary);
+    }
+
+    function drawTradingChart() {
+      const canvas = document.getElementById('tradingChartCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const series = appState.priceHistory[appState.selectedPair] || [];
+      if (series.length < 2) {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.font = '13px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Loading live Binance candles…', w / 2, h / 2);
+        ctx.textAlign = 'start';
+        return;
+      }
+      const minP = Math.min(...series) * 0.999;
+      const maxP = Math.max(...series) * 1.001;
+      const span = maxP - minP || 1;
+
+      const getX = (idx) => (idx / (series.length - 1)) * (w - 24) + 12;
+      const getY = (val) => h - 22 - ((val - minP) / span) * (h - 44);
+
+      // Gradient area under price line
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255, 200, 71, 0.28)');
+      grad.addColorStop(1, 'rgba(247, 202, 85, 0.0)');
+
+      ctx.beginPath();
+      series.forEach((val, idx) => {
+        const x = getX(idx);
+        const y = getY(val);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(getX(series.length - 1), h);
+      ctx.lineTo(getX(0), h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Main Electric Cyan price line
+      ctx.beginPath();
+      series.forEach((val, idx) => {
+        const x = getX(idx);
+        const y = getY(val);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#FFC847';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Luminous Violet EMA-12 line
+      ctx.beginPath();
+      let ema = series[0];
+      const k = 2 / 13;
+      series.forEach((val, idx) => {
+        ema = val * k + ema * (1 - k);
+        const x = getX(idx);
+        const y = getY(ema);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#F7CA55';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 5. PLAY TO EARN: APEX REFLEX & SURGE ARENA CANVAS GAME
+    // =========================================================================
+    function resizeArenaCanvas() {
+      const canvas = document.getElementById('apexArenaCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+
+    // ---- Saved account numbers: same keys as the standalone Apex Arena game (games/apex-arena.html) ----
+    const ARENA_KEYS = { best: 'oxApex:best', onyx: 'oxApex:onyx' };
+    const arenaSaved = { best: null, onyx: null };
+    function readArenaStore() {
+      try {
+        const a = appState.arena;
+        const b = Number(localStorage.getItem(ARENA_KEYS.best));
+        const o = Number(localStorage.getItem(ARENA_KEYS.onyx));
+        if (b > 0) a.highScore = Math.max(a.highScore, b);
+        if (o > 0) a.rewardsOnyx = Math.max(a.rewardsOnyx, o);
+        arenaSaved.best = a.highScore;
+        arenaSaved.onyx = a.rewardsOnyx;
+      } catch (e) {}
+    }
+    function writeArenaStore() {
+      try {
+        const a = appState.arena;
+        if (a.highScore !== arenaSaved.best) { localStorage.setItem(ARENA_KEYS.best, String(a.highScore)); arenaSaved.best = a.highScore; }
+        if (a.rewardsOnyx !== arenaSaved.onyx) { localStorage.setItem(ARENA_KEYS.onyx, String(a.rewardsOnyx)); arenaSaved.onyx = a.rewardsOnyx; }
+      } catch (e) {}
+    }
+    readArenaStore();
+    window.addEventListener('focus', () => { readArenaStore(); renderMarketPulse(); });
+    window.addEventListener('pagehide', writeArenaStore);
+
+    function updateArenaHud() {
+      const a = appState.arena;
+      writeArenaStore();
+      document.getElementById('arenaScoreVal').textContent = a.score;
+      document.getElementById('arenaSurgeVal').textContent = `${Math.round(a.surgeEnergy)}%`;
+      document.getElementById('arenaRewardsVal').textContent = a.rewardsOnyx.toLocaleString();
+      const pill = document.getElementById('arenaStatusPill');
+      if (a.running) {
+        pill.textContent = a.surgeActiveTimer > 0 ? 'SURGE OVERDRIVE' : 'LIVE';
+        pill.className = a.surgeActiveTimer > 0 ? 'text-[#F7CA55] font-bold' : 'text-[#02C076] font-bold';
+      } else {
+        pill.textContent = 'PAUSED / READY';
+        pill.className = 'text-[#FFC847]';
+      }
+      renderMarketPulse();
+    }
+
+    function startApexArena() {
+      navigateTo('arena');
+      resizeArenaCanvas();
+      if (!appState.arena.running) {
+        appState.arena.running = true;
+        appState.arena.lastFrame = performance.now();
+        updateArenaHud();
+        requestAnimationFrame(stepApexArena);
+      }
+    }
+
+    function pauseApexArena() {
+      appState.arena.running = false;
+      updateArenaHud();
+      drawApexArenaFrame();
+    }
+
+    function resetApexArena() {
+      const a = appState.arena;
+      a.score = 0;
+      a.surgeEnergy = 100;
+      a.surgeActiveTimer = 0;
+      a.playerX = 0.5;
+      a.entities = [];
+      a.particles = [];
+      a.running = true;
+      a.lastFrame = performance.now();
+      updateArenaHud();
+      requestAnimationFrame(stepApexArena);
+    }
+
+    function triggerArenaSurge() {
+      navigateTo('arena');
+      const a = appState.arena;
+      if (a.surgeEnergy < 40) {
+        showToast('Need at least 40% Surge energy—collect Cyan or Violet cores!');
+        return;
+      }
+      a.surgeEnergy = Math.max(0, a.surgeEnergy - 40);
+      a.surgeActiveTimer = 3.5; // 3.5 seconds of magnet + shield overdrive
+      if (!a.running) startApexArena();
+      updateArenaHud();
+      showToast('SURGE BOOST ACTIVATED! Magnet & Shield online.');
+    }
+
+    function spawnArenaEntity() {
+      const r = Math.random();
+      let kind = 'cyan'; // +10 pts, +12 surge
+      if (r > 0.78) kind = 'hazard'; // crimson block
+      else if (r > 0.56) kind = 'violet'; // +25 pts, +25 surge
+
+      appState.arena.entities.push({
+        x: 0.08 + Math.random() * 0.84,
+        y: -0.05,
+        vy: 0.34 + Math.random() * 0.25 + Math.min(0.35, appState.arena.score * 0.0004),
+        kind,
+        radius: kind === 'violet' ? 13 : 11,
+      });
+    }
+
+    function stepApexArena(now) {
+      const a = appState.arena;
+      if (!a.running) return;
+
+      const dt = Math.min(0.05, (now - a.lastFrame) / 1000);
+      a.lastFrame = now;
+
+      // Player movement
+      const speed = a.surgeActiveTimer > 0 ? 1.05 : 0.75;
+      if (a.keys.left) a.playerX = Math.max(0.06, a.playerX - speed * dt);
+      if (a.keys.right) a.playerX = Math.min(0.94, a.playerX + speed * dt);
+
+      if (a.surgeActiveTimer > 0) {
+        a.surgeActiveTimer = Math.max(0, a.surgeActiveTimer - dt);
+      } else {
+        a.surgeEnergy = Math.min(100, a.surgeEnergy + 4 * dt);
+      }
+
+      if (Math.random() < 2.6 * dt) spawnArenaEntity();
+
+      const canvas = document.getElementById('apexArenaCanvas');
+      const w = canvas ? canvas.width : 800;
+      const h = canvas ? canvas.height : 400;
+      const px = a.playerX * w;
+      const py = h - 36;
+
+      for (let i = a.entities.length - 1; i >= 0; i--) {
+        const ent = a.entities[i];
+        ent.y += ent.vy * dt;
+
+        // Surge magnet pulls cores toward player
+        if (a.surgeActiveTimer > 0 && ent.kind !== 'hazard') {
+          ent.x += (a.playerX - ent.x) * 4.5 * dt;
+        }
+
+        const ex = ent.x * w;
+        const ey = ent.y * h;
+        const dist = Math.hypot(ex - px, ey - py);
+
+        if (dist < ent.radius + 20) {
+          if (ent.kind === 'hazard') {
+            if (a.surgeActiveTimer > 0) {
+              // Shield smashes hazard for bonus points
+              a.score += 15;
+              a.rewardsOnyx += 5;
+            } else {
+              a.running = false;
+              a.highScore = Math.max(a.highScore, a.score);
+              updateArenaHud();
+              drawApexArenaFrame(true);
+              showToast(`Arena Run Ended! Final Score: ${a.score}`);
+              return;
+            }
+          } else if (ent.kind === 'violet') {
+            a.score += 25;
+            a.rewardsOnyx += 10;
+            a.surgeEnergy = Math.min(100, a.surgeEnergy + 25);
+          } else {
+            a.score += 10;
+            a.rewardsOnyx += 4;
+            a.surgeEnergy = Math.min(100, a.surgeEnergy + 12);
+          }
+          a.highScore = Math.max(a.highScore, a.score);
+          a.entities.splice(i, 1);
+          continue;
+        }
+
+        if (ent.y > 1.08) {
+          a.entities.splice(i, 1);
+        }
+      }
+
+      updateArenaHud();
+      drawApexArenaFrame();
+      requestAnimationFrame(stepApexArena);
+    }
+
+    function drawApexArenaFrame(gameOver = false) {
+      const canvas = document.getElementById('apexArenaCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const a = appState.arena;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cyber horizon grid lines
+      ctx.strokeStyle = 'rgba(255, 200, 71, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 48) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Falling Entities
+      a.entities.forEach((ent) => {
+        const ex = ent.x * w;
+        const ey = ent.y * h;
+        ctx.save();
+        if (ent.kind === 'hazard') {
+          ctx.fillStyle = '#F6465D';
+          ctx.shadowColor = '#F6465D';
+          ctx.shadowBlur = 14;
+          ctx.fillRect(ex - 11, ey - 11, 22, 22);
+        } else if (ent.kind === 'violet') {
+          ctx.fillStyle = '#F7CA55';
+          ctx.shadowColor = '#F7CA55';
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(ex, ey, ent.radius, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#FFC847';
+          ctx.shadowColor = '#FFC847';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(ex, ey, ent.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // Player Ship / Runner
+      const px = a.playerX * w;
+      const py = h - 36;
+      ctx.save();
+      if (a.surgeActiveTimer > 0) {
+        ctx.strokeStyle = '#F7CA55';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, 28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#FFC847';
+      ctx.shadowColor = '#FFC847';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(px, py - 18);
+      ctx.lineTo(px + 20, py + 14);
+      ctx.lineTo(px, py + 7);
+      ctx.lineTo(px - 20, py + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      if (!a.running) {
+        ctx.fillStyle = 'rgba(12, 12, 15, 0.72)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(gameOver ? `RUN COMPLETE • SCORE: ${a.score}` : 'APEX REFLEX & SURGE ARENA', w / 2, h / 2 - 10);
+        ctx.fillStyle = '#FFC847';
+        ctx.font = '600 13px JetBrains Mono, monospace';
+        ctx.fillText('Press "Start Arena" or say "Start Apex" to launch', w / 2, h / 2 + 18);
+      }
+    }
+
+    // =========================================================================
+    // 6. AI & PROXY SETTINGS MODAL (PROXY / SESSION KEYS / LOCAL ENGINE)
+    // =========================================================================
+    function openSettingsModal() {
+      syncSettingsModalUI();
+      document.getElementById('aiSettingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('aiSettingsModal').classList.add('hidden');
+    }
+
+    function selectAiEngineMode(mode) {
+      appState.aiMode = ['proxy', 'session', 'local'].includes(mode) ? mode : 'proxy';
+      saveEngineSettings();
+      syncSettingsModalUI();
+    }
+
+    function saveEngineSettings() {
+      const ep = document.getElementById('proxyEndpointInput')?.value?.trim();
+      if (ep) appState.proxyEndpoint = ep;
+      updateEngineBadges();
+    }
+
+    function saveSessionKeysFromInputs() {
+      const groqVal = document.getElementById('sessionGroqKeyInput')?.value?.trim() || '';
+      const geminiVal = document.getElementById('sessionGeminiKeyInput')?.value?.trim() || '';
+      try {
+        if (groqVal) sessionStorage.setItem('onyx_session_groq_key', groqVal);
+        else sessionStorage.removeItem('onyx_session_groq_key');
+
+        if (geminiVal) sessionStorage.setItem('onyx_session_gemini_key', geminiVal);
+        else sessionStorage.removeItem('onyx_session_gemini_key');
+      } catch (_) {}
+      updateEngineBadges();
+    }
+
+    function clearSessionApiKeys() {
+      try {
+        sessionStorage.removeItem('onyx_session_groq_key');
+        sessionStorage.removeItem('onyx_session_gemini_key');
+      } catch (_) {}
+      const gInp = document.getElementById('sessionGroqKeyInput');
+      const mInp = document.getElementById('sessionGeminiKeyInput');
+      if (gInp) gInp.value = '';
+      if (mInp) mInp.value = '';
+      updateEngineBadges();
+      showToast('Session API keys wiped from sessionStorage.');
+    }
+
+    function getSessionKeys() {
+      try {
+        return {
+          groq: sessionStorage.getItem('onyx_session_groq_key') || '',
+          gemini: sessionStorage.getItem('onyx_session_gemini_key') || '',
+        };
+      } catch (_) {
+        return { groq: '', gemini: '' };
+      }
+    }
+
+    function syncSettingsModalUI() {
+      document.querySelectorAll('.ai-mode-card').forEach((card) => {
+        const active = card.dataset.aimode === appState.aiMode;
+        card.className = `ai-mode-card p-3 rounded-xl border text-left transition ${
+          active
+            ? 'bg-[#1e1e26] border-[#FFC847] shadow-md shadow-[#FFC847]/15'
+            : 'bg-[#0C0C0F] border-white/10 hover:border-white/25'
+        }`;
+      });
+
+      document.getElementById('settingsProxySection').classList.toggle('hidden', appState.aiMode !== 'proxy');
+      document.getElementById('settingsSessionSection').classList.toggle('hidden', appState.aiMode !== 'session');
+
+      const keys = getSessionKeys();
+      const gInp = document.getElementById('sessionGroqKeyInput');
+      const mInp = document.getElementById('sessionGeminiKeyInput');
+      if (gInp) gInp.value = keys.groq;
+      if (mInp) mInp.value = keys.gemini;
+      updateCacheStatsUI();
+      updateEngineBadges();
+    }
+
+    function updateEngineBadges() {
+      const badge = document.getElementById('zealActiveModeBadge');
+      const homeStat = document.getElementById('homeEngineStat');
+      const dot = document.getElementById('aiModeIndicatorDot');
+
+      if (appState.aiMode === 'proxy') {
+        if (badge) badge.textContent = 'Proxy Mode';
+        if (homeStat) homeStat.textContent = `Backend Proxy (${appState.proxyEndpoint})`;
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#FFC847]';
+      } else if (appState.aiMode === 'session') {
+        const keys = getSessionKeys();
+        const readyCount = (keys.groq ? 1 : 0) + (keys.gemini ? 1 : 0);
+        if (badge) badge.textContent = `Session Keys (${readyCount}/2)`;
+        if (homeStat) homeStat.textContent = `Direct Session (${readyCount} key${readyCount === 1 ? '' : 's'} loaded)`;
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#F7CA55]';
+      } else {
+        if (badge) badge.textContent = 'Local Engine';
+        if (homeStat) homeStat.textContent = 'Local Built-in Engine (Offline)';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#02C076]';
+      }
+    }
+
+    // =========================================================================
+    // 7. ZEAL AI: VOICE INPUT (~500MS HOLD), CHUNKED TTS, ROUTER & DUAL-PROVIDER
+    // =========================================================================
+    function initSpeechCapabilities() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      appState.speechSupported = Boolean(SpeechRec && isSecure);
+
+      const banner = document.getElementById('speechFallbackBanner');
+      const reasonEl = document.getElementById('speechFallbackReason');
+      const holdBtn = document.getElementById('homeVoiceHoldBtn');
+
+      if (!appState.speechSupported) {
+        banner.classList.remove('hidden');
+        reasonEl.textContent = !isSecure
+          ? 'Voice recognition requires HTTPS or localhost—use fast text chat or quick action buttons below.'
+          : 'This browser does not support SpeechRecognition—use fast text chat or quick action buttons below.';
+        if (holdBtn) {
+          holdBtn.classList.add('opacity-60');
+          document.getElementById('homeVoiceBtnLabel').textContent = 'Voice Unavailable (Use Text Below)';
+        }
+      }
+    }
+
+    function toggleMuteSpeech() {
+      appState.muted = !appState.muted;
+      document.getElementById('globalMuteIcon').textContent = appState.muted ? '🔇' : '🔊';
+      document.getElementById('globalMuteLabel').textContent = appState.muted ? 'Muted' : 'Voice On';
+      if (appState.muted) stopSpeakingNow();
+      showToast(appState.muted ? 'Zeal AI speech muted.' : 'Zeal AI speech enabled.');
+    }
+
+    function updateSpeakingControls(speaking) {
+      appState.isSpeaking = speaking;
+      ['globalStopSpeakBtn', 'drawerStopBtn', 'mascotStopSpeakBtn'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !speaking);
+      });
+    }
+
+    function stopSpeakingNow() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (_) {}
+      updateSpeakingControls(false);
+    }
+
+    // Chunked SpeechSynthesis so long replies never cut off mid-sentence
+    function speakText(rawText) {
+      if (appState.muted || !('speechSynthesis' in window)) return;
+      const clean = String(rawText || '')
+        .replace(/[*_`#>]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return;
+
+      stopSpeakingNow();
+
+      // Split into sentence-safe chunks <= 160 chars
+      const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      const chunks = [];
+      let current = '';
+      sentences.forEach((s) => {
+        const trimmed = s.trim();
+        if (!trimmed) return;
+        if ((current + ' ' + trimmed).trim().length <= 160) {
+          current = (current + ' ' + trimmed).trim();
+        } else {
+          if (current) chunks.push(current);
+          current = trimmed;
+        }
+      });
+      if (current) chunks.push(current);
+
+      let idx = 0;
+      const speakNextChunk = () => {
+        if (appState.muted || idx >= chunks.length) {
+          updateSpeakingControls(false);
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(chunks[idx]);
+        utter.lang = 'en-US';
+        utter.rate = 1.03;
+        utter.onstart = () => updateSpeakingControls(true);
+        utter.onend = () => {
+          idx += 1;
+          speakNextChunk();
+        };
+        utter.onerror = () => updateSpeakingControls(false);
+        window.speechSynthesis.speak(utter);
+      };
+
+      speakNextChunk();
+    }
+
+    // ~500ms Long-Press Voice Hold Handlers
+    function setVoiceVisualState(listening, statusMsg = '') {
+      appState.isListening = listening;
+      ['zealHomeSvg', 'zealMascotSvg'].forEach((id) => {
+        const svg = document.getElementById(id);
+        if (svg) {
+          svg.classList.toggle('zeal-ring-active', listening);
+          svg.classList.toggle('zeal-ring-spin', !listening);
+        }
+      });
+
+      const statusEl = document.getElementById('zealVoiceStatusText');
+      const mascotSub = document.getElementById('mascotSubline');
+      const interimBar = document.getElementById('interimTranscriptBar');
+
+      if (statusEl) {
+        statusEl.textContent = statusMsg || (listening ? 'Listening live — release when finished' : 'Hold mic ~500ms for voice or type a command');
+      }
+      if (mascotSub) {
+        mascotSub.textContent = listening ? 'Listening...' : 'Tap Chat • Hold Voice';
+      }
+      if (interimBar) {
+        interimBar.classList.toggle('hidden', !listening);
+      }
+    }
+
+    function onVoicePointerDown(e) {
+      if (e && e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      stopSpeakingNow();
+      appState.longPressFired = false;
+      clearTimeout(appState.holdTimer);
+
+      setVoiceVisualState(false, 'Keep holding (~500ms)...');
+      appState.holdTimer = setTimeout(() => {
+        appState.longPressFired = true;
+        startLiveSpeechRecognition();
+      }, 500);
+    }
+
+    function onVoicePointerUp() {
+      clearTimeout(appState.holdTimer);
+      appState.holdTimer = null;
+      if (!appState.longPressFired && !appState.isListening) {
+        setVoiceVisualState(false);
+      }
+      if (appState.isListening) {
+        setTimeout(() => stopLiveSpeechRecognition(true), 220);
+      }
+    }
+
+    function onVoicePointerCancel() {
+      clearTimeout(appState.holdTimer);
+      appState.holdTimer = null;
+      if (!appState.isListening) setVoiceVisualState(false);
+    }
+
+    function onMascotPointerUp() {
+      const wasLong = appState.longPressFired;
+      clearTimeout(appState.holdTimer);
+      appState.holdTimer = null;
+      appState.longPressFired = false;
+
+      if (appState.isListening) {
+        setTimeout(() => stopLiveSpeechRecognition(true), 220);
+        return;
+      }
+      if (!wasLong) {
+        toggleMascotPopover();
+      }
+    }
+
+    function startLiveSpeechRecognition() {
+      if (!appState.speechSupported) {
+        setVoiceVisualState(false);
+        showToast('SpeechRecognition is unsupported in this browser—use text chat instead.');
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.continuous = true;
+        rec.interimResults = true;
+
+        appState.recognitionInstance = rec;
+        appState.finalText = '';
+        appState.interimText = '';
+        setVoiceVisualState(true);
+        document.getElementById('interimTranscriptText').textContent = 'Listening...';
+
+        rec.onresult = (event) => {
+          let fin = '';
+          let intr = '';
+          for (let i = event.resultIndex || 0; i < event.results.length; i++) {
+            const t = event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) fin += ' ' + t;
+            else intr += ' ' + t;
+          }
+          if (fin.trim()) appState.finalText = (appState.finalText + ' ' + fin).trim();
+          appState.interimText = intr.trim();
+          const preview = [appState.finalText, appState.interimText].filter(Boolean).join(' ').trim();
+          document.getElementById('interimTranscriptText').textContent = preview || 'Listening...';
+        };
+
+        rec.onerror = (err) => {
+          stopLiveSpeechRecognition(false);
+          showToast(`Voice input stopped (${err.error || 'mic error'}). Use text input anytime.`);
+        };
+
+        rec.onend = () => {
+          if (appState.isListening) stopLiveSpeechRecognition(true);
+        };
+
+        rec.start();
+      } catch (_) {
+        setVoiceVisualState(false);
+        showToast('Could not access microphone.');
+      }
+    }
+
+    function stopLiveSpeechRecognition(shouldSubmit) {
+      const rec = appState.recognitionInstance;
+      appState.recognitionInstance = null;
+      const captured = (appState.finalText || appState.interimText || '').trim();
+      appState.finalText = '';
+      appState.interimText = '';
+
+      if (rec) {
+        try {
+          rec.onresult = null;
+          rec.onerror = null;
+          rec.onend = null;
+          rec.stop();
+        } catch (_) {}
+      }
+
+      setVoiceVisualState(false);
+      if (shouldSubmit && captured) {
+        handleZealInput(captured);
+      }
+    }
+
+    // Chat Rendering & Form Handlers
+    function renderZealChat() {
+      const container = document.getElementById('zealMessagesContainer');
+      if (container) {
+        container.innerHTML = appState.messages
+          .map((m) => {
+            const isUser = m.role === 'user';
+            return `
+              <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl whitespace-pre-wrap leading-relaxed ${
+                  isUser
+                    ? 'bg-gradient-to-r from-[#FFC847] to-[#F8C545] text-[#0C0C0F] font-semibold'
+                    : 'bg-[#1e1e26] border border-white/10 text-gray-100'
+                }">${m.text}</div>
+              </div>`;
+          })
+          .join('');
+        container.scrollTop = container.scrollHeight;
+      }
+
+      const lastAssistant = [...appState.messages].reverse().find((m) => m.role === 'assistant');
+      const mascotBox = document.getElementById('mascotLatestReply');
+      if (mascotBox && lastAssistant) {
+        mascotBox.textContent = lastAssistant.text;
+      }
+    }
+
+    function appendZealChat(role, text) {
+      appState.messages.push({ role, text });
+      renderZealChat();
+    }
+
+    function clearZealChat() {
+      appState.messages = [
+        { role: 'assistant', text: 'Conversation cleared. How can Zeal AI assist you next?' },
+      ];
+      renderZealChat();
+    }
+
+    function submitZealTextForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('zealTextInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      handleZealInput(val);
+    }
+
+    function submitMascotQuickForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('mascotQuickInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      handleZealInput(val);
+    }
+
+    // Fast Command & Task Router
+    function routeLocalCommand(rawText) {
+      const q = rawText.toLowerCase().replace(/[.,!?]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+      // Instant Greetings
+      if (/^(hi|hello|hey|yo|greetings|good morning|good afternoon|good evening)\b/.test(q)) {
+        return 'Hello! Welcome to OnyxCapital. Ready to open the Trading Desk, launch Apex Arena, or answer market questions.';
+      }
+
+      // View Switching
+      if (q.includes('home')) {
+        navigateTo('home');
+        return 'Switched to the Home overview and full Zeal AI drawer.';
+      }
+      if (q.includes('trading') || q.includes('trade desk') || q.includes('order book')) {
+        navigateTo('trading');
+        return 'Opened the Trading Desk with live order book, price chart, and order ticket.';
+      }
+
+      // Apex Arena Controls
+      if (q.includes('start apex') || q.includes('play apex') || q.includes('open arena') || q.includes('play to earn')) {
+        startApexArena();
+        return 'Launched Apex Reflex & Surge Arena. Collect Cyan & Violet cores and dodge Crimson blocks!';
+      }
+      if (q.includes('pause apex') || q.includes('stop apex')) {
+        pauseApexArena();
+        return 'Paused Apex Reflex & Surge Arena.';
+      }
+      if (q.includes('reset apex') || q.includes('restart apex')) {
+        resetApexArena();
+        return 'Reset and restarted Apex Reflex & Surge Arena.';
+      }
+      if (q.includes('surge')) {
+        triggerArenaSurge();
+        return 'Triggered Surge Boost in Apex Arena!';
+      }
+
+      // Pre-filled Simulated Trade Ticket with Explicit Confirmation Guardrail
+      const tradeMatch = q.match(/\b(buy|sell|long|short)\s+\$?(\d+(?:\.\d+)?)\s+(btc|eth|sol|0g|avax|tao)\b/);
+      if (tradeMatch) {
+        const side = tradeMatch[1] === 'sell' || tradeMatch[1] === 'short' ? 'SELL' : 'BUY';
+        const usd = parseFloat(tradeMatch[2]);
+        const pair = tradeMatch[3].toUpperCase();
+        appState.selectedPair = pair;
+        appState.ticketSide = side;
+        navigateTo('trading');
+        setTicketAmount(usd);
+        requestOrderExecution({ pair, side, usd });
+        return `Pre-filled a ${side} order for $${usd} of ${pair} and opened the confirmation guardrail modal.`;
+      }
+
+      return null;
+    }
+
+    function generateBuiltInResponse(promptText) {
+      const q = promptText.toLowerCase();
+      if (q.includes('price') || q.includes('market') || q.includes('btc') || q.includes('0g')) {
+        const summary = MARKET_PAIRS.slice(0, 4)
+          .map((c) => `${c.symbol}: $${formatPrice(c.price)} (${c.change24h >= 0 ? '+' : ''}${c.change24h.toFixed(2)}%)`)
+          .join(' • ');
+        return `Live Market Pulse — ${summary}. Say "buy 500 btc" or "open trading desk" to act on any pair.`;
+      }
+      if (q.includes('apex') || q.includes('game') || q.includes('earn')) {
+        return 'In Apex Reflex & Surge Arena, Cyan cores give +10 pts, Violet orbs give +25 pts & Surge energy, and Surge Boost activates a shield magnet. Say "start apex" to play!';
+      }
+      return 'I can switch views ("home", "trading desk", "play to earn"), control Apex Arena ("start apex", "pause apex", "reset apex", "surge"), or pre-fill simulated trades ("buy 1500 btc") with confirmation guardrails.';
+    }
+
+    // Fetch helper with timeout + 1 retry
+    async function fetchWithTimeoutRetry(url, options, timeoutMs = 12000, retries = 1) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { ...options, signal: controller.signal });
+          clearTimeout(timer);
+          if (res.status === 429) {
+            throw new Error('RATE_LIMIT_429');
+          }
+          if (!res.ok) {
+            throw new Error(`HTTP_${res.status}`);
+          }
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          if (attempt === retries || err.message === 'RATE_LIMIT_429') throw err;
+          await new Promise((r) => setTimeout(r, 450));
+        }
+      }
+    }
+
+
+    // ---- Merge glue: share login/auth with the main OnyxCapital page when embedded ----
+    async function getProxyHeaders() {
+      try { if (window.parent && window.parent !== window && typeof window.parent.aiAuthHeaders === 'function') return await window.parent.aiAuthHeaders(); } catch (e) {}
+      return { 'Content-Type': 'application/json' };
+    }
+    const IS_EMBEDDED = (function () { try { return window.parent !== window; } catch (e) { return true; } })();
+    function leaveDesk() { try { window.parent.postMessage({ type: 'ox-cyber-close' }, '*'); } catch (e) {} }
+    function viewFromHash() { const h = (location.hash || '').replace('#', ''); return ['home', 'trading', 'arena'].includes(h) ? h : 'home'; }
+    window.addEventListener('hashchange', () => navigateTo(viewFromHash()));
+    window.addEventListener('message', (e) => { if (e.data && e.data.type === 'ox-cyber-nav') navigateTo(e.data.view); });
+
+    async function queryAiProviders(promptText) {
+      const cacheKey = `${appState.aiMode}:${promptText.toLowerCase().trim()}`;
+      const cached = aiResponseCache.get(cacheKey);
+      if (cached) return cached;
+
+      const systemPrompt = `You are Zeal AI inside OnyxCapital (view: ${appState.activeView}). Be concise, accurate, and helpful.`;
+
+      // Mode C: Local Built-in Engine
+      if (appState.aiMode === 'local') {
+        const localReply = generateBuiltInResponse(promptText);
+        aiResponseCache.set(cacheKey, localReply);
+        return localReply;
+      }
+
+      // Mode B: Direct Session Keys (Groq primary -> Gemini failover)
+      if (appState.aiMode === 'session') {
+        const keys = getSessionKeys();
+        if (!keys.groq && !keys.gemini) {
+          return 'Direct Session Keys mode is active, but no keys are loaded in sessionStorage. Open AI & Proxy Settings to paste a key or switch to Local Engine.';
+        }
+
+        // 1. Primary: Groq Chat Completions
+        if (keys.groq) {
+          try {
+            const groqRes = await fetchWithTimeoutRetry('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${keys.groq}`,
+              },
+              body: JSON.stringify({
+                model: 'openai/gpt-oss-120b',
+                messages: [
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: promptText },
+                ],
+              }),
+            });
+            const data = await groqRes.json();
+            const reply = data?.choices?.[0]?.message?.content?.trim();
+            if (reply) {
+              aiResponseCache.set(cacheKey, reply);
+              return reply;
+            }
+          } catch (err) {
+            if (err.message === 'RATE_LIMIT_429') {
+              showToast('Groq rate limit (429) hit — failing over...');
+            }
+          }
+        }
+
+        // 2. Automatic Failover: Gemini Interactions API
+        if (keys.gemini) {
+          try {
+            const gemRes = await fetchWithTimeoutRetry('https://generativelanguage.googleapis.com/v1beta/interactions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': keys.gemini,
+              },
+              body: JSON.stringify({
+                model: 'gemini-3.8-flash',
+                input: `${systemPrompt}\n\nUser: ${promptText}`,
+              }),
+            });
+            const data = await gemRes.json();
+            const reply = data?.outputs?.find((o) => o.text)?.text?.trim();
+            if (reply) {
+              aiResponseCache.set(cacheKey, reply);
+              return reply;
+            }
+          } catch (err) {
+            if (err.message === 'RATE_LIMIT_429') {
+              return 'Both Groq and Gemini session keys hit rate limits (HTTP 429). Please wait a moment and try again.';
+            }
+          }
+        }
+
+        return `${generateBuiltInResponse(promptText)} (Session providers unreachable — served via local fallback.)`;
+      }
+
+      // Mode A: Backend Proxy Mode (OnyxCapital API) with automatic local fallback
+      try {
+        const proxyRes = await fetchWithTimeoutRetry(appState.proxyEndpoint, {
+          method: 'POST',
+          headers: await getProxyHeaders(),
+          body: JSON.stringify({ system: systemPrompt, messages: [{ role: 'user', content: promptText }], message: promptText, context: 'onyxcapital-' + appState.activeView }),
+        }, 25000, 0);
+        const data = await proxyRes.json();
+        const reply = String(data.reply || data.response || data.text || (data.content && data.content[0] && data.content[0].text) || '').trim();
+        if (reply) {
+          aiResponseCache.set(cacheKey, reply);
+          return reply;
+        }
+      } catch (err) {
+        if (err.message === 'RATE_LIMIT_429') {
+          return 'Proxy rate limit reached (HTTP 429). Please retry in a few seconds.';
+        }
+      }
+
+      const fallback = generateBuiltInResponse(promptText);
+      aiResponseCache.set(cacheKey, fallback);
+      return fallback;
+    }
+
+    async function handleZealInput(rawInput) {
+      const text = String(rawInput || '').trim();
+      if (!text) return;
+
+      stopSpeakingNow();
+      appendZealChat('user', text);
+
+      // 1. Check Fast Command & Task Router first
+      const routed = routeLocalCommand(text);
+      if (routed) {
+        appendZealChat('assistant', routed);
+        speakText(routed);
+        return;
+      }
+
+      // 2. Route to configured AI Engine (Proxy / Session Keys / Local)
+      appendZealChat('assistant', 'Processing...');
+      const pendingIdx = appState.messages.length - 1;
+      const answer = await queryAiProviders(text);
+      appState.messages[pendingIdx].text = answer;
+      renderZealChat();
+      speakText(answer);
+    }
+
+    // =========================================================================
+    // 8. LIVE TICKER SIMULATION, ARENA INPUTS & INITIALIZATION
+    // =========================================================================
+    // ---- LIVE DATA: Binance public REST (prices, 1m candles, order book) + CryptoCompare headlines ----
+    const BN = 'https://api.binance.com/api/v3';
+    const fmtVol = (v) => (v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(0) + 'M' : '$' + (v / 1e3).toFixed(0) + 'K');
+    const agoText = (ts) => {
+      const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+      return m < 1 ? 'Just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
+    };
+    function setFeedStatus(ok) {
+      const el = document.getElementById('liveFeedStatus');
+      if (el) el.textContent = ok ? 'Live feed • Binance' : 'Feed offline — retrying…';
+    }
+    async function loadKlines() {
+      await Promise.allSettled(
+        MARKET_PAIRS.map(async (c) => {
+          const r = await fetch(`${BN}/klines?symbol=${c.symbol}USDT&interval=1m&limit=50`);
+          if (!r.ok) throw new Error('klines ' + c.symbol);
+          const k = await r.json();
+          const closes = k.map((x) => parseFloat(x[4]));
+          if (c.price > 0 && closes.length) closes[closes.length - 1] = c.price;
+          appState.priceHistory[c.symbol] = closes;
+        })
+      );
+      if (appState.activeView === 'trading') drawTradingChart();
+    }
+    async function pollLive() {
+      let okCount = 0;
+      await Promise.allSettled(
+        MARKET_PAIRS.map(async (c) => {
+          const r = await fetch(`${BN}/ticker/24hr?symbol=${c.symbol}USDT`);
+          if (!r.ok) throw new Error('ticker ' + c.symbol);
+          const t = await r.json();
+          c.price = parseFloat(t.lastPrice);
+          c.change24h = parseFloat(t.priceChangePercent);
+          c.vol = fmtVol(parseFloat(t.quoteVolume));
+          const hist = appState.priceHistory[c.symbol];
+          if (hist && hist.length) hist[hist.length - 1] = c.price;
+          okCount++;
+        })
+      );
+      setFeedStatus(okCount > 0);
+      if (appState.activeView === 'trading') {
+        const sym = appState.selectedPair;
+        try {
+          const r = await fetch(`${BN}/depth?symbol=${sym}USDT&limit=5`);
+          if (r.ok) {
+            const d = await r.json();
+            const map = (arr) => arr.map(([pr, q]) => { const price = parseFloat(pr), qty = parseFloat(q); return { price, size: qty.toFixed(qty >= 100 ? 1 : 3), total: (price * qty).toFixed(0) }; });
+            appState.books[sym] = { asks: map(d.asks), bids: map(d.bids) };
+          }
+        } catch (e) {}
+      }
+      renderMarketPulse();
+      if (appState.activeView === 'trading') renderTradingDesk();
+    }
+    async function loadNews() {
+      try {
+        const r = await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN');
+        if (!r.ok) return;
+        const d = await r.json();
+        appState.liveNews = (d.Data || []).slice(0, 12).map((n) => ({
+          time: agoText(n.published_on),
+          tag: String(n.source_info && n.source_info.name || n.source || 'NEWS').toUpperCase().slice(0, 14),
+          text: n.title,
+          url: n.url,
+        }));
+        renderPositionsAndNews();
+      } catch (e) {}
+    }
+    pollLive().then(loadKlines);
+    setInterval(pollLive, 3000);
+    setInterval(loadKlines, 30000);
+    loadNews();
+    setInterval(loadNews, 300000);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') appState.arena.keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') appState.arena.keys.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') appState.arena.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') appState.arena.keys.right = false;
+    });
+
+    window.addEventListener('resize', () => {
+      if (appState.activeView === 'trading') drawTradingChart();
+      if (appState.activeView === 'arena') {
+        resizeArenaCanvas();
+        drawApexArenaFrame();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Touch / pointer steering inside Apex Arena canvas
+      const arenaCanvas = document.getElementById('apexArenaCanvas');
+      if (arenaCanvas) {
+        const steerToPointer = (clientX) => {
+          const rect = arenaCanvas.getBoundingClientRect();
+          if (!rect.width) return;
+          appState.arena.playerX = Math.max(0.06, Math.min(0.94, (clientX - rect.left) / rect.width));
+          if (!appState.arena.running) drawApexArenaFrame();
+        };
+        arenaCanvas.addEventListener('pointerdown', (e) => steerToPointer(e.clientX));
+        arenaCanvas.addEventListener('pointermove', (e) => {
+          if (e.buttons > 0 || e.pointerType === 'touch') steerToPointer(e.clientX);
+        });
+      }
+
+      initSpeechCapabilities();
+      updateEngineBadges();
+      updateCacheStatsUI();
+      renderMarketPulse();
+      renderZealChat();
+      const bb = document.getElementById('backToMarkets'); if (bb && IS_EMBEDDED) bb.classList.remove('hidden');
+      navigateTo(viewFromHash());
+    });
+  </script>
+<script src="assets/onyx-lang.js" defer></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

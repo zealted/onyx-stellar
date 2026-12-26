@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tap Duel · Testnet</title>
+<style>body{margin:0;background:#0b0b0e;color:#f6f1e4;font:15px system-ui}main{max-width:420px;margin:auto;padding:20px;display:grid;gap:12px}button,input,select{font:inherit;padding:12px;border-radius:10px;border:1px solid #333;background:#1a1a22;color:inherit;min-width:0}.go{background:#f4c144;color:#111;border:0;font-weight:700}.row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}a{color:#f4c144}</style><link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body class="ox-plain"><main>
+<h2>Tap Duel · Stellar testnet</h2>
+<p>When GO appears, tap as fast as you can for 10 seconds. Most taps wins the pot. A tie is refunded after 1 hour.</p>
+<button id="con" class="go">Connect passkey wallet</button><div id="bal"></div>
+<select id="stake"><option value="10">Stake 10 XLM</option><option value="50">Stake 50 XLM</option><option value="100">Stake 100 XLM</option></select>
+<select id="size"><option>2</option><option>3</option><option>4</option></select>
+<button id="open">Create room and deposit</button>
+<input id="room" type="number" placeholder="Room number">
+<button id="join">Join room and deposit</button>
+<div id="msg"></div><div id="players"></div>
+<button id="tap" class="go" style="height:180px;font-size:32px;touch-action:manipulation;user-select:none">TAP</button>
+</main>
+<script src="../assets/stellar-config.js"></script><script src="../assets/mp-config.js"></script><script src="../assets/vault-wallet.js"></script>
+<script>
+var $ = function (i) { return document.getElementById(i); }, W = window.OnyxVaultWallet, me, ws, joined, busy;
+var SERVER = location.hostname === 'localhost' ? 'ws://localhost:8090' : '';
+function say(t) { $('msg').textContent = t; }
+function balance() { return W.balance(me).then(function (b) { $('bal').textContent = 'Wallet: ' + b.toFixed(2) + ' XLM'; }); }
+function run(fn) {
+  if (busy) return; if (!me) return say('Connect your wallet first');
+  if (!SERVER) return say('Game server is not online yet. No deposit taken.');
+  busy = true;
+  fn().catch(function (e) { say(e.message || String(e)); }).then(function () { busy = false; });
+}
+$('con').onclick = function () { W.connect().then(function (a) { me = a; $('con').textContent = a.slice(0, 6) + '…' + a.slice(-4); return balance(); }).catch(function (e) { say(e.message); }); };
+$('open').onclick = function () {
+  var x = Number($('stake').value);
+  if (!confirm('Deposit ' + x + ' testnet XLM?')) return;
+  run(function () { say('Depositing…'); return W.open(me, x, Number($('size').value)).then(function (r) { $('room').value = r.id; balance(); enter(r.id); }); });
+};
+$('join').onclick = function () {
+  var id = Number($('room').value);
+  if (!id || !confirm('Join room ' + id + ' and deposit its stake?')) return;
+  run(function () { say('Depositing…'); return W.join(me, id).then(function () { balance(); enter(id); }); });
+};
+// Reconnect to a room already paid for
+var back = document.createElement('button'); back.textContent = 'Rejoin (already deposited)';
+back.onclick = function () { run(function () { enter(Number($('room').value)); return Promise.resolve(); }); };
+$('join').after(back);
+function enter(id) {
+  if (ws) { ws.onclose = null; ws.close(); }
+  joined = false; ws = new WebSocket(SERVER);
+  var hello = function () { ws.send(JSON.stringify({ t: 'join', game: 'tap', room: id, address: me })); };
+  ws.onopen = hello;
+  ws.onclose = function () { say('Server disconnected'); };
+  ws.onmessage = function (ev) {
+    var m = JSON.parse(ev.data);
+    if (m.t === 'state') {
+      joined = true;
+      say(m.started ? 'Room ' + id + ': go!' : 'Room ' + id + ': waiting for players');
+      $('players').textContent = m.players.map(function (p) { return (p.address === me ? 'You' : p.address.slice(0, 5)) + ': ' + p.taps + ' taps'; }).join(' | ');
+    } else if (m.t === 'countdown') say('Get ready…');
+    else if (m.t === 'go') say('GO! 10 seconds');
+    else if (m.t === 'error') {
+      say(m.note);
+      if (!joined) setTimeout(function () { if (ws.readyState === 1) hello(); }, 1000);
+    } else if (m.t === 'settling') say('Paying the winner…');
+    else if (m.t === 'draw') say('Tie. ' + m.note);
+    else if (m.t === 'paid') {
+      say(m.winner === me ? 'You won and were paid. ' : 'Another player won. ');
+      var a = document.createElement('a'); a.href = 'https://stellar.expert/explorer/testnet/tx/' + m.hash; a.target = '_blank'; a.textContent = 'View transaction';
+      $('msg').appendChild(a); setTimeout(balance, 6000);
+    }
+  };
+}
+$('tap').onpointerdown = function () { if (ws && joined) ws.send(JSON.stringify({ t: 'tap' })); };
+</script><script src="../assets/lobby.js"></script></body></html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

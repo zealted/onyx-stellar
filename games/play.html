@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Onyx Arena · Testnet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/pay.css">
+<style>[hidden]{display:none!important}html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}h1.full{font-size:30px}.oc-main{padding-top:14px}.oc-app{gap:18px}select.oc-mt{margin:0;cursor:pointer}option{background:#101015}.full{grid-column:1/-1}#msg{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92vw;padding:7px 12px;border-radius:10px;font-size:12px;background:#1c1a24;border:1px solid var(--gold-1);text-align:center;color:var(--gold-1);font-weight:700}#msg:empty{display:none}#net{position:fixed;left:10px;bottom:10px;z-index:60;padding:6px 12px;border-radius:99px;background:#1c1a24;font-size:12px;font-weight:700}
+#info{text-align:center;font-size:18px;margin:14px 0}#ctl button{flex:1 1 90px;min-height:60px}#list{color:var(--ash)}#list .oc-row{justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:var(--ivory)}
+#con{width:auto}h2{margin-bottom:16px}.money{display:grid;grid-template-columns:1fr 1fr;gap:10px}.money .oc-amount{grid-column:1/-1}</style>
+<style>
+.oc-btn.oc-gold{background:#d9ab3f!important;box-shadow:none!important;padding:10px 24px!important;min-height:0!important;width:auto!important;min-width:160px;font-size:14px!important;animation:none!important}
+.oc-chip{box-shadow:none!important;padding:8px 14px!important}
+</style>
+</head>
+<body><div class="oc-bg"><div class="oc-lines"></div></div>
+<div id="root"><main class="oc-main oc-app">
+<h1 class="full oc-center">Onyx Arena</h1>
+<aside class="oc-side">
+<div class="oc-card" id="card"><div class="oc-card-sheen"></div><div class="oc-card-top"><img src="../media/logo.png" alt="Onyx Capital" class="oc-card-logo"><span class="oc-net"><i></i>Testnet</span></div>
+<div><div class="oc-card-label">Game balance</div><div class="oc-bal"><span class="oc-bal-num" id="bal">–</span><span class="oc-bal-unit">XLM</span></div></div>
+<div class="oc-card-bot"><button id="con" class="oc-addr">Connect passkey wallet</button></div></div>
+<div class="oc-panel money"><div class="oc-amount"><input id="amt" type="number" value="200" min="1" aria-label="Amount"><b>XLM</b></div><button id="dep" class="oc-btn oc-gold">Deposit</button><button id="wd" class="oc-btn oc-ghost">Withdraw</button></div>
+</aside>
+<div class="oc-side" style="position:static">
+<div id="msg" role="status"></div><div id="net" role="status">🔴 Server offline</div>
+<section class="oc-panel" id="table" hidden><h2 id="title"></h2><div id="info"></div><div class="oc-row" id="ctl"></div><div class="oc-row" style="margin-top:12px"><button id="again" class="oc-btn oc-gold" hidden>Play again</button><button id="leave" class="oc-btn oc-ghost">Leave</button></div></section>
+<section class="oc-panel"><h2>Create a room</h2>
+<label class="oc-field"><span>Game</span><select id="game" class="oc-mt"></select></label>
+<div class="oc-field"><span>Stake</span><select id="stake" hidden><option value="10">10 XLM</option><option value="50">50 XLM</option><option value="100">100 XLM</option></select></div>
+<div class="oc-field"><span>Players</span><select id="size" hidden><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option></select></div>
+<div class="oc-field"><span>First to</span><select id="rounds" style="background:#17161c;color:#f6f1e4;border:1px solid #d9ab3f66;border-radius:999px;padding:8px 14px;font:600 14px Manrope,sans-serif;width:auto"><option value="3">3 wins</option><option value="5">5 wins</option></select></div>
+<div class="oc-field"><span>Room</span><select id="vis" hidden><option value="1">Public</option><option value="">Private</option></select></div>
+<button id="make" class="oc-btn oc-gold oc-wide">Create room</button><p class="oc-muted oc-center">A tie for first returns everyone’s stake.</p></section>
+<section class="oc-panel"><h2>Open rooms</h2><div id="list">No open rooms yet.</div></section>
+<section class="oc-panel"><h2>Have a code?</h2><div class="oc-input-row"><input id="code" class="oc-mt" style="margin:0" placeholder="Enter code"><button id="use" class="oc-btn oc-ghost">Join</button></div></section>
+</div></main></div>
+<script src="../assets/stellar-config.js"></script><script src="../assets/mp-config.js"></script><script src="../assets/vault-wallet.js"></script>
+<script>
+var $ = function (i) { return document.getElementById(i); }, W = window.OnyxVaultWallet, me, ws, nonce, game, invite, last;
+var NAMES = {aether: 'Aether Cipher Arena',  vault: 'Vault Run', tap: 'Tap Duel', coin: 'Coin Flip', dice: 'Dice Duel', rps: 'Rock Paper Scissors', plinko: 'Plinko', spin: 'Spin Battle', reaction: 'Reaction Duel', mines: 'Mines', hilo: 'Hi-Lo Streak', blackjack: 'Blackjack Duel', jackpot: 'Jackpot Draw', tour: 'Tap Tournament', memory: 'Memory Duel', lms: 'Last Man Standing', penalty: 'Penalty Shootout', color: 'Color Pool', piano: 'Piano Royale', aviator: 'Aviator' };
+var HELP = { mines: 'Pick how many tiles to open. 25 tiles, 5 mines. Most tiles opened safely wins.', hilo: 'Pick a streak length. Each step is 50/50. Longest streak that survives wins.', blackjack: 'Hit or stand within 30s. Closest to 21 wins.', jackpot: 'One random player takes the pot.', tour: 'Most taps in 30 seconds wins.', memory: 'Repeat the growing pad sequence. Last player standing wins.', lms: 'Pick a door each round; one is a trap. Survive the most rounds.', penalty: '5 shots. Most goals wins.', color: 'Pick a colour. The drawn colour wins.', piano: 'Press the lit key. Most correct in 20s wins.', aviator: 'Cash out before the crash. Highest cash-out wins.' };
+Object.keys(NAMES).forEach(function (k) { $('game').add(new Option(NAMES[k], k)); });
+var wanted = new URLSearchParams(location.search).get('game'); if (NAMES[wanted]) $('game').value = wanted;
+var authed = false, waitBtn, waitTimer;
+var sayTimer;
+function say(t) { $('msg').textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(function () { if (!$('msg').querySelector('a')) $('msg').textContent = ''; }, 5000); }
+function done() { if (!waitBtn) return; clearTimeout(waitTimer); waitBtn.textContent = waitBtn.dataset.label; waitBtn.disabled = false; waitBtn = null; }
+function busy(btn, label) { done(); waitBtn = btn; btn.dataset.label = btn.textContent; btn.textContent = label; btn.disabled = true; say(label); waitTimer = setTimeout(function () { done(); say('No reply from the game server. Try again.'); }, 15000); }
+function ready() {
+  if (!ws || ws.readyState !== 1) say('Game server is offline. Start the bank server first.');
+  else if (!me) say('Tap “Connect passkey wallet” first.');
+  else if (!authed) say('Deposit some XLM first, then try again.');
+  else return true;
+  return false;
+}
+function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else say('Game server is not connected'); }
+function refresh() { return W.bankBalance(me).then(function (b) { $('bal').textContent = b.toFixed(2); return b; }); }
+function auth() { if (me && nonce) send({ t: 'auth', address: me, sig: W.sign(me, nonce) }); }
+function el(tag, text, fn, cls) { var e = document.createElement(tag); e.textContent = text; if (fn) e.onclick = fn; if (cls) e.className = cls; return e; }
+function controls(k) {
+  var c = $('ctl'); c.textContent = '';
+  function btn(t, m) { c.appendChild(el('button', t, function () { send(m); }, 'oc-btn oc-gold')); }
+  var picks = function (labels) { labels.forEach(function (n, i) { btn(n, { t: 'pick', value: i }); }); };
+  if (k === 'memory') { var d = document.createElement('input'); d.inputMode = 'numeric'; d.maxLength = 6; d.placeholder = '6 digits'; d.className = 'oc-mt'; c.appendChild(d); c.appendChild(el('button', 'Submit', function () { send({ t: 'pick', value: Number(d.value) }); }, 'oc-btn oc-gold')); }
+  else if (k === 'lms') picks(['Door 1', 'Door 2', 'Door 3']);
+  else if (k === 'penalty') picks(['Left', 'Centre', 'Right']);
+  else if (k === 'color') picks(['Red', 'Blue', 'Green', 'Gold']);
+  else if (k === 'piano') picks(['1', '2', '3', '4']);
+
+  else if (k === 'aviator') btn('CASH OUT', { t: 'pick', value: 0 });
+  else if (k === 'mines') [1, 3, 5, 10].forEach(function (n) { btn(n + ' tiles', { t: 'pick', value: n }); });
+  else if (k === 'hilo') [1, 2, 3, 5].forEach(function (n) { btn(n + ' streak', { t: 'pick', value: n }); });
+  else if (k === 'blackjack') { btn('Hit', { t: 'pick', value: 1 }); btn('Stand', { t: 'pick', value: 0 }); }
+  else if (k === 'jackpot') btn('Enter', { t: 'pick', value: 0 });
+  else if (k === 'tour') btn('TAP', { t: 'tap' });
+  else if (k === 'vault') { [0, 1, 2, 3, 4].forEach(function (l) { btn(l + 1, { t: 'jump', lane: l }); }); btn('Cash out', { t: 'cashout' }); }
+  else if (k === 'tap') btn('TAP', { t: 'tap' });
+  else if (k === 'rps') ['Rock', 'Paper', 'Scissors'].forEach(function (n, i) { btn(n, { t: 'pick', value: i }); });
+
+  else if (k === 'number') { var n = document.createElement('input'); n.type = 'number'; n.placeholder = '1 to 100'; n.className = 'oc-mt'; c.appendChild(n); c.appendChild(el('button', 'Guess', function () { send({ t: 'pick', value: Number(n.value) }); }, 'oc-btn oc-gold')); }
+  else btn({ coin: 'Flip', dice: 'Roll', plinko: 'Drop', spin: 'Spin', reaction: 'PRESS' }[k], { t: 'pick', value: 0 });
+}
+var stage, vstate;
+var LIVE = { vault: 'rooftop-vault-run', tap: 'tap-duel', dice: 'dice-duel', rps: 'rock-paper-scissors', plinko: 'plinko-duel', mines: 'mines-race', hilo: 'hilo-streak', memory: 'memory-duel', color: 'color-pool', blackjack: 'blackjack-duel', tour: 'tap-tournament', aviator: 'aviator-showdown', aether: 'aether-cipher-arena', piano: 'grand-pot-piano-royale', lms: 'last-man-standing' };
+function openStage() {
+  closeStage();
+  stage = document.createElement('div'); stage.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#08080b';
+  var bar = el('div', ''); bar.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px';
+  var note = el('span', 'Live round'); note.id = 'stageNote';
+  bar.appendChild(note); bar.appendChild(el('button', 'Back to lobby', closeStage, 'oc-chip'));
+  var f = document.createElement('iframe'); f.name = 'onyx-live'; f.src = game === 'reaction' ? 'reaction-duel.html?live=1' : game === 'coin' ? 'coin-flip.html?live=1' : LIVE[game] ? LIVE[game] + '.html?live=1' : 'live-game.html?live=1&game=' + game; f.style.cssText = 'flex:1;border:0;width:100%';
+  stage.appendChild(bar); stage.appendChild(f); document.body.appendChild(stage);
+}
+function showResult(title, tie, link) {
+  var box = el('div', ''); box.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);padding:22px;border-radius:20px;background:#15131d;border:1px solid #d9ab3f;text-align:center';
+  var h = el('h2', title); h.style.cssText = 'margin:0 0 10px;font-size:34px;color:#f6e4a6'; box.appendChild(h);
+  if (game !== 'vault') box.appendChild(el('div', $('info').textContent));
+  ((game === 'vault' && vstate && vstate.players) || []).forEach(function (p) { box.appendChild(el('div', (p.address === me ? 'You' : p.address.slice(0, 5)) + ': row ' + p.row + (p.status === 'cashed' ? ', cashed out' : p.timedOut ? ', ran out of time' : ', fell'))); });
+  if (tie) box.appendChild(el('p', 'Equal result, so both stakes were returned.'));
+  box.appendChild(el('button', 'Rematch', function () { this.textContent = 'Waiting for players'; this.disabled = true; $('again').click(); }, 'oc-btn oc-gold'));
+  var a = el('a', 'View transaction'); a.href = link; a.target = '_blank'; a.style.cssText = 'display:block;margin:10px 0';
+  box.appendChild(a); box.appendChild(el('button', 'Back to lobby', closeStage, 'oc-btn oc-gold'));
+  stage.appendChild(box);
+}
+function closeStage() { if (stage) stage.remove(); stage = null; }
+function feed() { var f = stage && stage.querySelector('iframe'); if (f && f.contentWindow.vaultLive && vstate) f.contentWindow.vaultLive(vstate, me); }
+window.vaultSend = send; window.vaultReady = feed;
+
+var liveLog = [];
+function liveSend(m) { var x = stage && stage.querySelector('iframe'); if (x && x.contentWindow.liveMsg) x.contentWindow.liveMsg(m, me); }
+window.liveReady = function () { liveLog.forEach(liveSend); };
+function connect() {
+  ws = new WebSocket(window.ONYX_BANK_SERVER || 'ws://localhost:8091');
+  ws.onopen = function () { $('net').textContent = '🟢 Server connected'; };
+  ws.onclose = function () { authed = false; done(); $('net').textContent = '🔴 Server offline'; say('Game server disconnected. Retrying…'); setTimeout(connect, 3000); };
+  ws.onmessage = function (ev) {
+    var m = JSON.parse(ev.data);
+    if (m.t === 'start') liveLog = [];
+    if (['state', 'prompt', 'result', 'show', 'go', 'mult', 'settling', 'round', 'countdown'].indexOf(m.t) > -1) { liveLog.push(m); if (liveLog.length > 60) liveLog.shift(); liveSend(m); }
+    if (['waiting', 'locking', 'start', 'error'].indexOf(m.t) >= 0) done();
+    if (m.t === 'ready') authed = true;
+    if (m.t === 'waiting') say('Room ready. Share code ' + m.code + ' and wait for players (' + m.joined + '/' + m.size + ').');
+    if (m.t === 'hello') { nonce = m.nonce; auth(); }
+    else if (m.t === 'ready') say('Signed in. Create or join a room.');
+    else if (m.t === 'rooms') {
+      $('list').textContent = m.rooms.length ? '' : 'No open rooms yet.';
+      m.rooms.forEach(function (r) { var row = el('div', ''); row.className = 'oc-row'; row.appendChild(el('span', NAMES[r.game] + ' · ' + r.stake + ' XLM · ' + r.joined + '/' + r.size)); row.appendChild(el('button', 'Join', function () { if (!ready()) return; busy(this, 'Joining…'); send({ t: 'join', code: r.code }); }, 'oc-chip')); $('list').appendChild(row); });
+    } else if (m.t === 'waiting') {
+      game = m.game; invite = null; $('table').hidden = false; $('again').hidden = true; $('ctl').textContent = '';
+      $('title').textContent = NAMES[game]; $('info').textContent = 'Waiting ' + m.joined + '/' + m.size + ' · code ' + m.code;
+    } else if (m.t === 'locking') { $('table').hidden = false; $('again').hidden = true; $('title').textContent = 'Starting your round'; $('info').textContent = 'Locking stakes on testnet. This can take a minute.'; $('ctl').textContent = ''; say('Locking stakes…'); }
+    else if (m.t === 'start') { game = m.game; $('title').textContent = NAMES[game]; $('info').textContent = HELP[game] || ''; say(game === 'reaction' ? 'Wait for GO' : 'Play!'); controls(game); vstate = null; if (stage) { stage.remove(); stage = null; } window.liveKind = game; window.liveName = NAMES[game]; window.liveHelp = HELP[game] || ''; openStage(); }
+    else if (m.t === 'state' && game === 'vault' && stage) { vstate = m; feed(); }
+    else if (m.t === 'state' && (game === 'vault' || game === 'tap' || game === 'tour')) $('info').textContent = m.players.map(function (p) { return (p.address === me ? 'You' : p.address.slice(0, 5)) + ': ' + (game !== 'vault' ? p.taps + ' taps' : 'row ' + p.row + ', ' + p.status); }).join(' | ');
+    else if (m.t === 'show') { $('info').textContent = 'Memorise: ' + m.text; setTimeout(function () { $('info').textContent = 'Type the code'; }, 4000); }
+    else if (m.t === 'prompt') { $('info').textContent = 'Press ' + (m.key + 1) + ' · score ' + m.score; }
+    else if (m.t === 'mult') $('info').textContent = m.value + 'x';
+    else if (m.t === 'countdown') say('Get ready…');
+    else if (m.t === 'go') say('GO!');
+    else if (m.t === 'result') { $('info').textContent = m.info; }
+    else if (m.t === 'series') { var w = m.wins[me] || 0, best = Math.max.apply(null, [0].concat(Object.keys(m.wins).filter(function (a) { return a !== me; }).map(function (a) { return m.wins[a]; }))); say((m.winner === me ? 'You took that match. ' : m.winner ? 'Rival took that match. ' : 'Tied match. ') + 'Wins: you ' + w + ', rival ' + best + '. First to ' + m.target + '.'); }
+    else if (m.t === 'settling') { $('ctl').textContent = ''; say('Paying the winner…'); }
+    else if (m.t === 'done') {
+      say(!m.winner ? 'Tie. Stakes returned. ' : m.winner === me ? 'You won! ' : 'You lost. ');
+      var a = el('a', 'View transaction'); a.href = 'https://stellar.expert/explorer/testnet/tx/' + m.hash; a.target = '_blank'; $('msg').appendChild(a);
+      if (stage) { $('stageNote').textContent = 'Round over'; showResult(!m.winner ? 'Tie' : m.winner === me ? 'You won!' : 'You lost', !m.winner, a.href); }
+      $('again').hidden = false; $('again').textContent = 'Rematch'; refresh();
+    } else if (m.t === 'rematch') { invite = m.code; $('again').hidden = false; $('again').textContent = 'Join rematch'; }
+    else if (m.t === 'error') { say(m.note); if (m.left) $('table').hidden = true; }
+  };
+}
+function create(o) { last = o; send(o); }
+$('make').onclick = function () { if (!ready()) return; busy($('make'), 'Creating room…'); create({ t: 'create', game: $('game').value, stake: Number($('stake').value), size: Number($('size').value), rounds: Number($('rounds').value), open: !!$('vis').value }); };
+$('again').onclick = function () { send({ t: 'again' }); say('Rematch: waiting for the other players'); };
+$('leave').onclick = function () { send({ t: 'leave' }); $('table').hidden = true; say('You left.'); };
+$('use').onclick = function () { if (!ready()) return; if (!$('code').value.trim()) return say('Enter a room code.'); busy($('use'), 'Joining…'); send({ t: 'join', code: $('code').value.trim() }); };
+$('con').onclick = function () { say('Opening your passkey…'); W.connect().then(function (a) { me = a; $('con').textContent = a.slice(0, 6) + '…' + a.slice(-4); return refresh(); }).then(function (b) { if (b > 0) { say('Wallet connected. Signing in…'); auth(); } else say('Wallet connected. Deposit to start playing.'); }).catch(function (e) { say(e.message); }); };
+function money(fn, word) {
+  var x = Math.floor(Number($('amt').value));
+  if (!me) return say('Connect your wallet first');
+  if (!(x > 0) || !confirm(word + ' ' + x + ' testnet XLM?' + (word === 'Deposit' ? ' The game server can then use up to 100 XLM of it per round without asking again.' : ''))) return;
+  say(word + ' in progress…');
+  W[word.toLowerCase()](me, x).then(function () { say(word + ' complete'); return refresh(); }).then(auth).catch(function (e) { say(e.message || String(e)); });
+}
+$('dep').onclick = function () { money(0, 'Deposit'); };
+$('wd').onclick = function () { money(0, 'Withdraw'); };
+connect();
+['stake', 'size', 'vis'].forEach(function (id) { var sel = $(id), box = el('div', '', null, 'oc-chips'); Array.prototype.forEach.call(sel.options, function (o) { var c = el('button', o.text, function () { sel.value = o.value; Array.prototype.forEach.call(box.children, function (x) { x.style.cssText = ''; }); paint(c); }, 'oc-chip'); box.appendChild(c); if (o.selected) paint(c); }); sel.after(box); });
+['stake', 'size'].forEach(function (id) { var want = new URLSearchParams(location.search).get(id); Array.prototype.forEach.call($(id).options, function (o, i) { if (o.value === want) $(id).nextSibling.children[i].click(); }); });
+function showRounds() { var g = $('game').value; $('size').parentElement.style.display = ['coin', 'dice', 'rps', 'hilo', 'color', 'blackjack'].indexOf(g) > -1 ? 'none' : ''; $('rounds').parentElement.style.display = g === 'vault' || g === 'tap' ? 'none' : ''; }
+document.addEventListener('change', showRounds); document.addEventListener('click', showRounds); setTimeout(showRounds, 0);
+function paint(c) { c.style.cssText = 'background:#d9ab3f1f;color:#f6e4a6;border-color:#d9ab3f'; }
+var card = $('card');
+card.onpointermove = function (e) { var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%'); card.style.setProperty('--ry', (x - .5) * 12 + 'deg'); card.style.setProperty('--rx', (.5 - y) * 12 + 'deg'); };
+card.onpointerleave = function () { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); };
+if (window.frameElement) window.frameElement.setAttribute('scrolling', 'auto');
+if (window.frameElement) Object.assign(window.frameElement.style, { width: '100%', maxWidth: 'none' });
+</script></body></html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>
+<style id="oxLight">html.oxl{filter:invert(.93) hue-rotate(180deg);background:#0c0c0f}html.oxl img,html.oxl video,html.oxl canvas{filter:invert(1) hue-rotate(180deg)}</style><script>(function(){function s(){var l=false;try{l=localStorage.getItem("oc-theme")==="light"}catch(e){}document.documentElement.classList.toggle("oxl",l)}s();addEventListener("storage",s);addEventListener("focus",s)})()</script>

@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AETHER // CIPHER: ARENA</title>
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: rgba(14, 17, 24, 0.8);
+      --surface-strong: rgba(10, 12, 18, 0.94);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #00f0ff;
+      --emerald: #00e676;
+      --amber: #ffb020;
+      --rose: #ff3366;
+      --accent: #00f0ff;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    #reactor-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 45%, #111827 0%, #07090e 65%, #030406 100%);
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.78) 100%);
+    }
+
+    /* Top-level Error Guard Banner */
+    #error-guard {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: min(560px, calc(100vw - 24px));
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(34, 8, 16, 0.95);
+      border: 1px solid rgba(255, 51, 102, 0.75);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #ffe4e6;
+    }
+    #error-guard.visible { display: flex; }
+    #error-guard-msg {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #error-guard-retry {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 51, 102, 0.28);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: opacity 0.25s ease, border-color 0.2s ease;
+    }
+    .brand-pill:hover { border-color: var(--border-hi); }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-hi);
+    }
+    .icon-btn.square { width: 36px; padding: 0; }
+    .hidden { display: none !important; }
+
+    /* Screen Layers */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 14px 18px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px) scale(0.985);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Smoked Glass Card */
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-wide { max-width: 700px; }
+
+    .hero-header { text-align: center; margin-bottom: 10px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .title {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+      text-shadow: 0 0 28px rgba(0, 240, 255, 0.25);
+    }
+    .title span { color: var(--cyan); font-weight: 300; }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .label-row strong { color: var(--text); font-size: 12px; }
+    .label-row strong.accent { color: var(--cyan); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 580px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .pill-btn {
+      flex: 1;
+      min-width: 54px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--text); }
+    .pill-btn.active {
+      background: rgba(0, 240, 255, 0.16);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+    }
+    .pill-btn.amber {
+      color: var(--amber);
+      border-color: rgba(255, 176, 32, 0.35);
+      background: rgba(255, 176, 32, 0.08);
+    }
+    .pill-btn.amber:hover { background: rgba(255, 176, 32, 0.16); }
+
+    input[type="range"].slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0a0d12;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      cursor: grab;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(0, 240, 255, 0.08));
+      border: 1px solid rgba(0, 240, 255, 0.7);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.38), rgba(0, 240, 255, 0.14));
+      box-shadow: 0 0 34px rgba(0, 240, 255, 0.38);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.28), rgba(0, 230, 118, 0.08));
+      border: 1px solid rgba(0, 230, 118, 0.7);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.22);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+
+    /* Roster */
+    .roster-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-height: 184px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 580px) { .roster-grid { grid-template-columns: 1fr; max-height: 158px; } }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+    }
+    .roster-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--dim);
+      width: 24px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .roster-name {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      user-select: text;
+    }
+    .roster-name:focus { color: var(--cyan); }
+    .role-pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+    .role-human { color: var(--cyan); background: rgba(0, 240, 255, 0.14); border-color: rgba(0, 240, 255, 0.5); }
+    .role-bot { color: var(--amber); background: rgba(255, 176, 32, 0.12); border-color: rgba(255, 176, 32, 0.4); }
+
+    /* Privacy Shield & Guess Input */
+    .shield-box {
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px dashed rgba(0, 240, 255, 0.35);
+      padding: 24px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .guess-input {
+      width: 100%;
+      height: 60px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border-hi);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.08em;
+      outline: none;
+      user-select: text;
+    }
+    .guess-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+    }
+
+    /* Circular SVG Countdown Ring */
+    .turn-timer-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .turn-timer-svg {
+      width: 82px;
+      height: 82px;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+    .turn-timer-bg {
+      fill: rgba(0, 0, 0, 0.48);
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 5.5;
+    }
+    .turn-timer-arc {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px var(--cyan));
+    }
+    .turn-timer-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .turn-timer-wrap.danger { animation: timerPulse 0.5s infinite alternate; }
+    @keyframes timerPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+    .timer-timeout-banner {
+      border-radius: 14px;
+      padding: 11px 14px;
+      background: rgba(255, 51, 102, 0.18);
+      border: 1px solid rgba(255, 51, 102, 0.65);
+      color: #ffe4e6;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      max-height: 64px;
+      overflow-y: auto;
+    }
+    .chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--dim);
+    }
+    .chip.locked {
+      color: var(--emerald);
+      border-color: rgba(0, 230, 118, 0.4);
+      background: rgba(0, 230, 118, 0.12);
+    }
+    .chip.timeout {
+      color: var(--rose);
+      border-color: rgba(255, 51, 102, 0.45);
+      background: rgba(255, 51, 102, 0.12);
+    }
+
+    .countdown-num {
+      font-family: var(--font-mono);
+      font-size: clamp(84px, 20vw, 148px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 42px rgba(0, 240, 255, 0.75);
+      line-height: 1;
+      animation: popScale 0.45s ease;
+    }
+    @keyframes popScale {
+      0% { transform: scale(0.65); opacity: 0.2; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Proximity Radar */
+    .radar-wrap {
+      position: relative;
+      height: 76px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.58);
+      border: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+    }
+    .radar-track { position: relative; width: 100%; height: 100%; }
+    .radar-axis {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+    }
+    .radar-target {
+      position: absolute;
+      top: 8px; bottom: 8px;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 12px #fff;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+    .radar-target-tag {
+      position: absolute;
+      top: -2px; left: 50%;
+      transform: translate(-50%, -4px);
+      background: #fff; color: #000;
+      font-family: var(--font-mono);
+      font-size: 9px; font-weight: 900;
+      padding: 1px 5px; border-radius: 4px;
+      white-space: nowrap;
+    }
+    .radar-dot {
+      position: absolute;
+      top: 50%;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid #06070a;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.14s ease;
+    }
+    .radar-dot:hover { transform: translate(-50%, -50%) scale(1.4); z-index: 12; }
+    .radar-tooltip {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    /* Results Table */
+    .table-wrap {
+      max-height: 215px;
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.45);
+    }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; }
+    th {
+      position: sticky; top: 0;
+      background: rgba(12, 15, 22, 0.96);
+      color: var(--dim);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.08em;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      border: 1px solid transparent;
+    }
+    .badge-win { color: var(--emerald); background: rgba(0, 230, 118, 0.14); border-color: rgba(0, 230, 118, 0.45); }
+    .badge-safe { color: var(--cyan); background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.35); }
+    .badge-tie { color: var(--amber); background: rgba(255, 176, 32, 0.14); border-color: rgba(255, 176, 32, 0.45); }
+    .badge-out { color: var(--rose); background: rgba(255, 51, 102, 0.15); border-color: rgba(255, 51, 102, 0.5); }
+
+    .rule-note {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(255, 51, 102, 0.1);
+      border: 1px solid rgba(255, 51, 102, 0.35);
+      color: #fecdd3;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-align: center;
+    }
+    .rule-note.tie-note {
+      background: rgba(255, 176, 32, 0.12);
+      border-color: rgba(255, 176, 32, 0.4);
+      color: #fde68a;
+    }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+    .stat-box {
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-family: var(--font-mono); font-size: 9px; color: var(--dim); letter-spacing: 0.1em; }
+    .stat-val { font-family: var(--font-mono); font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+    /* Live Roster Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 45;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(340px, 90vw);
+      z-index: 50;
+      background: var(--surface-strong);
+      border-left: 1px solid var(--border-hi);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .drawer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+    }
+    .drawer-row.out { opacity: 0.58; }
+
+    .btn-row { display: flex; gap: 10px; }
+    .error-text { color: var(--rose); font-family: var(--font-mono); font-size: 11px; text-align: center; min-height: 16px; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+  <canvas id="reactor-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Top-level Error Guard -->
+  <div id="error-guard" role="alert">
+    <span id="error-guard-msg">Runtime guard triggered.</span>
+    <button id="error-guard-retry" type="button">RECOVER</button>
+  </div>
+
+  <!-- Global Top Bar -->
+  <header class="topbar">
+    <button id="btn-home" class="brand-pill hidden" type="button">
+      <span class="brand-dot"></span>
+      <span>AETHER // ARENA</span>
+    </button>
+
+    <div class="topbar-actions">
+      <button id="btn-roster" class="icon-btn hidden" type="button" aria-label="Open Live Roster">
+        <span style="width:7px;height:7px;border-radius:50%;background:#00e676;display:inline-block;"></span>
+        <span id="roster-counter">4/4</span>
+      </button>
+      <button id="btn-mute" class="icon-btn square" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+        <svg id="svg-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="svg-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff3366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 1. LOBBY SCREEN -->
+  <section id="screen-lobby" class="screen active">
+    <div class="hero-header">
+      <div class="eyebrow">Battle Royale // 2–20 Players</div>
+      <h1 class="title">AETHER <span>//</span> CIPHER</h1>
+    </div>
+
+    <div class="card card-wide">
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="label-row">
+            <span>COMBATANTS</span>
+            <strong class="accent"><span id="lobby-count-val">4</span> PLAYERS</strong>
+          </div>
+          <input id="player-count-slider" class="slider" type="range" min="2" max="20" value="4" />
+          <div class="preset-row">
+            <button type="button" class="pill-btn preset-btn" data-count="2">2</button>
+            <button type="button" class="pill-btn preset-btn active" data-count="4">4</button>
+            <button type="button" class="pill-btn preset-btn" data-count="8">8</button>
+            <button type="button" class="pill-btn preset-btn" data-count="12">12</button>
+            <button type="button" class="pill-btn preset-btn" data-count="20">20</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="label-row">
+            <span>TARGET RANGE</span>
+            <strong id="lobby-range-val">0 – 100</strong>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="pill-btn range-btn active" data-range="100">0–100</button>
+            <button type="button" class="pill-btn range-btn" data-range="500">0–500</button>
+            <button type="button" class="pill-btn range-btn" data-range="1000">0–1000</button>
+            <button type="button" class="pill-btn range-btn" data-range="10000">0–10000</button>
+          </div>
+          <button type="button" id="btn-fill-bots" class="pill-btn amber">FILL REMAINING WITH BOTS</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px;">
+        <div class="label-row">
+          <span>TURN TIME LIMIT</span>
+          <strong class="accent" id="lobby-timer-val">10s (STANDARD)</strong>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="pill-btn timer-btn" data-timer="5" data-label="5s (BLITZ)">5s</button>
+          <button type="button" class="pill-btn timer-btn active" data-timer="10" data-label="10s (STANDARD)">10s</button>
+          <button type="button" class="pill-btn timer-btn" data-timer="15" data-label="15s (TACTICAL)">15s</button>
+          <button type="button" class="pill-btn timer-btn" data-timer="30" data-label="30s (RELAXED)">30s</button>
+          <button type="button" class="pill-btn timer-btn" data-timer="0" data-label="OFF (UNTIMED)">OFF</button>
+        </div>
+      </div>
+
+      <div class="roster-box">
+        <div class="label-row">
+          <span>PLAYER ROSTER</span>
+          <strong id="lobby-role-summary" style="color:var(--muted);">1 HUMAN · 3 AI</strong>
+        </div>
+        <div id="lobby-roster-grid" class="roster-grid"></div>
+      </div>
+
+      <button type="button" id="btn-start" class="btn btn-primary">INITIATE ARENA</button>
+    </div>
+  </section>
+
+  <!-- 2. LOCK-IN PHASE SCREEN -->
+  <section id="screen-lockin" class="screen">
+    <div class="card">
+      <div class="label-row">
+        <span style="color:var(--cyan);font-weight:700;">ROUND <span id="lock-round">1</span></span>
+        <span><strong id="lock-alive">4</strong> SURVIVORS · RANGE <strong id="lock-range">0–100</strong></span>
+      </div>
+
+      <div id="privacy-shield" class="shield-box">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--muted);">
+          PASS DEVICE TO<br />
+          <strong id="shield-name" style="font-size:20px;color:#fff;letter-spacing:0.06em;">PLAYER 1</strong>
+        </div>
+        <button type="button" id="btn-reveal" class="btn btn-primary" style="max-width:240px;">TAP TO REVEAL</button>
+      </div>
+
+      <div id="guess-panel" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);letter-spacing:0.18em;">ACTIVE COMBATANT</div>
+            <div id="active-name" style="font-size:22px;font-weight:800;letter-spacing:0.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PLAYER 1</div>
+          </div>
+
+          <div id="turn-timer-wrap" class="turn-timer-wrap hidden" aria-live="polite">
+            <svg class="turn-timer-svg" viewBox="0 0 82 82">
+              <circle class="turn-timer-bg" cx="41" cy="41" r="35"></circle>
+              <circle id="turn-timer-arc" class="turn-timer-arc" cx="41" cy="41" r="35" stroke-dasharray="219.911" stroke-dashoffset="0"></circle>
+            </svg>
+            <div id="turn-timer-text" class="turn-timer-text">10.0s</div>
+          </div>
+        </div>
+
+        <input id="guess-input" class="guess-input" type="number" inputmode="numeric" min="0" max="100" value="50" />
+        <input id="guess-slider" class="slider" type="range" min="0" max="100" value="50" />
+
+        <div id="guess-error" class="error-text"></div>
+        <button type="button" id="btn-lock-guess" class="btn btn-primary">LOCK IN GUESS</button>
+      </div>
+
+      <div id="bot-status" style="font-family:var(--font-mono);font-size:10px;color:var(--amber);text-align:center;min-height:14px;"></div>
+      <div id="lock-status-strip" class="status-strip"></div>
+    </div>
+  </section>
+
+  <!-- 3. COUNTDOWN SCREEN -->
+  <section id="screen-countdown" class="screen" style="pointer-events:none;">
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.26em;color:var(--amber);font-weight:700;">DECRYPTING TARGET</div>
+      <div id="countdown-num" class="countdown-num">3</div>
+    </div>
+  </section>
+
+  <!-- 4. SHOWDOWN & ELIMINATION SCREEN -->
+  <section id="screen-showdown" class="screen">
+    <div class="card card-wide">
+      <div style="text-align:center;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.2em;">
+          ROUND <span id="show-round">1</span> SECRET TARGET
+        </div>
+        <div id="show-target" style="font-family:var(--font-mono);font-size:clamp(38px,8vw,56px);font-weight:900;color:#fff;text-shadow:0 0 28px rgba(0,240,255,0.6);line-height:1.1;">
+          --
+        </div>
+        <div id="show-winner-banner" style="font-family:var(--font-mono);font-size:12px;color:var(--emerald);font-weight:700;margin-top:4px;"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="label-row">
+          <span>PROXIMITY RADAR (<span id="radar-min">0</span> – <span id="radar-max">100</span>)</span>
+          <span style="display:flex;gap:8px;font-size:10px;">
+            <span style="color:var(--emerald);">● WIN</span>
+            <span style="color:var(--cyan);">● SAFE</span>
+            <span style="color:var(--amber);">● DUP</span>
+            <span style="color:var(--rose);">● OUT</span>
+          </span>
+        </div>
+        <div class="radar-wrap">
+          <div id="radar-track" class="radar-track"></div>
+        </div>
+        <div id="radar-tooltip" class="radar-tooltip">Tap or hover any dot to inspect player guess &amp; distance</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>PLAYER</th>
+              <th>GUESS</th>
+              <th>DIFF</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="show-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="show-rule-note" class="rule-note hidden"></div>
+
+      <button type="button" id="btn-next-round" class="btn btn-primary">NEXT ROUND</button>
+    </div>
+  </section>
+
+  <!-- 5. GRAND CHAMPION SCREEN -->
+  <section id="screen-champion" class="screen">
+    <div class="card" style="max-width:440px;text-align:center;align-items:center;">
+      <div class="eyebrow" style="color:var(--emerald);border-color:rgba(0,230,118,0.45);background:rgba(0,230,118,0.12);">
+        GRAND CHAMPION
+      </div>
+      <div id="champ-name" style="font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:0.06em;color:#fff;text-shadow:0 0 28px rgba(0,230,118,0.55);">
+        PLAYER 1
+      </div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.14em;">
+        LAST COMBATANT STANDING
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">ROUNDS</div>
+          <div id="champ-rounds" class="stat-val" style="color:#fff;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">CLOSEST</div>
+          <div id="champ-best" class="stat-val" style="color:var(--emerald);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">AVG DIFF</div>
+          <div id="champ-avg" class="stat-val" style="color:var(--cyan);">0.0</div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="width:100%;">
+        <button type="button" id="btn-champ-lobby" class="btn btn-ghost" style="flex:1;">LOBBY</button>
+        <button type="button" id="btn-play-again" class="btn btn-emerald" style="flex:1.4;">PLAY AGAIN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Roster Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="roster-drawer" class="drawer" aria-label="Live Roster">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:12px;">
+      <div>
+        <div style="font-weight:800;letter-spacing:0.1em;font-size:14px;">LIVE ROSTER</div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">STANDINGS &amp; AVG DISTANCE</div>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn square" type="button" aria-label="Close Roster">✕</button>
+    </div>
+    <div id="drawer-list" class="drawer-list"></div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         TOP-LEVEL ERROR GUARD
+         ===================================================================== */
+      const errorGuard = document.getElementById('error-guard');
+      const errorGuardMsg = document.getElementById('error-guard-msg');
+      function showErrorGuard(message) {
+        try {
+          errorGuardMsg.textContent = String(message || 'Unexpected runtime error.');
+          errorGuard.classList.add('visible');
+        } catch (e) {}
+      }
+      window.addEventListener('error', (ev) => {
+        showErrorGuard(ev && ev.message ? ev.message : 'Script error detected.');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        const reason = ev && ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || 'Promise rejection');
+        showErrorGuard(reason);
+      });
+
+      /* =====================================================================
+         WEB AUDIO API SYNTHESIZER
+         ===================================================================== */
+      class SoundSynth {
+        constructor() { this.ctx = null; this.muted = false; }
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (e) {}
+        }
+        toggleMute() { this.muted = !this.muted; return this.muted; }
+        tone(freq, endFreq, duration, type, volume, delay) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const t = this.ctx.currentTime + (delay || 0);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            if (endFreq && endFreq !== freq) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+            }
+            gain.gain.setValueAtTime(Math.max(0.0001, volume || 0.08), t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + duration + 0.02);
+          } catch (e) {}
+        }
+        click(pitch) { this.tone(pitch || 720, (pitch || 720) * 0.55, 0.045, 'sine', 0.045); }
+        lock() { this.tone(180, 52, 0.16, 'triangle', 0.18); }
+        tick(step) { this.tone(step === 1 ? 740 : step === 2 ? 560 : 420, step === 1 ? 840 : 460, 0.2, 'sine', 0.1); }
+        timerTick(secLeft) {
+          const pitch = secLeft === 1 ? 920 : secLeft === 2 ? 700 : 540;
+          this.tone(pitch, pitch * 1.08, 0.11, 'triangle', 0.09);
+        }
+        timeoutBuzzer() {
+          this.tone(190, 95, 0.22, 'sawtooth', 0.14, 0);
+          this.tone(150, 72, 0.34, 'sawtooth', 0.16, 0.14);
+        }
+        elim() {
+          this.tone(160, 48, 0.32, 'sawtooth', 0.09);
+          this.tone(110, 40, 0.38, 'triangle', 0.12, 0.06);
+        }
+        win() {
+          this.tone(523.25, 523.25, 0.35, 'sine', 0.08, 0);
+          this.tone(659.25, 659.25, 0.4, 'sine', 0.08, 0.08);
+          this.tone(783.99, 783.99, 0.55, 'triangle', 0.09, 0.16);
+        }
+        champion() {
+          const notes = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99];
+          notes.forEach((n, i) => this.tone(n, n, 0.9, i % 2 === 0 ? 'sine' : 'triangle', 0.065, i * 0.065));
+        }
+      }
+      const sfx = new SoundSynth();
+
+      /* =====================================================================
+         60FPS CANVAS 2D 3D-PROJECTED REACTOR CORE
+         ===================================================================== */
+      const canvas = document.getElementById('reactor-canvas');
+      const ctx = canvas.getContext('2d');
+      let cw = window.innerWidth || 1024;
+      let ch = window.innerHeight || 768;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        cw = window.innerWidth || 1024;
+        ch = window.innerHeight || 768;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const rawVerts = [
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+      ].map(v => {
+        const len = Math.hypot(v[0], v[1], v[2]);
+        return { x: v[0] / len, y: v[1] / len, z: v[2] / len };
+      });
+      const edges = [];
+      for (let i = 0; i < rawVerts.length; i++) {
+        for (let j = i + 1; j < rawVerts.length; j++) {
+          const d = Math.hypot(rawVerts[i].x - rawVerts[j].x, rawVerts[i].y - rawVerts[j].y, rawVerts[i].z - rawVerts[j].z);
+          if (d < 1.1) edges.push([i, j]);
+        }
+      }
+
+      const ambientDots = Array.from({ length: 70 }, () => ({
+        x: Math.random() * 2 - 1,
+        y: Math.random() * 2 - 1,
+        z: 0.3 + Math.random() * 0.9,
+        vx: (Math.random() - 0.5) * 0.0012,
+        vy: (Math.random() - 0.5) * 0.0012,
+        r: 1 + Math.random() * 1.8
+      }));
+
+      const shockwaves = [];
+      const burstDots = [];
+      const visual = {
+        r: 0, g: 240, b: 255,
+        tr: 0, tg: 240, tb: 255,
+        spin: 0.45, targetSpin: 0.45,
+        pulse: 0, angleX: 0.4, angleY: 0.2, angleZ: 0,
+        mx: 0, my: 0
+      };
+
+      function hexToRgb(hex) {
+        const h = hex.replace('#', '');
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      function setAccentColor(hex) {
+        const [r, g, b] = hexToRgb(hex);
+        visual.tr = r; visual.tg = g; visual.tb = b;
+        document.documentElement.style.setProperty('--accent', hex);
+      }
+      function triggerShockwave(hex, count) {
+        const [r, g, b] = hexToRgb(hex);
+        shockwaves.push({ radius: 18, maxRadius: Math.min(cw, ch) * 0.58, alpha: 0.85, r, g, b });
+        const n = count || 48;
+        for (let i = 0; i < n; i++) {
+          const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.25;
+          const spd = 2.2 + Math.random() * 5.2;
+          burstDots.push({
+            x: cw / 2, y: ch / 2,
+            vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            life: 1, decay: 0.012 + Math.random() * 0.018,
+            size: 2 + Math.random() * 3, r, g, b
+          });
+        }
+        visual.pulse = 1;
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        visual.mx = (e.clientX / Math.max(1, cw) - 0.5) * 0.5;
+        visual.my = (e.clientY / Math.max(1, ch) - 0.5) * 0.5;
+      }, { passive: true });
+
+      function projectPoint(x, y, z, scale, cx, cy) {
+        const fov = 3.2;
+        const p = fov / (fov + z);
+        return { x: cx + x * scale * p, y: cy + y * scale * p, p };
+      }
+      function rotate3D(v, ax, ay, az) {
+        let { x, y, z } = v;
+        const cy1 = Math.cos(ax), sy1 = Math.sin(ax);
+        const y1 = y * cy1 - z * sy1, z1 = y * sy1 + z * cy1;
+        const cy2 = Math.cos(ay), sy2 = Math.sin(ay);
+        const x2 = x * cy2 + z1 * sy2, z2 = -x * sy2 + z1 * cy2;
+        const cy3 = Math.cos(az), sy3 = Math.sin(az);
+        return { x: x2 * cy3 - y1 * sy3, y: x2 * sy3 + y1 * cy3, z: z2 };
+      }
+
+      let lastTs = performance.now();
+      function renderFrame(ts) {
+        try {
+          const dt = Math.min((ts - lastTs) / 1000, 0.05);
+          lastTs = ts;
+          visual.r += (visual.tr - visual.r) * 0.06;
+          visual.g += (visual.tg - visual.g) * 0.06;
+          visual.b += (visual.tb - visual.b) * 0.06;
+          visual.spin += (visual.targetSpin - visual.spin) * 0.05;
+          visual.pulse *= 0.92;
+          visual.angleY += dt * visual.spin;
+          visual.angleX += dt * visual.spin * 0.55;
+          visual.angleZ += dt * visual.spin * 0.22;
+
+          const cr = Math.round(visual.r), cg = Math.round(visual.g), cb = Math.round(visual.b);
+          const cx = cw / 2 + visual.mx * 26, cy = ch / 2 + visual.my * 20;
+          const baseScale = Math.min(cw, ch) * 0.25 * (1 + visual.pulse * 0.08);
+
+          ctx.clearRect(0, 0, cw, ch);
+          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseScale * 1.9);
+          grad.addColorStop(0, `rgba(${cr},${cg},${cb},0.22)`);
+          grad.addColorStop(0.45, `rgba(${cr},${cg},${cb},0.06)`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, cw, ch);
+
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},0.45)`;
+          for (let i = 0; i < ambientDots.length; i++) {
+            const d = ambientDots[i];
+            d.x += d.vx; d.y += d.vy;
+            if (d.x < -1.05) d.x = 1.05; if (d.x > 1.05) d.x = -1.05;
+            if (d.y < -1.05) d.y = 1.05; if (d.y > 1.05) d.y = -1.05;
+            ctx.beginPath();
+            ctx.arc(cw / 2 + d.x * (cw / 2), ch / 2 + d.y * (ch / 2), d.r * d.z, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          [
+            { rad: baseScale * 1.28, tilt: 0.36, rot: visual.angleZ * 1.4, alpha: 0.28 },
+            { rad: baseScale * 1.52, tilt: 0.65, rot: -visual.angleY * 0.85, alpha: 0.18 }
+          ].forEach(rc => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rc.rot);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rc.rad, rc.rad * rc.tilt, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${cr},${cg},${cb},${rc.alpha})`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          const projVerts = rawVerts.map(v => {
+            const rv = rotate3D(v, visual.angleX, visual.angleY, visual.angleZ);
+            return projectPoint(rv.x, rv.y, rv.z, baseScale, cx, cy);
+          });
+
+          ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.55)`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i < edges.length; i++) {
+            const a = projVerts[edges[i][0]], b = projVerts[edges[i][1]];
+            ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},0.9)`;
+          for (let i = 0; i < projVerts.length; i++) {
+            const p = projVerts[i];
+            ctx.beginPath(); ctx.arc(p.x, p.y, 2.5 * p.p, 0, Math.PI * 2); ctx.fill();
+          }
+
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const s = shockwaves[i];
+            s.radius += (s.maxRadius - s.radius) * 0.08 + 3;
+            s.alpha -= 0.022;
+            if (s.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+            ctx.beginPath(); ctx.arc(cw / 2, ch / 2, s.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${s.r},${s.g},${s.b},${s.alpha})`; ctx.lineWidth = 2.5; ctx.stroke();
+          }
+
+          for (let i = burstDots.length - 1; i >= 0; i--) {
+            const p = burstDots[i];
+            p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= p.decay;
+            if (p.life <= 0) { burstDots.splice(i, 1); continue; }
+            ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${p.life})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill();
+          }
+        } catch (err) {
+          showErrorGuard(err && err.message ? err.message : 'Canvas render error');
+        }
+        requestAnimationFrame(renderFrame);
+      }
+      requestAnimationFrame(renderFrame);
+
+      /* =====================================================================
+         GAME STATE & RULES
+         ===================================================================== */
+      const BOT_POOL = [
+        'CIPHER-X', 'VORTEX', 'NEON-9', 'SOLARIS', 'KESTREL',
+        'ECHO-0', 'ONYX', 'ZENITH', 'SPECTRE', 'VALKYRIE',
+        'PULSE', 'AEGIS', 'SYNAPSE', 'KINETIC', 'NOVA-7',
+        'PHANTOM', 'HELIX', 'COBALT', 'STRATOS', 'VECTOR'
+      ];
+
+      const state = {
+        rangeMax: 100,
+        turnTimeLimit: 10,
+        round: 1,
+        target: 50,
+        players: [],
+        humanQueue: [],
+        turnIndex: 0,
+        guesses: {},
+        timedOutIds: new Set(),
+        countdownTimer: null,
+        turnRaf: null,
+        turnEndTs: 0,
+        lastBeepSec: null,
+        turnLocked: false,
+        phase: 'lobby'
+      };
+
+      const screens = {
+        lobby: document.getElementById('screen-lobby'),
+        lockin: document.getElementById('screen-lockin'),
+        countdown: document.getElementById('screen-countdown'),
+        showdown: document.getElementById('screen-showdown'),
+        champion: document.getElementById('screen-champion')
+      };
+      const btnHome = document.getElementById('btn-home');
+      const btnRoster = document.getElementById('btn-roster');
+      const rosterCounter = document.getElementById('roster-counter');
+      const drawer = document.getElementById('roster-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+      function showScreen(name) {
+        state.phase = name;
+        Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+        const inLobby = name === 'lobby';
+        btnHome.classList.toggle('hidden', inLobby);
+        btnRoster.classList.toggle('hidden', inLobby);
+      }
+
+      function makePlayer(id, isBot) {
+        return {
+          id,
+          name: isBot ? BOT_POOL[id % BOT_POOL.length] : ('PLAYER ' + (id + 1)),
+          isBot,
+          alive: true,
+          guess: null,
+          timedOut: false,
+          diff: null,
+          totalDiff: 0,
+          roundsPlayed: 0,
+          bestDiff: null,
+          wins: 0,
+          eliminatedRound: null,
+          status: 'ALIVE'
+        };
+      }
+
+      function syncPlayerCount(count) {
+        const clamped = Math.max(2, Math.min(20, parseInt(count, 10) || 4));
+        document.getElementById('player-count-slider').value = String(clamped);
+        document.getElementById('lobby-count-val').textContent = String(clamped);
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.classList.toggle('active', parseInt(b.dataset.count, 10) === clamped);
+        });
+        while (state.players.length < clamped) {
+          const i = state.players.length;
+          state.players.push(makePlayer(i, i > 0));
+        }
+        if (state.players.length > clamped) state.players.length = clamped;
+        renderLobbyRoster();
+      }
+
+      function renderLobbyRoster() {
+        const grid = document.getElementById('lobby-roster-grid');
+        const humans = state.players.filter(p => !p.isBot).length;
+        const bots = state.players.length - humans;
+        document.getElementById('lobby-role-summary').textContent = humans + ' HUMAN · ' + bots + ' AI';
+        grid.innerHTML = '';
+
+        state.players.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'roster-item';
+
+          const num = document.createElement('span');
+          num.className = 'roster-num';
+          num.textContent = '#' + (idx + 1);
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 14;
+          inp.className = 'roster-name';
+          inp.value = p.name;
+          inp.addEventListener('input', () => {
+            p.name = inp.value.trim().toUpperCase() || ('PLAYER ' + (idx + 1));
+          });
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'role-pill ' + (p.isBot ? 'role-bot' : 'role-human');
+          btn.textContent = p.isBot ? 'AI' : 'HUMAN';
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            sfx.click(p.isBot ? 780 : 540);
+            p.isBot = !p.isBot;
+            renderLobbyRoster();
+          });
+
+          row.appendChild(num); row.appendChild(inp); row.appendChild(btn);
+          grid.appendChild(row);
+        });
+      }
+
+      function updateRosterHUD() {
+        const alive = state.players.filter(p => p.alive).length;
+        rosterCounter.textContent = alive + '/' + state.players.length;
+      }
+
+      function renderDrawer() {
+        const list = document.getElementById('drawer-list');
+        const sorted = [...state.players].sort((a, b) => {
+          if (a.alive !== b.alive) return a.alive ? -1 : 1;
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          const avgA = a.roundsPlayed ? a.totalDiff / a.roundsPlayed : 999999;
+          const avgB = b.roundsPlayed ? b.totalDiff / b.roundsPlayed : 999999;
+          return avgA - avgB;
+        });
+        list.innerHTML = '';
+        sorted.forEach(p => {
+          const avg = p.roundsPlayed ? (p.totalDiff / p.roundsPlayed).toFixed(1) : '--';
+          const row = document.createElement('div');
+          row.className = 'drawer-row' + (p.alive ? '' : ' out');
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+          const nm = document.createElement('div');
+          nm.style.cssText = 'font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          nm.textContent = p.name + (p.isBot ? ' [AI]' : '');
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;';
+          meta.textContent = 'WINS: ' + p.wins + ' · AVG Δ: ' + avg;
+          info.appendChild(nm); info.appendChild(meta);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (p.alive ? (p.status === 'WIN' ? 'badge-win' : 'badge-safe') : 'badge-out');
+          badge.textContent = p.alive ? 'ALIVE' : ('OUT R' + p.eliminatedRound);
+          row.appendChild(info); row.appendChild(badge);
+          list.appendChild(row);
+        });
+      }
+
+      function clearCountdown() {
+        if (state.countdownTimer) { clearTimeout(state.countdownTimer); state.countdownTimer = null; }
+      }
+      function stopTurnTimer() {
+        if (state.turnRaf) { cancelAnimationFrame(state.turnRaf); state.turnRaf = null; }
+        state.lastBeepSec = null;
+        const wrap = document.getElementById('turn-timer-wrap');
+        if (wrap) wrap.classList.remove('danger');
+      }
+
+      const TIMER_CIRCUMFERENCE = 2 * Math.PI * 35;
+      function startTurnTimer() {
+        stopTurnTimer();
+        const wrap = document.getElementById('turn-timer-wrap');
+        const arc = document.getElementById('turn-timer-arc');
+        const txt = document.getElementById('turn-timer-text');
+
+        if (!state.turnTimeLimit || state.turnTimeLimit <= 0) {
+          wrap.classList.add('hidden');
+          setAccentColor('#00f0ff');
+          visual.targetSpin = 0.5;
+          return;
+        }
+
+        wrap.classList.remove('hidden');
+        state.turnLocked = false;
+        state.lastBeepSec = 4;
+        const totalMs = state.turnTimeLimit * 1000;
+        state.turnEndTs = performance.now() + totalMs;
+
+        const frame = (now) => {
+          if (state.turnLocked || state.phase !== 'lockin') return;
+          const remainingMs = Math.max(0, state.turnEndTs - now);
+          const ratio = remainingMs / totalMs;
+          const secs = remainingMs / 1000;
+
+          txt.textContent = secs.toFixed(1) + 's';
+          arc.setAttribute('stroke-dashoffset', String(TIMER_CIRCUMFERENCE * (1 - ratio)));
+
+          if (ratio > 0.5) {
+            arc.style.stroke = '#00f0ff'; arc.style.filter = 'drop-shadow(0 0 6px #00f0ff)';
+            txt.style.color = '#ffffff'; wrap.classList.remove('danger');
+            setAccentColor('#00f0ff'); visual.targetSpin = 0.55;
+          } else if (ratio > 0.25) {
+            arc.style.stroke = '#ffb020'; arc.style.filter = 'drop-shadow(0 0 8px #ffb020)';
+            txt.style.color = '#fde68a'; wrap.classList.remove('danger');
+            setAccentColor('#ffb020'); visual.targetSpin = 1.05;
+          } else {
+            arc.style.stroke = '#ff3366'; arc.style.filter = 'drop-shadow(0 0 10px #ff3366)';
+            txt.style.color = '#fecdd3'; wrap.classList.add('danger');
+            setAccentColor('#ff3366'); visual.targetSpin = 1.85;
+          }
+
+          const wholeSec = Math.ceil(secs);
+          if (wholeSec <= 3 && wholeSec >= 1 && wholeSec < state.lastBeepSec) {
+            state.lastBeepSec = wholeSec;
+            sfx.timerTick(wholeSec);
+            visual.pulse = 0.45;
+          }
+
+          if (remainingMs <= 0) { handleTurnTimeout(); return; }
+          state.turnRaf = requestAnimationFrame(frame);
+        };
+        state.turnRaf = requestAnimationFrame(frame);
+      }
+
+      function handleTurnTimeout() {
+    if (SRV) { state.turnLocked = true; stopTurnTimer(); document.getElementById('btn-lock-guess').disabled = true; document.getElementById('guess-error').textContent = 'TIME EXPIRED'; return; }
+        if (state.turnLocked) return;
+        state.turnLocked = true;
+        stopTurnTimer();
+
+        const pid = state.humanQueue[state.turnIndex];
+        state.guesses[pid] = null;
+        state.timedOutIds.add(pid);
+        sfx.timeoutBuzzer();
+        triggerShockwave('#ff3366', 36);
+        setAccentColor('#ff3366');
+
+        const err = document.getElementById('guess-error');
+        err.innerHTML = '<div class="timer-timeout-banner">TIME EXPIRED — TIMED OUT</div>';
+        document.getElementById('btn-lock-guess').disabled = true;
+
+        setTimeout(() => {
+          document.getElementById('btn-lock-guess').disabled = false;
+          if (state.phase !== 'lockin') return;
+          state.turnIndex += 1;
+          if (state.turnIndex >= state.humanQueue.length) runCountdown();
+          else renderCurrentHumanTurn();
+        }, 850);
+      }
+
+      function startMatch() {
+        sfx.unlock();
+        sfx.click(860);
+        clearCountdown();
+        stopTurnTimer();
+        errorGuard.classList.remove('visible');
+
+        state.round = 1;
+        state.players.forEach((p, idx) => {
+          p.alive = true;
+          p.guess = null;
+          p.timedOut = false;
+          p.diff = null;
+          p.totalDiff = 0;
+          p.roundsPlayed = 0;
+          p.bestDiff = null;
+          p.wins = 0;
+          p.eliminatedRound = null;
+          p.status = 'ALIVE';
+          if (!p.name) p.name = p.isBot ? BOT_POOL[idx % BOT_POOL.length] : ('PLAYER ' + (idx + 1));
+        });
+        startRound();
+      }
+
+      function startRound() {
+        clearCountdown();
+        stopTurnTimer();
+        const alive = state.players.filter(p => p.alive);
+        if (alive.length <= 1) { showChampion(alive[0] || state.players[0]); return; }
+
+        state.target = Math.floor(Math.random() * (state.rangeMax + 1));
+        state.guesses = {};
+        state.timedOutIds.clear();
+        state.humanQueue = alive.filter(p => !p.isBot).map(p => p.id);
+        state.turnIndex = 0;
+
+        const bots = alive.filter(p => p.isBot);
+        bots.forEach(bot => {
+          state.guesses[bot.id] = Math.floor(Math.random() * (state.rangeMax + 1));
+        });
+
+        updateRosterHUD();
+        renderDrawer();
+        setAccentColor('#00f0ff');
+        visual.targetSpin = 0.5;
+
+        document.getElementById('lock-round').textContent = String(state.round);
+        document.getElementById('lock-alive').textContent = String(alive.length);
+        document.getElementById('lock-range').textContent = '0–' + state.rangeMax;
+        document.getElementById('bot-status').textContent = bots.length > 0 ? (bots.length + ' AI bot(s) locked in silently.') : '';
+
+        if (state.humanQueue.length === 0) runCountdown();
+        else { showScreen('lockin'); renderCurrentHumanTurn(); }
+      }
+
+      function renderLockStrip() {
+        const alive = state.players.filter(p => p.alive);
+        const strip = document.getElementById('lock-status-strip');
+        strip.innerHTML = '';
+        alive.forEach(p => {
+          const isTO = state.timedOutIds.has(p.id);
+          const locked = state.guesses[p.id] !== undefined && !isTO;
+          const chip = document.createElement('span');
+          chip.className = 'chip' + (isTO ? ' timeout' : (locked ? ' locked' : ''));
+          chip.textContent = p.name + (isTO ? ' ✕' : (locked ? ' ✓' : ' …'));
+          strip.appendChild(chip);
+        });
+      }
+
+      function renderCurrentHumanTurn() {
+        stopTurnTimer();
+        renderLockStrip();
+        const pid = state.humanQueue[state.turnIndex];
+        const player = state.players.find(p => p.id === pid);
+        if (!player) { runCountdown(); return; }
+
+        document.getElementById('shield-name').textContent = player.name;
+        document.getElementById('active-name').textContent = player.name;
+        document.getElementById('guess-error').textContent = '';
+        document.getElementById('btn-lock-guess').disabled = false;
+
+        const mid = Math.floor(state.rangeMax / 2);
+        const inp = document.getElementById('guess-input');
+        const sld = document.getElementById('guess-slider');
+        inp.min = '0'; inp.max = String(state.rangeMax); inp.value = String(mid);
+        sld.min = '0'; sld.max = String(state.rangeMax); sld.value = String(mid);
+
+        document.getElementById('turn-timer-wrap').classList.add('hidden');
+        document.getElementById('privacy-shield').classList.remove('hidden');
+        document.getElementById('guess-panel').classList.add('hidden');
+        setAccentColor('#00f0ff');
+        visual.targetSpin = 0.5;
+      }
+
+      function lockCurrentGuess() {
+    if (SRV) {
+      const v = parseInt(document.getElementById('guess-input').value, 10);
+      if (state.turnLocked || !(v >= 0 && v <= 100)) return;
+      state.turnLocked = true; stopTurnTimer(); document.getElementById('btn-lock-guess').disabled = true;
+      document.getElementById('guess-error').textContent = 'LOCKED: WAITING';
+      window.parent.vaultSend({ t: 'pick', value: v }); return;
+    }
+        if (state.turnLocked) return;
+        sfx.unlock();
+        const inp = document.getElementById('guess-input');
+        const err = document.getElementById('guess-error');
+        const raw = parseInt(inp.value, 10);
+        if (isNaN(raw)) {
+          err.textContent = 'Enter a valid number between 0 and ' + state.rangeMax;
+          sfx.elim();
+          return;
+        }
+        state.turnLocked = true;
+        stopTurnTimer();
+
+        const val = Math.max(0, Math.min(state.rangeMax, raw));
+        inp.value = String(val);
+        err.textContent = '';
+
+        const pid = state.humanQueue[state.turnIndex];
+        state.guesses[pid] = val;
+        sfx.lock();
+        triggerShockwave('#00f0ff', 18);
+
+        state.turnIndex += 1;
+        if (state.turnIndex >= state.humanQueue.length) runCountdown();
+        else renderCurrentHumanTurn();
+      }
+
+      function runCountdown() {
+        stopTurnTimer();
+        clearCountdown();
+        showScreen('countdown');
+        setAccentColor('#ffb020');
+        visual.targetSpin = 2.0;
+
+        const el = document.getElementById('countdown-num');
+        let n = 3;
+        const step = () => {
+          if (state.phase !== 'countdown') return;
+          el.textContent = String(n);
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = 'popScale 0.45s ease';
+          sfx.tick(n);
+          visual.pulse = 0.7;
+          if (n > 1) {
+            n -= 1;
+            state.countdownTimer = setTimeout(step, 620);
+          } else {
+            state.countdownTimer = setTimeout(resolveShowdown, 660);
+          }
+        };
+        step();
+      }
+
+      function resolveShowdown() {
+        const alive = state.players.filter(p => p.alive);
+        const target = state.target;
+        const guessCounts = {};
+        const penaltyDiff = state.rangeMax + 1;
+
+        alive.forEach(p => {
+          const isTimeout = state.timedOutIds.has(p.id) || state.guesses[p.id] === null;
+          if (isTimeout) {
+            p.guess = null;
+            p.timedOut = true;
+            p.diff = penaltyDiff;
+          } else {
+            const g = state.guesses[p.id] !== undefined ? state.guesses[p.id] : 0;
+            p.guess = g;
+            p.timedOut = false;
+            p.diff = Math.abs(g - target);
+            guessCounts[g] = (guessCounts[g] || 0) + 1;
+          }
+          p.totalDiff += p.diff;
+          p.roundsPlayed += 1;
+          if (!p.timedOut && (p.bestDiff === null || p.diff < p.bestDiff)) p.bestDiff = p.diff;
+          p.status = 'SAFE';
+        });
+
+        const minDiff = Math.min.apply(null, alive.map(p => p.diff));
+        const maxDiff = Math.max.apply(null, alive.map(p => p.diff));
+        const winners = alive.filter(p => p.diff === minDiff && !p.timedOut);
+        winners.forEach(w => { w.wins += 1; w.status = 'WIN'; });
+
+        // Duplicate / tie-break elimination rule:
+        // 1) Timed-out players are eliminated first (unless everyone timed out).
+        // 2) Duplicate-guess offenders (same guess submitted by 2+ players) are eliminated if present.
+        // 3) Otherwise, farthest player(s) from target are eliminated.
+        const timedOutPlayers = alive.filter(p => p.timedOut);
+        const duplicateOffenders = alive.filter(p => !p.timedOut && guessCounts[p.guess] > 1);
+        const farthestPlayers = alive.filter(p => p.diff === maxDiff);
+
+        let eliminated = [];
+        let ruleNote = '';
+        let isTieNote = false;
+
+        if (alive.length > 1) {
+          if (timedOutPlayers.length > 0 && timedOutPlayers.length < alive.length) {
+            eliminated = timedOutPlayers;
+            ruleNote = 'TIMEOUT ELIMINATION: ' + eliminated.map(p => p.name).join(', ') + ' ran out of time.';
+          } else if (duplicateOffenders.length > 0 && duplicateOffenders.length < alive.length) {
+            eliminated = duplicateOffenders;
+            ruleNote = 'DUPLICATE TIE-BREAK: ' + eliminated.map(p => p.name).join(', ') + ' submitted matching guesses and were eliminated.';
+          } else if (minDiff === maxDiff) {
+            eliminated = [];
+            isTieNote = true;
+            ruleNote = alive.every(p => p.timedOut)
+              ? 'MASS TIMEOUT: All survivors timed out — NO ELIMINATION!'
+              : 'SUDDEN DEATH TIE: All survivors tied at distance ' + minDiff + ' — NO ELIMINATION!';
+          } else if (farthestPlayers.length < alive.length) {
+            eliminated = farthestPlayers;
+            ruleNote = farthestPlayers.length === 1
+              ? ('ELIMINATED: ' + farthestPlayers[0].name + ' was farthest from target (Δ ' + maxDiff + ').')
+              : ('TIE-BREAK ELIMINATION: ' + farthestPlayers.map(p => p.name).join(', ') + ' tied for farthest (Δ ' + maxDiff + ').');
+          } else {
+            eliminated = [];
+            isTieNote = true;
+            ruleNote = 'SUDDEN DEATH REMATCH: Complete tie — no elimination this round.';
+          }
+        }
+
+        eliminated.forEach(p => {
+          p.alive = false;
+          p.eliminatedRound = state.round;
+          p.status = 'OUT';
+        });
+
+        if (eliminated.length > 0) {
+          setAccentColor('#ff3366'); triggerShockwave('#ff3366', 44); sfx.elim();
+        } else {
+          setAccentColor('#00e676'); triggerShockwave('#00e676', 48); sfx.win();
+        }
+        visual.targetSpin = 0.55;
+
+        document.getElementById('show-round').textContent = String(state.round);
+        document.getElementById('show-target').textContent = String(target);
+        document.getElementById('radar-min').textContent = '0';
+        document.getElementById('radar-max').textContent = String(state.rangeMax);
+        document.getElementById('show-winner-banner').textContent =
+          winners.length === 0
+            ? 'NO CLOSEST WINNER — ALL TIMED OUT'
+            : winners.length === 1
+              ? ('CLOSEST: ' + winners[0].name + ' (Δ ' + minDiff + ')')
+              : ('TIED CLOSEST: ' + winners.map(w => w.name).join(', ') + ' (Δ ' + minDiff + ')');
+
+        const track = document.getElementById('radar-track');
+        const tooltip = document.getElementById('radar-tooltip');
+        track.innerHTML = '<div class="radar-axis"></div>';
+
+        const targetPct = (target / Math.max(1, state.rangeMax)) * 100;
+        const tLine = document.createElement('div');
+        tLine.className = 'radar-target';
+        tLine.style.left = targetPct + '%';
+        const tTag = document.createElement('span');
+        tTag.className = 'radar-target-tag';
+        tTag.textContent = 'T:' + target;
+        tLine.appendChild(tTag);
+        track.appendChild(tLine);
+
+        tooltip.textContent = 'Tap or hover any dot to inspect player guess & distance';
+        alive.forEach((p, idx) => {
+          if (p.timedOut) return;
+          const pct = (p.guess / Math.max(1, state.rangeMax)) * 100;
+          const isOut = eliminated.includes(p);
+          const isWin = winners.includes(p);
+          const isDup = guessCounts[p.guess] > 1;
+          const color = isOut ? '#ff3366' : (isWin ? '#00e676' : (isDup ? '#ffb020' : '#00f0ff'));
+
+          const dot = document.createElement('div');
+          dot.className = 'radar-dot';
+          dot.style.left = pct + '%';
+          dot.style.marginTop = ((idx % 3) - 1) * 12 + 'px';
+          dot.style.background = color;
+          dot.style.boxShadow = '0 0 10px ' + color;
+          const showTip = () => {
+            tooltip.textContent = p.name + ' guessed ' + p.guess + ' (Δ ' + p.diff + ' from ' + target + ')' + (isDup ? ' · DUPLICATE GUESS' : '');
+          };
+          dot.addEventListener('mouseenter', showTip);
+          dot.addEventListener('click', showTip);
+          track.appendChild(dot);
+        });
+
+        const sorted = [...alive].sort((a, b) => a.diff - b.diff || a.name.localeCompare(b.name));
+        const tbody = document.getElementById('show-table-body');
+        tbody.innerHTML = '';
+        sorted.forEach((p, i) => {
+          const isOut = eliminated.includes(p);
+          const isWin = winners.includes(p);
+          const isDup = !p.timedOut && guessCounts[p.guess] > 1;
+          const tr = document.createElement('tr');
+
+          let badgeClass = 'badge-safe', badgeText = 'SAFE';
+          if (p.timedOut) { badgeClass = 'badge-out'; badgeText = 'TIMED OUT'; }
+          else if (isOut && isDup) { badgeClass = 'badge-out'; badgeText = 'DUP OUT'; }
+          else if (isOut) { badgeClass = 'badge-out'; badgeText = 'ELIMINATED'; }
+          else if (isWin) { badgeClass = 'badge-win'; badgeText = winners.length > 1 ? 'TIE WIN' : 'CLOSEST'; }
+          else if (isDup) { badgeClass = 'badge-tie'; badgeText = 'SAME GUESS'; }
+
+          tr.innerHTML =
+            '<td style="color:var(--dim);">' + (i + 1) + '</td>' +
+            '<td style="font-weight:700;color:#fff;">' + p.name.replace(/</g, '&lt;') + '</td>' +
+            '<td>' + (p.timedOut ? '<span style="color:var(--rose);">--</span>' : p.guess) + '</td>' +
+            '<td style="color:' + (isOut ? 'var(--rose)' : isWin ? 'var(--emerald)' : 'var(--cyan)') + ';">' + (p.timedOut ? 'MAX' : p.diff) + '</td>' +
+            '<td><span class="badge ' + badgeClass + '">' + badgeText + '</span></td>';
+          tbody.appendChild(tr);
+        });
+
+        const noteEl = document.getElementById('show-rule-note');
+        if (ruleNote) {
+          noteEl.textContent = ruleNote;
+          noteEl.className = 'rule-note' + (isTieNote ? ' tie-note' : '');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+
+        const remaining = state.players.filter(p => p.alive);
+        const nextBtn = document.getElementById('btn-next-round');
+        nextBtn.textContent = remaining.length <= 1 ? 'VIEW CHAMPION' : (remaining.length === 2 ? 'FINAL DUEL' : 'NEXT ROUND');
+
+        updateRosterHUD();
+        renderDrawer();
+        showScreen('showdown');
+      }
+
+      function showChampion(winner) {
+        stopTurnTimer();
+        clearCountdown();
+        setAccentColor('#00e676');
+        visual.targetSpin = 1.4;
+        triggerShockwave('#00e676', 90);
+        setTimeout(() => triggerShockwave('#00f0ff', 60), 320);
+        sfx.champion();
+
+        document.getElementById('champ-name').textContent = winner ? winner.name : 'NONE';
+        document.getElementById('champ-rounds').textContent = String(state.round);
+        document.getElementById('champ-best').textContent = (winner && winner.bestDiff !== null) ? ('Δ ' + winner.bestDiff) : 'Δ 0';
+        document.getElementById('champ-avg').textContent = (winner && winner.roundsPlayed) ? (winner.totalDiff / winner.roundsPlayed).toFixed(1) : '0.0';
+        showScreen('champion');
+      }
+
+      /* =====================================================================
+         EVENT WIRING
+         ===================================================================== */
+      document.getElementById('player-count-slider').addEventListener('input', (e) => {
+        sfx.unlock(); sfx.click(500 + Number(e.target.value) * 18); syncPlayerCount(e.target.value);
+      });
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => { sfx.unlock(); sfx.click(740); syncPlayerCount(btn.dataset.count); });
+      });
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock(); sfx.click(820);
+          state.rangeMax = parseInt(btn.dataset.range, 10) || 100;
+          document.getElementById('lobby-range-val').textContent = '0 – ' + state.rangeMax;
+          document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.querySelectorAll('.timer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock(); sfx.click(760);
+          state.turnTimeLimit = parseInt(btn.dataset.timer, 10) || 0;
+          document.getElementById('lobby-timer-val').textContent = btn.dataset.label || 'OFF';
+          document.querySelectorAll('.timer-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.getElementById('btn-fill-bots').addEventListener('click', () => {
+        sfx.unlock(); sfx.click(680);
+        state.players.forEach((p, idx) => { p.isBot = true; p.name = BOT_POOL[idx % BOT_POOL.length]; });
+        renderLobbyRoster();
+      });
+
+      document.getElementById('btn-start').addEventListener('click', startMatch);
+      document.getElementById('btn-play-again').addEventListener('click', startMatch);
+      document.getElementById('error-guard-retry').addEventListener('click', () => {
+        errorGuard.classList.remove('visible');
+        clearCountdown();
+        stopTurnTimer();
+        if (state.phase === 'lobby') syncPlayerCount(state.players.length || 4);
+        else startMatch();
+      });
+
+      document.getElementById('btn-reveal').addEventListener('click', () => {
+        sfx.unlock(); sfx.click(680);
+        document.getElementById('privacy-shield').classList.add('hidden');
+        document.getElementById('guess-panel').classList.remove('hidden');
+        document.getElementById('guess-input').focus();
+        startTurnTimer();
+      });
+
+      const guessInput = document.getElementById('guess-input');
+      const guessSlider = document.getElementById('guess-slider');
+      guessInput.addEventListener('input', () => {
+        const v = parseInt(guessInput.value, 10);
+        if (!isNaN(v)) guessSlider.value = String(Math.max(0, Math.min(state.rangeMax, v)));
+      });
+      guessSlider.addEventListener('input', () => { guessInput.value = guessSlider.value; });
+      guessInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') lockCurrentGuess(); });
+      document.getElementById('btn-lock-guess').addEventListener('click', lockCurrentGuess);
+
+      document.getElementById('btn-next-round').addEventListener('click', () => {
+        sfx.unlock(); sfx.click(720);
+        const remaining = state.players.filter(p => p.alive);
+        if (remaining.length <= 1) showChampion(remaining[0] || state.players[0]);
+        else { state.round += 1; startRound(); }
+      });
+
+      function goToLobby() {
+        sfx.unlock(); sfx.click(520);
+        clearCountdown(); stopTurnTimer();
+        drawer.classList.remove('open'); drawerBackdrop.classList.remove('open');
+        setAccentColor('#00f0ff'); visual.targetSpin = 0.45;
+        showScreen('lobby');
+      }
+      btnHome.addEventListener('click', goToLobby);
+      document.getElementById('btn-champ-lobby').addEventListener('click', goToLobby);
+
+      btnRoster.addEventListener('click', () => {
+        renderDrawer(); drawer.classList.add('open'); drawerBackdrop.classList.add('open');
+      });
+      function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        sfx.unlock();
+        const muted = sfx.toggleMute();
+        document.getElementById('svg-sound-on').classList.toggle('hidden', muted);
+        document.getElementById('svg-sound-off').classList.toggle('hidden', !muted);
+      });
+
+      const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+  if (SRV) {
+    const $ = id => document.getElementById(id);
+    ['btn-home', 'btn-next-round', 'btn-champ-lobby', 'btn-play-again'].forEach(id => { $(id).style.display = 'none'; });
+    let ids = null;
+    window.liveMsg = (m, me) => {
+      if (m.t === 'result' && m.over) { const left = state.players.filter(p => p.alive); showChampion(left.length === 1 ? left[0] : null); return; }
+      if (m.t !== 'round') return;
+      if (!m.ended) {
+        if (!ids) {
+          ids = m.players;
+          state.players = ids.map((a, i) => Object.assign(makePlayer(i, false), { name: a === me ? 'YOU' : 'PLAYER ' + a.slice(-4) }));
+        }
+        state.round = m.round; state.guesses = {}; state.timedOutIds.clear(); state.phase = 'lockin'; state.turnLocked = false;
+        updateRosterHUD(); renderDrawer();
+        $('lock-round').textContent = String(m.round); $('lock-alive').textContent = String(m.alive.length); $('lock-range').textContent = '0–100';
+        $('bot-status').textContent = '';
+        const i = ids.indexOf(me);
+        if (!state.players[i].alive) { showScreen('lockin'); $('privacy-shield').classList.add('hidden'); $('guess-panel').classList.add('hidden'); return; }
+        state.humanQueue = [i]; state.turnIndex = 0; showScreen('lockin'); renderCurrentHumanTurn(); $('btn-reveal').click();
+        return;
+      }
+      stopTurnTimer(); state.target = m.target; state.round = m.round;
+      ids.forEach((a, i) => { if (!(a in m.guesses)) return; if (m.guesses[a] === null) state.timedOutIds.add(i); state.guesses[i] = m.guesses[a]; });
+      resolveShowdown();
+    };
+    window.parent.liveReady();
+  }
+  if (!SRV) syncPlayerCount(4);
+    })();
+  </script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

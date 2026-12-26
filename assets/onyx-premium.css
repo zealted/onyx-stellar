@@ -1,0 +1,57 @@
+/* Onyx Capital premium layer: onyx black surfaces, gold detail (same palette as the Pay page).
+   Colors, glow and type only. No sizes, spacing or positions of existing elements are changed. */
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap");
+
+/* shared theme variables (hub, index, stellar wrapper); the light theme is left alone */
+html:root:not([data-theme="light"]) {
+  --oc-bg-rgb: 8 8 11;   --oc-bg-2-rgb: 16 16 21;  --oc-bg-3-rgb: 23 23 30;  --oc-bg-4-rgb: 31 31 40;
+  --oc-line-rgb: 40 38 32;  --oc-line-2-rgb: 62 55 38;
+  --oc-text-rgb: 246 241 228;  --oc-text-2-rgb: 206 201 188;  --oc-dim-rgb: 164 164 176;  --oc-faint-rgb: 112 112 124;
+  --oc-accent-rgb: 217 171 63;  --oc-accent-hi-rgb: 246 228 166;  --oc-accent-lo-rgb: 140 97 26;  --oc-accent-bg-rgb: 30 24 10;
+  --oc-violet-rgb: 232 196 108; --oc-violet-hi-rgb: 246 228 166; --oc-violet-lo-rgb: 140 97 26;  --oc-violet-bg-rgb: 26 20 8;
+}
+
+::selection { background: rgba(217,171,63,.35); color: #fff; }
+html { scrollbar-color: rgba(217,171,63,.45) transparent; }
+:focus-visible { outline: 2px solid #f6e4a6; outline-offset: 2px; }
+input:focus, textarea:focus, select:focus { border-color: rgba(217,171,63,.7) !important; box-shadow: 0 0 0 3px rgba(217,171,63,.16); }
+button:not(:disabled):hover { filter: brightness(1.06); }
+h1, h2, h3 { font-family: "Big Shoulders Display", "Oswald", "Arial Narrow", Impact, sans-serif; }
+
+/* gold hairline at the very top and a soft warm glow in two corners (they never take clicks) */
+html::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 1px; z-index: 2147483000; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(246,228,166,.6), transparent); }
+html::after { content: ""; position: fixed; inset: 0; z-index: 2147482999; pointer-events: none;
+  background: radial-gradient(60vmax 60vmax at -10% -15%, rgba(217,171,63,.08), transparent 65%),
+              radial-gradient(60vmax 60vmax at 110% 115%, rgba(140,97,26,.08), transparent 65%); }
+
+/* ---- White theme: every dark card, bar and banner becomes white with gold edges (same gold, light surfaces) ---- */
+html:root[data-theme="light"] #tickerBar,
+html:root[data-theme="light"] #marketsHeader { background-image: linear-gradient(#ffffff, #fbf7ea) !important; }
+html:root[data-theme="light"] #oxFeat #calcBtn,
+html:root[data-theme="light"] #oxFeat #playEarnBtn,
+html:root[data-theme="light"] #oxFeat #stellarBtn,
+html:root[data-theme="light"] #oxFeat #payBtn,
+html:root[data-theme="light"] #oxFeat #oxAiSigBtn,
+html:root[data-theme="light"] #oxFeat #zerogSpotBtn {
+  background-image: radial-gradient(120% 130% at 100% 0%, rgba(217,171,63,.22), rgba(255,255,255,0) 58%), linear-gradient(155deg, #fffdf6, #ffffff 72%) !important;
+  background-color: #ffffff !important; border-color: rgba(217,171,63,.6) !important; box-shadow: 0 6px 18px rgba(140,97,26,.14) !important;
+}
+html:root[data-theme="light"] #oxFeat button.mtab,
+html:root[data-theme="light"] #oxFeat button.mtab *:not(.fxBadge):not(.fxBadge *) { color: #21212a !important; }
+html:root[data-theme="light"] #oxFeat button.mtab small { color: #867c5f !important; }
+html:root[data-theme="light"] #oxFeat .fxShade,
+html:root[data-theme="light"] #oxFeat button .fxShade { background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.93)) !important; }
+html:root[data-theme="light"] #oxAd, html:root[data-theme="light"] #oxAd * { color: #21212a !important; }
+html:root[data-theme="light"] #oxAd { background: #ffffff !important; }
+html:root[data-theme="light"] .adS .sh { background: linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.7) 52%, rgba(255,255,255,.12) 100%) !important; }
+html:root[data-theme="light"] #bbNav button[data-k="z"] {
+  background-image: radial-gradient(circle at 35% 30%, #fffdf6, #f6e4a6 70%, #d9ab3f) !important; color: #21212a !important;
+}
+
+/* ---- Gold buttons everywhere (were teal, pink, red or white in a few games) ---- */
+#deposit-btn, #withdraw-btn, .deposit-btn, .withdraw-btn, #flip-btn, #bet-btn, #tap-btn, #cashout-btn, #rollBtn, #bSurge,
+#btnConnect, #modeToggleBtn, #rematchBtn {
+  background-image: linear-gradient(180deg, #f6e4a6, #d9ab3f 55%, #8c611a) !important; background-color: #d9ab3f !important;
+  color: #1a1405 !important; border-color: rgba(246,228,166,.6) !important; box-shadow: 0 6px 18px rgba(217,171,63,.28) !important;
+}

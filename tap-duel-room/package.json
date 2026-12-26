@@ -1,0 +1,14 @@
+{
+  "name": "tap-duel-room",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Onyx Tap Duel: 2-20 player skill room on 0G Galileo testnet (SkillEscrow + game server + client)",
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "deploy": "node scripts/deploy.js",
+    "start": "node server/server.js",
+    "test": "node test/e2e.js"
+  },
+  "dependencies": { "ethers": "6.13.4", "ws": "8.18.0" },
+  "devDependencies": { "solc": "0.8.19", "ganache": "7.9.2" }
+}

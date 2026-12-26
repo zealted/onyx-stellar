@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay | Onyx Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/pay.css">
+<script src="assets/stellar-config.js"></script>
+<style>html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports(overflow:clip){html,body{overflow-x:clip}}</style>
+<script>function oxNav(a){var t=a.dataset.ox;if(window.parent!==window){window.parent.postMessage({type:t},"*");return false}if(t.indexOf("ox-close")===0&&history.length!==1){history.back();return false}return true}</script>
+</head>
+<body>
+<div class="oc-bg"><div class="oc-lines"></div></div>
+<header class="oc-top"><a href="index.html" id="ocPayBack" data-ox="ox-close-pay" onclick="return oxNav(this)">&larr; Back</a><img src="media/logo.png" alt="Onyx Capital"><a href="stellar-bets.html" id="ocPayStellar" data-ox="ox-open-stellar" onclick="return oxNav(this)">Stellar Bets</a></header>
+<div id="root"></div>
+<script src="assets/stellar-pay.js"></script>
+<script src="assets/onyx-lang.js" defer></script>
+<style id="oxLight">html.oxl{filter:invert(.93) hue-rotate(180deg);background:#0c0c0f}html.oxl img,html.oxl video,html.oxl canvas{filter:invert(1) hue-rotate(180deg)}</style><script>(function(){function s(){var l=false;try{l=localStorage.getItem("oc-theme")==="light"}catch(e){}document.documentElement.classList.toggle("oxl",l)}s();addEventListener("storage",s);addEventListener("focus",s)})()</script>
+</body>
+</html>
+
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

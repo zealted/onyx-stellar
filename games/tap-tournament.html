@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TAP TOURNAMENT — 3D Esports Arena</title>
+  <link rel="stylesheet" href="../assets/games.css">
+  <script src="../vendor/three-0.128.0/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0a0a0d;
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #f9de91 0%, #e6b540 45%, #b48e32 100%);
+      color: #181104;
+      border: 1px solid #f9dd8f;
+      box-shadow: 0 4px 20px rgba(230,181,64, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 26px rgba(243,192,68, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+    .btn-gold:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .stake-chip {
+      position: relative;
+      border-radius: 9999px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .stake-chip.active {
+      transform: translateY(-4px) scale(1.08);
+      box-shadow: 0 0 22px rgba(243,192,68, 0.85);
+    }
+    .arena-panel {
+      background: rgba(17, 17, 22, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(242,190,68, 0.45);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.78), inset 0 0 20px rgba(242,190,68, 0.08);
+    }
+    .hud-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 20px rgba(242,190,68, 0.55);
+      transition: opacity 0.2s ease;
+      z-index: 10;
+    }
+    .stopwatch-glow {
+      box-shadow: 0 0 25px rgba(243,192,68, 0.55), inset 0 0 16px rgba(242,190,68, 0.35);
+    }
+    @keyframes pulseFast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .animate-pulse-fast {
+      animation: pulseFast 0.45s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(242,190,68, 0.4);
+      border-radius: 4px;
+    }
+  </style>
+<link rel="stylesheet" href="../assets/onyx-premium.css">
+<link rel="stylesheet" href="../assets/onyx-skin.css">
+</head>
+<body>
+
+  <!-- 3D Arena Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Minimal Top Header Bar (Mode, Balance, Rules) -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 py-2 sm:px-6 sm:py-3 pointer-events-none">
+    <div class="pointer-events-auto flex items-center rounded-xl bg-slate-950/85 border border-amber-500/40 p-1 shadow-lg backdrop-blur-md">
+      <button id="btn-mode-demo" type="button" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow">
+        Demo
+      </button>
+      <button id="btn-mode-live" type="button" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+        Live
+      </button>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/85 border border-amber-500/40 shadow-lg backdrop-blur-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+        <div class="text-right leading-tight">
+          <div id="balance-display" class="font-display text-sm sm:text-base font-extrabold text-amber-300">12.50</div>
+          <div id="balance-label" class="text-[10px] uppercase tracking-wider text-slate-400">Test Coins</div>
+        </div>
+      </div>
+
+      <button id="btn-open-rules" type="button" aria-label="How to Play" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-950/85 border border-amber-500/45 text-amber-300 font-display font-bold text-base hover:bg-amber-500/20 transition flex items-center justify-center shadow-lg backdrop-blur-md">
+        ?
+      </button>
+    </div>
+  </header>
+
+  <!-- Active Duel Projected HUD (Positioned cleanly over the 3D Pedestals) -->
+  <div id="duel-hud" class="fixed inset-0 z-10 pointer-events-none hidden">
+    <div id="hud-p1" class="hud-tag">
+      <div class="text-[11px] sm:text-xs font-display font-bold tracking-widest text-amber-200 uppercase">YOUR TAPS:</div>
+      <div id="hud-p1-count" class="font-display text-4xl sm:text-6xl font-black text-white leading-none my-0.5">0</div>
+      <div id="hud-p1-tps" class="font-display text-xs sm:text-sm font-bold text-amber-300 tracking-wide">0.0 TAPS/SEC</div>
+      <div id="hud-speed-cap" class="mt-1 px-2 py-0.5 rounded bg-red-600/90 border border-red-300 text-[10px] font-display font-bold text-white tracking-wider opacity-0 transition-opacity duration-150">
+        MAX SPEED CAP (14/s)
+      </div>
+    </div>
+
+    <div id="hud-timer-box" class="hud-tag">
+      <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-950/90 border-2 border-amber-400 stopwatch-glow flex flex-col items-center justify-center mx-auto">
+        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5" />
+          <circle id="timer-ring" cx="50" cy="50" r="44" fill="none" stroke="#f2be44" stroke-width="5" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0" />
+        </svg>
+        <div id="hud-timer-val" class="font-display text-lg sm:text-xl font-black text-white tracking-tight">0:06.00</div>
+        <div class="text-[9px] sm:text-[10px] font-bold text-amber-300 uppercase tracking-widest">6s DUEL</div>
+      </div>
+      <div id="hud-tap-prompt" class="mt-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-600/90 via-orange-500/90 to-amber-600/90 border border-amber-300/70 font-display text-[10px] sm:text-xs font-extrabold tracking-widest text-white uppercase shadow-lg">
+        TAP FAST!
+      </div>
+    </div>
+
+    <div id="hud-p2" class="hud-tag">
+      <div class="text-[11px] sm:text-xs font-display font-bold tracking-widest text-amber-200 uppercase">OPPONENT:</div>
+      <div id="hud-p2-count" class="font-display text-3xl sm:text-5xl font-black text-white leading-none my-0.5">0</div>
+      <div id="hud-p2-name" class="text-[10px] sm:text-xs font-semibold text-slate-300 tracking-wider uppercase">CHALLENGER</div>
+    </div>
+
+    <div class="fixed bottom-4 left-0 right-0 text-center pointer-events-none">
+      <span class="px-3 py-1 rounded-full bg-slate-950/75 border border-amber-500/30 text-[11px] sm:text-xs text-amber-200/90 font-medium tracking-wide">
+        Tap anywhere on screen or press SPACEBAR as fast as you can!
+      </span>
+    </div>
+  </div>
+
+  <!-- 3-2-1-TAP! Countdown Overlay -->
+  <div id="countdown-overlay" class="fixed inset-0 z-20 flex items-center justify-center pointer-events-none hidden">
+    <div id="countdown-text" class="font-display text-7xl sm:text-9xl font-black text-amber-300 drop-shadow-[0_0_35px_rgba(242,190,68,0.95)] animate-pulse-fast">
+      3
+    </div>
+  </div>
+
+  <!-- 1. TOURNAMENT LOBBY / SETUP MODAL -->
+  <div id="modal-setup" class="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center justify-end p-3 sm:p-5 pointer-events-none">
+    <div class="arena-panel pointer-events-auto w-full max-w-md rounded-2xl p-4 sm:p-6">
+      <div class="text-center">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 font-display text-[10px] font-bold tracking-widest text-amber-300 uppercase">
+          Knockout Arena
+        </span>
+        <h1 class="font-display text-2xl sm:text-3xl font-black text-amber-300 tracking-wide mt-1">
+          TAP TOURNAMENT
+        </h1>
+        <p id="setup-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1">
+          Knockout bracket. Win 3 quick tap duels to claim the whole pot!
+        </p>
+      </div>
+
+      <!-- Tournament Size Selector (4, 8, 16) -->
+      <div class="mt-4">
+        <div class="text-[11px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1.5 text-center">
+          Tournament Size
+        </div>
+        <div class="grid grid-cols-3 gap-2 p-1 rounded-xl bg-slate-950/85 border border-amber-500/30">
+          <button type="button" data-players="4" class="btn-players py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+            4 Players
+          </button>
+          <button type="button" data-players="8" class="btn-players py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow">
+            8 Players
+          </button>
+          <button type="button" data-players="16" class="btn-players py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+            16 Players
+          </button>
+        </div>
+      </div>
+
+      <!-- Entry Stake Selector Chips (1, 5, 10, 25) -->
+      <div class="mt-4">
+        <div class="text-[11px] font-display font-bold uppercase tracking-wider text-slate-400 mb-2 text-center">
+          Entry Stake
+        </div>
+        <div class="flex items-center justify-center gap-3 sm:gap-4">
+          <button type="button" data-stake="1" class="stake-chip w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center rounded-full bg-gradient-to-b from-amber-600 to-amber-900 border-4 border-dashed border-amber-200 font-display font-black text-white text-base sm:text-lg shadow-lg">
+            1
+          </button>
+          <button type="button" data-stake="5" class="stake-chip active w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-amber-700 border-4 border-dashed border-white font-display font-black text-slate-950 text-base sm:text-lg shadow-lg">
+            5
+          </button>
+          <button type="button" data-stake="10" class="stake-chip w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center rounded-full bg-gradient-to-b from-slate-600 to-slate-900 border-4 border-dashed border-slate-200 font-display font-black text-white text-base sm:text-lg shadow-lg">
+            10
+          </button>
+          <button type="button" data-stake="25" class="stake-chip w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center rounded-full bg-gradient-to-b from-red-600 to-red-950 border-4 border-dashed border-amber-200 font-display font-black text-white text-base sm:text-lg shadow-lg">
+            25
+          </button>
+        </div>
+      </div>
+
+      <!-- Prize Pot Summary -->
+      <div class="mt-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950/85 border border-amber-500/30">
+        <span class="text-xs text-slate-400 font-medium">Total Prize Pot:</span>
+        <div class="font-display text-sm sm:text-base font-black text-amber-300">
+          <span id="setup-pot-val">40</span> <span id="setup-currency" class="text-[11px] font-bold text-slate-300">TEST COINS</span>
+        </div>
+      </div>
+
+      <div id="setup-error" class="mt-2 text-center text-xs font-semibold text-red-400 hidden">
+        Insufficient balance for this entry stake.
+      </div>
+
+      <button id="btn-enter-tournament" type="button" class="btn-gold w-full mt-4 py-3.5 rounded-xl font-display font-black text-sm sm:text-base tracking-wider uppercase">
+        ENTER TOURNAMENT
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. KNOCKOUT BRACKET & SEALED SEED OVERLAY (Bottom-docked so overhead 3D Jumbotron is visible) -->
+  <div id="modal-bracket" class="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center justify-end p-3 sm:p-4 pointer-events-none hidden">
+    <div class="arena-panel pointer-events-auto w-full max-w-2xl rounded-2xl p-3.5 sm:p-5 flex flex-col max-h-[46vh] sm:max-h-[44vh]">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 pb-2.5">
+        <div>
+          <div id="bracket-round-title" class="font-display text-base sm:text-lg font-black text-amber-300 tracking-wide">
+            QUARTERFINALS
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+            <span>Sealed Seed:</span>
+            <code id="sealed-seed-hash" class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-200 font-mono text-[10px]">0x9F82...C41A</code>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Champion Pot</div>
+          <div id="bracket-pot-display" class="font-display text-sm sm:text-base font-black text-amber-300">40 COINS</div>
+        </div>
+      </div>
+
+      <div id="bracket-tree-container" class="my-2.5 overflow-y-auto flex-1 space-y-2 pr-1"></div>
+
+      <div class="pt-2 border-t border-amber-500/25 flex items-center justify-between gap-3">
+        <div id="bracket-status-note" class="text-[11px] sm:text-xs text-slate-300">
+          Qualifiers updated on overhead Jumbotron!
+        </div>
+        <button id="btn-start-duel" type="button" class="btn-gold px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-display font-black text-xs sm:text-sm tracking-wider uppercase whitespace-nowrap">
+          START 6s DUEL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DUEL / TOURNAMENT RESULT MODAL (Bottom-docked so overhead 3D Jumbotron qualifiers remain visible) -->
+  <div id="modal-result" class="fixed inset-x-0 bottom-0 z-20 flex items-end justify-center p-3 sm:p-4 pointer-events-none hidden">
+    <div class="arena-panel pointer-events-auto w-full max-w-md rounded-2xl p-4 sm:p-5 text-center">
+      <div id="result-badge" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-display font-bold tracking-widest uppercase mb-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/50">
+        DUEL COMPLETE
+      </div>
+      <h2 id="result-title" class="font-display text-xl sm:text-2xl font-black text-white tracking-wide">
+        VICTORY!
+      </h2>
+      <p id="result-subtitle" class="text-xs text-slate-300 mt-0.5">
+        You out-tapped your opponent and advance on the Jumbotron bracket!
+      </p>
+
+      <div class="mt-3 grid grid-cols-2 gap-3 bg-slate-950/80 p-3 rounded-xl border border-amber-500/30">
+        <div class="border-r border-slate-800 pr-2">
+          <div class="text-[10px] font-bold text-amber-300 uppercase">YOU (PLAYER 1)</div>
+          <div id="res-p1-taps" class="font-display text-2xl sm:text-3xl font-black text-white mt-0.5">78</div>
+          <div id="res-p1-time" class="text-[10px] text-slate-400 mt-0.5">Reached at 5.92s</div>
+        </div>
+        <div class="pl-2">
+          <div id="res-p2-label" class="text-[10px] font-bold text-slate-400 uppercase">OPPONENT</div>
+          <div id="res-p2-taps" class="font-display text-2xl sm:text-3xl font-black text-slate-200 mt-0.5">74</div>
+          <div id="res-p2-time" class="text-[10px] text-slate-400 mt-0.5">Reached at 5.96s</div>
+        </div>
+      </div>
+
+      <div id="result-extra-info" class="mt-2.5 py-2 px-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 font-semibold hidden"></div>
+
+      <button id="btn-result-action" type="button" class="btn-gold w-full mt-3.5 py-3 rounded-xl font-display font-black text-xs sm:text-sm tracking-wider uppercase">
+        NEXT ROUND
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. HOW TO PLAY / RULES MODAL -->
+  <div id="modal-rules" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
+    <div class="arena-panel w-full max-w-md rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-amber-500/30 pb-3">
+        <h2 class="font-display text-xl font-black text-amber-300 tracking-wide">HOW TO PLAY</h2>
+        <button id="btn-close-rules" type="button" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+
+      <ol class="mt-4 space-y-3 text-xs sm:text-sm text-slate-200">
+        <li class="flex gap-3">
+          <span class="font-display font-black text-amber-400 text-base">1</span>
+          <span>Choose <strong>Demo</strong> (test coins) or <strong>Live</strong> (simulated wallet balance).</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="font-display font-black text-amber-400 text-base">2</span>
+          <span>Pick a tournament of <strong>4, 8 or 16 players</strong> and your entry stake. Everyone pays the same stake, and the pot is the prize.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="font-display font-black text-amber-400 text-base">3</span>
+          <span>It is a <strong>knockout bracket</strong>. Each round you play one tap duel against another player. Win it to move up.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="font-display font-black text-amber-400 text-base">4</span>
+          <span>In a duel, tap anywhere on the screen as fast as you can for <strong>6 seconds</strong>. The player with more taps wins. If it is level, whoever reached that count <strong>first</strong> wins. Taps faster than about <strong>14 a second</strong> are ignored.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="font-display font-black text-amber-400 text-base">5</span>
+          <span>The other matches in the bracket play out at the same time, and you see all the results on the bracket screen. Their results come from a <strong>sealed seed</strong>.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="font-display font-black text-amber-400 text-base">6</span>
+          <span>Win every round and you are the champion. The champion takes the <strong>whole pot, minus a 5% fee</strong>.</span>
+        </li>
+      </ol>
+
+      <button id="btn-got-it" type="button" class="btn-gold w-full mt-5 py-3 rounded-xl font-display font-bold text-sm uppercase tracking-wider">
+        GOT IT
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------------------------
+    // 1. PROCEDURAL WEB AUDIO ENGINE
+    // ---------------------------------------------------------------------------
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      }
+      playTap(comboCount = 1, isPlayer = true) {
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = isPlayer ? 'triangle' : 'sine';
+          const baseFreq = isPlayer ? 130 + Math.min(comboCount * 4, 240) : 110;
+          osc.frequency.setValueAtTime(baseFreq * 1.6, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+
+          gain.gain.setValueAtTime(isPlayer ? 0.26 : 0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+
+          if (isPlayer) {
+            const ping = this.ctx.createOscillator();
+            const pingGain = this.ctx.createGain();
+            ping.type = 'sine';
+            const pitch = 520 + Math.min(comboCount * 9, 680);
+            ping.frequency.setValueAtTime(pitch, now);
+            ping.frequency.exponentialRampToValueAtTime(pitch * 1.35, now + 0.07);
+
+            pingGain.gain.setValueAtTime(0.14, now);
+            pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+            ping.connect(pingGain);
+            pingGain.connect(this.ctx.destination);
+            ping.start(now);
+            ping.stop(now + 0.08);
+          }
+        } catch (e) {}
+      }
+      playCapWarning() {
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } catch (e) {}
+      }
+      playCountdown(isGo = false) {
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
+          if (isGo) osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.28);
+
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.35 : 0.18));
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (isGo ? 0.36 : 0.19));
+        } catch (e) {}
+      }
+      playWinFanfare(isChampion = false) {
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const notes = isChampion
+            ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+            : [523.25, 659.25, 783.99];
+
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const start = now + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.22, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.46);
+          });
+        } catch (e) {}
+      }
+      playLoseTone() {
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const notes = [349.23, 311.13, 261.63];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            const start = now + idx * 0.14;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.12, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.36);
+          });
+        } catch (e) {}
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // ---------------------------------------------------------------------------
+    // 2. GAME STATE & TOURNAMENT LOGIC (SEALED SEED + KNOCKOUT BRACKET)
+    // ---------------------------------------------------------------------------
+    const BOT_NAMES = [
+      'VORTEX_99', 'KAI_ZEN', 'NOVA_STRIKE', 'APEX_TAP',
+      'CYBER_REX', 'BLITZ_PRO', 'SHADOW_X', 'TITAN_GOLD',
+      'PULSE_VIP', 'OMEGA_TAP', 'STRIKER_01', 'NEON_FURY',
+      'HYPER_MAX', 'ZENITH_PRO', 'VOLT_KING'
+    ];
+
+    const state = {
+      mode: 'demo',
+      demoBalance: 12.50,
+      liveBalance: 50.00,
+      bracketSize: 8,
+      stake: 5,
+      phase: 'SETUP',
+
+      seedString: '',
+      seedNumber: 0,
+      rounds: [],
+      currentRoundIdx: 0,
+      playerMatchIdx: 0,
+      championName: null,
+
+      duelDuration: 6.0,
+      duelStartTime: 0,
+      duelElapsed: 0,
+
+      p1Taps: 0,
+      p1LastAcceptedTime: 0,
+      p1FinalReachTime: 0,
+
+      p2Taps: 0,
+      p2FinalReachTime: 0,
+      p2Schedule: [],
+      p2ScheduleIdx: 0,
+      opponentName: 'CHALLENGER'
+    };
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateSealedSeed() {
+      const randBytes = new Uint32Array(2);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(randBytes);
+      } else {
+        randBytes[0] = Math.floor(Math.random() * 0xffffffff);
+        randBytes[1] = Math.floor(Math.random() * 0xffffffff);
+      }
+      const hex =
+        '0x' +
+        randBytes[0].toString(16).toUpperCase().padStart(8, '0') +
+        randBytes[1].toString(16).toUpperCase().padStart(8, '0');
+      return {
+        shortHash: hex.slice(0, 6) + '...' + hex.slice(-4),
+        seedInt: randBytes[0] ^ randBytes[1]
+      };
+    }
+
+    function getRoundName(roundIdx, totalRounds) {
+      const remaining = totalRounds - roundIdx;
+      if (remaining === 1) return 'GRAND FINAL';
+      if (remaining === 2) return 'SEMIFINALS';
+      if (remaining === 3) return 'QUARTERFINALS';
+      return 'ROUND OF 16';
+    }
+
+    function buildTournamentBracket() {
+      const seedObj = generateSealedSeed();
+      state.seedString = seedObj.shortHash;
+      state.seedNumber = seedObj.seedInt;
+      const rng = mulberry32(state.seedNumber);
+
+      const pool = [...BOT_NAMES];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const participants = [{ id: 'P1', name: 'YOU', isUser: true, skill: 1.0 }];
+      for (let i = 1; i < state.bracketSize; i++) {
+        const skill = 54 + Math.floor(rng() * 25);
+        participants.push({
+          id: 'BOT_' + i,
+          name: pool[(i - 1) % pool.length],
+          isUser: false,
+          skill
+        });
+      }
+
+      const totalRounds = Math.log2(state.bracketSize);
+      state.rounds = [];
+      state.currentRoundIdx = 0;
+      state.championName = null;
+
+      const round0 = [];
+      for (let i = 0; i < participants.length; i += 2) {
+        round0.push({
+          p1: participants[i],
+          p2: participants[i + 1],
+          p1Score: null,
+          p2Score: null,
+          p1Time: null,
+          p2Time: null,
+          winner: null
+        });
+      }
+      state.rounds.push(round0);
+
+      let matchesInRound = round0.length / 2;
+      for (let r = 1; r < totalRounds; r++) {
+        const nextRound = [];
+        for (let m = 0; m < matchesInRound; m++) {
+          nextRound.push({
+            p1: null,
+            p2: null,
+            p1Score: null,
+            p2Score: null,
+            p1Time: null,
+            p2Time: null,
+            winner: null
+          });
+        }
+        state.rounds.push(nextRound);
+        matchesInRound /= 2;
+      }
+    }
+
+    function advanceWinnerToNextRound(roundIdx, matchIdx, winner) {
+      if (roundIdx + 1 >= state.rounds.length) return;
+      const nextMatchIdx = Math.floor(matchIdx / 2);
+      const isTopSlot = matchIdx % 2 === 0;
+      if (isTopSlot) {
+        state.rounds[roundIdx + 1][nextMatchIdx].p1 = winner;
+      } else {
+        state.rounds[roundIdx + 1][nextMatchIdx].p2 = winner;
+      }
+    }
+
+    function simulateOtherMatchesInRound(rIdx) {
+      if (rIdx < 0 || rIdx >= state.rounds.length) return;
+      const matches = state.rounds[rIdx];
+      const rng = mulberry32(state.seedNumber + rIdx * 9973);
+
+      matches.forEach((match, mIdx) => {
+        if (match.p1?.isUser || match.p2?.isUser) {
+          state.playerMatchIdx = mIdx;
+          return;
+        }
+        if (match.winner || !match.p1 || !match.p2) return;
+
+        const s1 = Math.min(83, Math.max(46, match.p1.skill + Math.floor((rng() - 0.5) * 10)));
+        const s2 = Math.min(83, Math.max(46, match.p2.skill + Math.floor((rng() - 0.5) * 10)));
+        const t1 = +(5.75 + rng() * 0.24).toFixed(2);
+        const t2 = +(5.75 + rng() * 0.24).toFixed(2);
+
+        match.p1Score = s1;
+        match.p2Score = s2;
+        match.p1Time = t1;
+        match.p2Time = t2;
+
+        if (s1 > s2 || (s1 === s2 && t1 <= t2)) {
+          match.winner = match.p1;
+        } else {
+          match.winner = match.p2;
+        }
+
+        advanceWinnerToNextRound(rIdx, mIdx, match.winner);
+      });
+    }
+
+    // ---------------------------------------------------------------------------
+    // 3. THREE.JS 3D ESPORTS ARENA SCENE
+    // ---------------------------------------------------------------------------
+    let scene = null, camera = null, renderer = null, threeReady = false;
+    let p1PedestalGroup = null, p2PedestalGroup = null;
+    let p1EnergyPad = null, p2EnergyPad = null;
+    let p1PressOffset = 0, p2PressOffset = 0;
+    let drones = [];
+    let spotlights = [];
+    let shockwaves = [];
+    let sparks = [];
+    let jumbotronCanvas = null, jumbotronCtx = null, jumbotronTexture = null;
+    let bannerLeftTexture = null, bannerRightTexture = null;
+    let ribbonLeftMesh = null, ribbonRightMesh = null;
+    let cameraShake = 0;
+    let baseCameraPos = null, baseCameraLookAt = null;
+    let currentCameraPos = null, currentCameraLookAt = null;
+    let p1HudAnchor = null, p2HudAnchor = null, timerHudAnchor = null;
+
+    function init3DScene() {
+      if (typeof THREE === 'undefined') {
+        console.warn('Three.js not available; running in 2D HUD fallback mode.');
+        return;
+      }
+
+      try {
+        const container = document.getElementById('canvas-container');
+        baseCameraPos = new THREE.Vector3(-2.35, 3.05, 6.25);
+        baseCameraLookAt = new THREE.Vector3(0.45, 1.95, -2.5);
+        currentCameraPos = baseCameraPos.clone();
+        currentCameraLookAt = baseCameraLookAt.clone();
+        p1HudAnchor = new THREE.Vector3(-2.2, 2.55, 2.35);
+        p2HudAnchor = new THREE.Vector3(2.45, 2.65, -0.75);
+        timerHudAnchor = new THREE.Vector3(0.25, 1.85, 0.75);
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0c0c0f);
+        scene.fog = new THREE.FogExp2(0x0e0e12, 0.022);
+
+        camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 140);
+        updateCameraResponsiveness();
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x71633b, 1.15);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffe4b5, 1.4);
+        dirLight.position.set(6, 14, 8);
+        scene.add(dirLight);
+
+        const p1Spot = new THREE.PointLight(0xffaa22, 2.8, 12);
+        p1Spot.position.set(-2.2, 3.5, 2.4);
+        scene.add(p1Spot);
+
+        const p2Spot = new THREE.PointLight(0xffaa22, 2.4, 12);
+        p2Spot.position.set(2.45, 3.5, -0.75);
+        scene.add(p2Spot);
+
+        const rimLight = new THREE.PointLight(0xf8c545, 1.8, 25);
+        rimLight.position.set(0, 8, -10);
+        scene.add(rimLight);
+
+        buildArenaFloorAndWalls();
+        buildStadiumCrowd();
+        buildVolumetricBeamsAndDrones();
+        buildJumbotron();
+
+        const p1Built = createTapPedestal(1.38);
+        p1PedestalGroup = p1Built.group;
+        p1EnergyPad = p1Built.energyPad;
+        p1PedestalGroup.position.set(-2.2, 0, 2.35);
+        p1PedestalGroup.rotation.y = 0.35;
+        scene.add(p1PedestalGroup);
+
+        const p2Built = createTapPedestal(1.18);
+        p2PedestalGroup = p2Built.group;
+        p2EnergyPad = p2Built.energyPad;
+        p2PedestalGroup.position.set(2.45, 0, -0.75);
+        p2PedestalGroup.rotation.y = -0.45;
+        scene.add(p2PedestalGroup);
+
+        window.addEventListener('resize', onWindowResize);
+        threeReady = true;
+      } catch (err) {
+        console.error('3D initialization warning:', err);
+      }
+    }
+
+    function updateCameraResponsiveness() {
+      if (!camera) return;
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.75) {
+        camera.fov = 58;
+        baseCameraPos.set(-2.05, 3.35, 7.65);
+        baseCameraLookAt.set(0.25, 2.15, -2.5);
+      } else if (aspect < 1.1) {
+        camera.fov = 52;
+        baseCameraPos.set(-2.25, 3.15, 6.85);
+        baseCameraLookAt.set(0.35, 2.05, -2.5);
+      } else {
+        camera.fov = 47;
+        baseCameraPos.set(-2.35, 2.95, 6.15);
+        baseCameraLookAt.set(0.45, 1.95, -2.5);
+      }
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
+
+    function onWindowResize() {
+      if (!renderer || !camera) return;
+      updateCameraResponsiveness();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function createLedRibbonTexture(text) {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#101014';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = '#f2be44';
+      ctx.fillRect(0, 0, c.width, 8);
+      ctx.fillRect(0, c.height - 8, c.width, 8);
+
+      ctx.font = '900 40px Orbitron, sans-serif';
+      ctx.fillStyle = '#e3c9fc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`///   ${text}   ///   ${text}   ///`, c.width / 2, c.height / 2 + 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.repeat.set(3, 1);
+      return tex;
+    }
+
+    function buildArenaFloorAndWalls() {
+      const floorGeo = new THREE.CylinderGeometry(11.5, 11.5, 0.4, 48);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x191920,
+        roughness: 0.42,
+        metalness: 0.72
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.position.y = -0.2;
+      scene.add(floor);
+
+      const outerRingGeo = new THREE.RingGeometry(10.8, 11.15, 48);
+      const outerRingMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        side: THREE.DoubleSide
+      });
+      const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+      outerRing.rotation.x = -Math.PI / 2;
+      outerRing.position.y = 0.015;
+      scene.add(outerRing);
+
+      const innerRingGeo = new THREE.RingGeometry(4.2, 4.35, 48);
+      const innerRingMat = new THREE.MeshBasicMaterial({
+        color: 0xf8c545,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide
+      });
+      const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+      innerRing.rotation.x = -Math.PI / 2;
+      innerRing.position.y = 0.012;
+      scene.add(innerRing);
+
+      const wallGeo = new THREE.CylinderGeometry(12.2, 12.2, 1.35, 48, 1, true);
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0x121217,
+        roughness: 0.5,
+        metalness: 0.8,
+        side: THREE.DoubleSide
+      });
+      const wall = new THREE.Mesh(wallGeo, wallMat);
+      wall.position.y = 0.65;
+      scene.add(wall);
+
+      bannerLeftTexture = createLedRibbonTexture('TAP TOURNAMENT ARENA');
+      bannerRightTexture = createLedRibbonTexture('6-SECOND TAP DUEL');
+
+      const ribbonGeo = new THREE.CylinderGeometry(21.5, 21.5, 1.35, 48, 1, true, Math.PI * 0.65, Math.PI * 0.7);
+      const ribbonMatLeft = new THREE.MeshBasicMaterial({
+        map: bannerLeftTexture,
+        side: THREE.BackSide
+      });
+      ribbonLeftMesh = new THREE.Mesh(ribbonGeo, ribbonMatLeft);
+      ribbonLeftMesh.position.y = 6.2;
+      scene.add(ribbonLeftMesh);
+
+      const ribbonGeoRight = new THREE.CylinderGeometry(21.5, 21.5, 1.35, 48, 1, true, -Math.PI * 0.35, Math.PI * 0.7);
+      const ribbonMatRight = new THREE.MeshBasicMaterial({
+        map: bannerRightTexture,
+        side: THREE.BackSide
+      });
+      ribbonRightMesh = new THREE.Mesh(ribbonGeoRight, ribbonMatRight);
+      ribbonRightMesh.position.y = 6.2;
+      scene.add(ribbonRightMesh);
+    }
+
+    function setArenaBannerText(leftText, rightText = '6-SECOND TAP DUEL') {
+      if (!threeReady) return;
+      if (bannerLeftTexture) bannerLeftTexture.dispose();
+      bannerLeftTexture = createLedRibbonTexture(leftText);
+      if (ribbonLeftMesh) {
+        ribbonLeftMesh.material.map = bannerLeftTexture;
+        ribbonLeftMesh.material.needsUpdate = true;
+      }
+      if (rightText) {
+        if (bannerRightTexture) bannerRightTexture.dispose();
+        bannerRightTexture = createLedRibbonTexture(rightText);
+        if (ribbonRightMesh) {
+          ribbonRightMesh.material.map = bannerRightTexture;
+          ribbonRightMesh.material.needsUpdate = true;
+        }
+      }
+    }
+
+    function buildStadiumCrowd() {
+      const tiers = 4;
+      const crowdGroup = new THREE.Group();
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x111116, roughness: 0.8 });
+
+      for (let t = 0; t < tiers; t++) {
+        const radius = 14.5 + t * 2.3;
+        const height = 1.6 + t * 1.45;
+        const ringGeo = new THREE.CylinderGeometry(radius + 1.5, radius, 1.3, 40, 1, true);
+        const ringMesh = new THREE.Mesh(ringGeo, seatMat);
+        ringMesh.position.y = height;
+        crowdGroup.add(ringMesh);
+      }
+
+      const personCount = 380;
+      const personGeo = new THREE.BoxGeometry(0.32, 0.75, 0.25);
+      const personMat = new THREE.MeshBasicMaterial({ color: 0x383848 });
+      const instancedCrowd = new THREE.InstancedMesh(personGeo, personMat, personCount);
+
+      const dummy = new THREE.Object3D();
+      const color = new THREE.Color();
+      for (let i = 0; i < personCount; i++) {
+        const tier = i % tiers;
+        const radius = 14.2 + tier * 2.25 + (Math.random() - 0.5) * 0.6;
+        const angle = (i / personCount) * Math.PI * 2 + Math.random() * 0.2;
+        const y = 1.65 + tier * 1.45 + Math.random() * 0.25;
+
+        dummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+        dummy.lookAt(0, y, 0);
+        dummy.updateMatrix();
+        instancedCrowd.setMatrixAt(i, dummy.matrix);
+
+        const shade = 0.14 + Math.random() * 0.18;
+        color.setRGB(shade, shade * 1.1, shade * 1.35);
+        instancedCrowd.setColorAt(i, color);
+      }
+      instancedCrowd.instanceMatrix.needsUpdate = true;
+      if (instancedCrowd.instanceColor) instancedCrowd.instanceColor.needsUpdate = true;
+      crowdGroup.add(instancedCrowd);
+      scene.add(crowdGroup);
+    }
+
+    function buildVolumetricBeamsAndDrones() {
+      const beamGeo = new THREE.ConeGeometry(3.2, 22, 24, 1, true);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0xfde193,
+        transparent: true,
+        opacity: 0.055,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+
+      const beamPositions = [
+        [-11, 14, -10, -0.35],
+        [11, 14, -10, 0.35],
+        [-7, 15, -13, -0.2],
+        [7, 15, -13, 0.2]
+      ];
+
+      beamPositions.forEach(([x, y, z, rotZ]) => {
+        const beam = new THREE.Mesh(beamGeo, beamMat);
+        beam.position.set(x, y, z);
+        beam.rotation.z = rotZ;
+        scene.add(beam);
+        spotlights.push(beam);
+      });
+
+      const droneCoords = [
+        { x: -6.8, y: 6.4, z: -4.2, phase: 0 },
+        { x: 7.4, y: 6.1, z: -4.8, phase: 2.1 }
+      ];
+
+      droneCoords.forEach((dc) => {
+        const dGroup = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.22, 0.45),
+          new THREE.MeshStandardMaterial({ color: 0x2e2e3b, metalness: 0.8, roughness: 0.3 })
+        );
+        dGroup.add(body);
+
+        const lens = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.22, 12),
+          new THREE.MeshBasicMaterial({ color: 0xf8c545 })
+        );
+        lens.rotation.x = Math.PI / 2;
+        lens.position.set(0, -0.08, 0.24);
+        dGroup.add(lens);
+
+        const rotorGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.02, 12);
+        const rotorMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.5 });
+        [
+          [-0.42, 0.14, -0.3],
+          [0.42, 0.14, -0.3],
+          [-0.42, 0.14, 0.3],
+          [0.42, 0.14, 0.3]
+        ].forEach(([rx, ry, rz]) => {
+          const r = new THREE.Mesh(rotorGeo, rotorMat);
+          r.position.set(rx, ry, rz);
+          dGroup.add(r);
+        });
+
+        dGroup.position.set(dc.x, dc.y, dc.z);
+        scene.add(dGroup);
+        drones.push({ group: dGroup, baseX: dc.x, baseY: dc.y, baseZ: dc.z, phase: dc.phase });
+      });
+    }
+
+    function createHolographicPadTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      const cx = 256, cy = 256;
+
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 250);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.22, '#f9dd8f');
+      grad.addColorStop(0.55, '#f2be44');
+      grad.addColorStop(0.88, '#b48e32');
+      grad.addColorStop(1, '#451a03');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 250, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      [55, 95, 138, 180, 218, 242].forEach((r, idx) => {
+        ctx.lineWidth = idx % 2 === 0 ? 4 : 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = 'rgba(245,236,254, 0.45)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 45, cy + Math.sin(a) * 45);
+        ctx.lineTo(cx + Math.cos(a) * 245, cy + Math.sin(a) * 245);
+        ctx.stroke();
+      }
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createTapPedestal(scale = 1.0) {
+      const group = new THREE.Group();
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: 0x2a2a36,
+        metalness: 0.78,
+        roughness: 0.28
+      });
+      const goldGlowMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const cyanAccentMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+
+      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.24, 8), armorMat);
+      baseMesh.position.y = 0.12;
+      group.add(baseMesh);
+
+      const baseTrim = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.08, 0.06, 8), goldGlowMat);
+      baseTrim.position.y = 0.25;
+      group.add(baseTrim);
+
+      const colMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.68, 1.25, 8), armorMat);
+      colMesh.position.y = 0.88;
+      group.add(colMesh);
+
+      for (let i = 0; i < 4; i++) {
+        const angle = (i / 4) * Math.PI * 2 + Math.PI / 8;
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.08), goldGlowMat);
+        strip.position.set(Math.cos(angle) * 0.76, 0.88, Math.sin(angle) * 0.76);
+        strip.rotation.y = -angle;
+        group.add(strip);
+      }
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.56;
+      headGroup.rotation.x = 0.14;
+
+      const bezelMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.05, 0.22, 8), armorMat);
+      headGroup.add(bezelMesh);
+
+      const bezelTrim = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.06, 8), goldGlowMat);
+      bezelTrim.position.y = -0.02;
+      headGroup.add(bezelTrim);
+
+      const pillGeo = new THREE.BoxGeometry(0.36, 0.04, 0.08);
+      const pillLeft = new THREE.Mesh(pillGeo, cyanAccentMat);
+      pillLeft.position.set(-0.62, 0.115, 0.78);
+      pillLeft.rotation.y = -0.45;
+      headGroup.add(pillLeft);
+
+      const pillRight = new THREE.Mesh(pillGeo, cyanAccentMat);
+      pillRight.position.set(0.62, 0.115, 0.78);
+      pillRight.rotation.y = 0.45;
+      headGroup.add(pillRight);
+
+      const padTex = createHolographicPadTexture();
+      const padMat = new THREE.MeshBasicMaterial({ map: padTex });
+      const energyPad = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.04, 32), padMat);
+      energyPad.position.y = 0.11;
+      headGroup.add(energyPad);
+
+      group.add(headGroup);
+      group.scale.setScalar(scale);
+
+      return { group, energyPad };
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 4. OVERHEAD 3D JUMBOTRON BRACKET BOARD (DYNAMIC QUALIFIERS ON EVERY ROUND)
+    // ---------------------------------------------------------------------------
+    function buildJumbotron() {
+      jumbotronCanvas = document.createElement('canvas');
+      jumbotronCanvas.width = 2048;
+      jumbotronCanvas.height = 1024;
+      jumbotronCtx = jumbotronCanvas.getContext('2d');
+
+      jumbotronTexture = new THREE.CanvasTexture(jumbotronCanvas);
+      jumbotronTexture.minFilter = THREE.LinearFilter;
+      jumbotronTexture.magFilter = THREE.LinearFilter;
+      if (renderer && renderer.capabilities) {
+        jumbotronTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+
+      const boardGeo = new THREE.PlaneGeometry(9.6, 5.4);
+      const boardMat = new THREE.MeshBasicMaterial({
+        map: jumbotronTexture,
+        transparent: true
+      });
+      const boardMesh = new THREE.Mesh(boardGeo, boardMat);
+      boardMesh.position.set(0.65, 5.65, -7.8);
+      boardMesh.rotation.x = 0.08;
+      scene.add(boardMesh);
+
+      const frameGeo = new THREE.BoxGeometry(9.85, 5.65, 0.25);
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: 0x191920,
+        metalness: 0.85,
+        roughness: 0.3
+      });
+      const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+      frameMesh.position.set(0.65, 5.65, -7.95);
+      frameMesh.rotation.x = 0.08;
+      scene.add(frameMesh);
+
+      updateJumbotronTexture();
+    }
+
+    function updateJumbotronTexture() {
+      if (!jumbotronCtx || !jumbotronCanvas) return;
+      const ctx = jumbotronCtx;
+      const w = jumbotronCanvas.width;
+      const h = jumbotronCanvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(17, 17, 22, 0.94)';
+      roundRect(ctx, 44, 118, w - 88, h - 208, 30);
+      ctx.fill();
+
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#f2be44';
+      roundRect(ctx, 44, 118, w - 88, h - 208, 30);
+      ctx.stroke();
+
+      // Top Crest
+      ctx.fillStyle = '#21212a';
+      roundRect(ctx, w / 2 - 310, 14, 620, 138, 22);
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f4c144';
+      roundRect(ctx, w / 2 - 310, 14, 620, 138, 22);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f6c74e';
+      ctx.font = '900 52px Orbitron, sans-serif';
+      ctx.fillText('TAP TOURNAMENT', w / 2, 72);
+
+      const totalRounds = Math.log2(state.bracketSize);
+      const activeRoundLabel = state.championName
+        ? 'TOURNAMENT COMPLETE'
+        : state.rounds.length > 0
+        ? getRoundName(state.currentRoundIdx, totalRounds)
+        : `${state.bracketSize}-PLAYER KNOCKOUT`;
+
+      ctx.fillStyle = '#f8c545';
+      ctx.font = '800 24px Orbitron, sans-serif';
+      ctx.fillText(activeRoundLabel, w / 2, 114);
+
+      // Center Trophy & POT / CHAMPION box
+      const potAmount = state.bracketSize * state.stake;
+      ctx.fillStyle = 'rgba(242,190,68, 0.16)';
+      ctx.beginPath();
+      ctx.arc(w / 2, 345, 108, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f4c144';
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 44, 275);
+      ctx.lineTo(w / 2 + 44, 275);
+      ctx.lineTo(w / 2 + 28, 338);
+      ctx.lineTo(w / 2 - 28, 338);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(w / 2 - 9, 338, 18, 34);
+      ctx.fillRect(w / 2 - 34, 372, 68, 13);
+
+      ctx.fillStyle = 'rgba(33, 33, 42, 0.95)';
+      roundRect(ctx, w / 2 - 145, 425, 290, 125, 16);
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = state.championName ? '#f6c74e' : '#f2be44';
+      roundRect(ctx, w / 2 - 145, 425, 290, 125, 16);
+      ctx.stroke();
+
+      if (state.championName) {
+        ctx.fillStyle = '#f6c74e';
+        ctx.font = '800 20px Orbitron, sans-serif';
+        ctx.fillText('CHAMPION', w / 2, 458);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px Orbitron, sans-serif';
+        ctx.fillText(state.championName, w / 2, 502);
+        ctx.fillStyle = '#f4c144';
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillText(`WON POT: ${potAmount} COINS`, w / 2, 534);
+      } else {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText('POT:', w / 2, 460);
+        ctx.fillStyle = '#f6c74e';
+        ctx.font = '900 44px Orbitron, sans-serif';
+        ctx.fillText(String(potAmount), w / 2, 508);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillText(state.mode === 'demo' ? 'TEST COINS' : 'LIVE COINS', w / 2, 536);
+      }
+
+      drawDynamicBracketOnJumbotron(ctx, w, h);
+
+      // Bottom Score Tug-of-War Bar
+      const barY = h - 98;
+      ctx.fillStyle = '#111116';
+      roundRect(ctx, 410, barY - 14, w - 820, 96, 18);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#f2be44';
+      roundRect(ctx, 410, barY - 14, w - 820, 96, 18);
+      ctx.stroke();
+
+      ctx.font = '800 26px Orbitron, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.fillText('PLAYER 1', 445, barY + 22);
+      ctx.fillStyle = '#f6c74e';
+      ctx.fillText(String(state.p1Taps), 445, barY + 58);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(state.opponentName.slice(0, 12), w - 445, barY + 22);
+      ctx.fillStyle = '#f6c74e';
+      ctx.fillText(String(state.p2Taps), w - 445, barY + 58);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f2be44';
+      ctx.font = '900 28px Orbitron, sans-serif';
+      ctx.fillText('VS', w / 2, barY + 44);
+
+      const total = Math.max(1, state.p1Taps + state.p2Taps);
+      const p1Ratio = state.p1Taps === 0 && state.p2Taps === 0 ? 0.5 : state.p1Taps / total;
+      const p2Ratio = 1 - p1Ratio;
+
+      ctx.fillStyle = '#2e2e3b';
+      ctx.fillRect(615, barY + 34, 300, 22);
+      ctx.fillStyle = '#f4c144';
+      ctx.fillRect(615, barY + 34, 300 * p1Ratio, 22);
+
+      ctx.fillStyle = '#2e2e3b';
+      ctx.fillRect(w - 915, barY + 34, 300, 22);
+      ctx.fillStyle = '#f3c044';
+      ctx.fillRect(w - 915 + 300 * (1 - p2Ratio), barY + 34, 300 * p2Ratio, 22);
+
+      if (jumbotronTexture) {
+        jumbotronTexture.needsUpdate = true;
+      }
+    }
+
+    function drawDynamicBracketOnJumbotron(ctx, w, h) {
+      const size = state.bracketSize;
+      const totalRounds = Math.log2(size);
+      const colsPerSide = totalRounds;
+
+      const topY = 175;
+      const bottomY = 855;
+      const availH = bottomY - topY;
+
+      const outerMargin = 72;
+      const centerTrophyClearance = 165;
+      const sideSpan = w / 2 - outerMargin - centerTrophyClearance;
+      const colStep = sideSpan / colsPerSide;
+      const boxW = Math.min(220, colStep - 26);
+      const boxH = size === 16 ? 34 : size === 8 ? 46 : 56;
+
+      function getSlotInfo(r, s) {
+        if (state.rounds.length === 0) {
+          return {
+            name: r === 0 ? (s === 0 ? 'YOU' : BOT_NAMES[(s - 1) % BOT_NAMES.length]) : 'TBD',
+            score: null,
+            isUser: r === 0 && s === 0,
+            status: 'pending'
+          };
+        }
+
+        if (r === totalRounds) {
+          const semiMatch = state.rounds[totalRounds - 1]?.[s];
+          const wPlayer = semiMatch?.winner || null;
+          if (!wPlayer) return { name: 'FINALIST', score: null, isUser: false, status: 'pending' };
+          const winScore = semiMatch.winner.id === semiMatch.p1?.id ? semiMatch.p1Score : semiMatch.p2Score;
+          const isChamp = state.championName && wPlayer.name === state.championName;
+          const isElimInFinal = state.championName && wPlayer.name !== state.championName;
+          return {
+            name: wPlayer.name,
+            score: winScore,
+            isUser: !!wPlayer.isUser,
+            status: isChamp ? 'winner' : isElimInFinal ? 'eliminated' : 'qualified'
+          };
+        }
+
+        const matchIdx = Math.floor(s / 2);
+        const isTop = s % 2 === 0;
+        const match = state.rounds[r]?.[matchIdx];
+        if (!match) return { name: 'TBD', score: null, isUser: false, status: 'pending' };
+
+        const player = isTop ? match.p1 : match.p2;
+        if (!player) {
+          return { name: r === 0 ? 'OPEN' : 'TBD', score: null, isUser: false, status: 'pending' };
+        }
+
+        const myScore = isTop ? match.p1Score : match.p2Score;
+        let status = r <= state.currentRoundIdx ? 'active' : 'pending';
+        if (match.winner) {
+          status = match.winner.id === player.id ? 'winner' : 'eliminated';
+        } else if (r > 0) {
+          status = 'qualified';
+        }
+
+        return {
+          name: player.name,
+          score: myScore,
+          isUser: !!player.isUser,
+          status
+        };
+      }
+
+      const slotYPositions = [];
+      for (let r = 0; r <= totalRounds; r++) {
+        const numSlotsInRound = size / Math.pow(2, r);
+        const perSide = numSlotsInRound / 2;
+        const ys = [];
+        for (let i = 0; i < numSlotsInRound; i++) {
+          const sideIdx = i % perSide;
+          const spacing = availH / perSide;
+          ys.push(topY + spacing * (sideIdx + 0.5));
+        }
+        slotYPositions.push(ys);
+      }
+
+      // Draw connector lines
+      for (let r = 0; r < totalRounds; r++) {
+        const numMatches = size / Math.pow(2, r + 1);
+        const halfMatches = numMatches / 2;
+
+        for (let m = 0; m < numMatches; m++) {
+          const isLeft = m < halfMatches;
+          const s1 = m * 2;
+          const s2 = m * 2 + 1;
+          const y1 = slotYPositions[r][s1];
+          const y2 = slotYPositions[r][s2];
+          const yMid = slotYPositions[r + 1][m];
+
+          const match = state.rounds[r]?.[m];
+          const topWon = match?.winner && match.winner.id === match.p1?.id;
+          const botWon = match?.winner && match.winner.id === match.p2?.id;
+
+          const xCurrEdge = isLeft
+            ? outerMargin + r * colStep + boxW
+            : w - outerMargin - r * colStep - boxW;
+          const xNextEdge = isLeft
+            ? outerMargin + (r + 1) * colStep
+            : w - outerMargin - (r + 1) * colStep;
+          const xJoin = (xCurrEdge + xNextEdge) / 2;
+
+          ctx.beginPath();
+          ctx.lineWidth = topWon ? 4.5 : 2.5;
+          ctx.strokeStyle = topWon ? '#f6c74e' : 'rgba(242,190,68, 0.32)';
+          ctx.moveTo(xCurrEdge, y1);
+          ctx.lineTo(xJoin, y1);
+          ctx.lineTo(xJoin, yMid);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.lineWidth = botWon ? 4.5 : 2.5;
+          ctx.strokeStyle = botWon ? '#f6c74e' : 'rgba(242,190,68, 0.32)';
+          ctx.moveTo(xCurrEdge, y2);
+          ctx.lineTo(xJoin, y2);
+          ctx.lineTo(xJoin, yMid);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.lineWidth = topWon || botWon ? 4.5 : 2.5;
+          ctx.strokeStyle = topWon || botWon ? '#f6c74e' : 'rgba(242,190,68, 0.32)';
+          ctx.moveTo(xJoin, yMid);
+          ctx.lineTo(xNextEdge, yMid);
+          ctx.stroke();
+        }
+      }
+
+      const finalY = slotYPositions[totalRounds][0];
+      const leftFinalistRightEdge = outerMargin + totalRounds * colStep + boxW;
+      const rightFinalistLeftEdge = w - outerMargin - totalRounds * colStep - boxW;
+
+      ctx.beginPath();
+      ctx.lineWidth = state.championName ? 5 : 3;
+      ctx.strokeStyle = state.championName ? '#f6c74e' : 'rgba(242,190,68, 0.55)';
+      ctx.moveTo(leftFinalistRightEdge, finalY);
+      ctx.lineTo(w / 2 - 110, 345);
+      ctx.moveTo(rightFinalistLeftEdge, finalY);
+      ctx.lineTo(w / 2 + 110, 345);
+      ctx.stroke();
+
+      // Draw bracket boxes
+      for (let r = 0; r <= totalRounds; r++) {
+        const numSlots = size / Math.pow(2, r);
+        const halfSlots = numSlots / 2;
+
+        for (let s = 0; s < numSlots; s++) {
+          const isLeft = s < halfSlots;
+          const cy = slotYPositions[r][s];
+          const bx = isLeft
+            ? outerMargin + r * colStep
+            : w - outerMargin - r * colStep - boxW;
+          const by = cy - boxH / 2;
+
+          const info = getSlotInfo(r, s);
+
+          if (info.isUser && info.status !== 'eliminated') {
+            ctx.fillStyle = 'rgba(242,190,68, 0.38)';
+            ctx.strokeStyle = '#f6c74e';
+            ctx.lineWidth = 3.5;
+          } else if (info.status === 'winner' || info.status === 'qualified') {
+            ctx.fillStyle = 'rgba(46, 46, 59, 0.95)';
+            ctx.strokeStyle = '#f4c144';
+            ctx.lineWidth = 3;
+          } else if (info.status === 'eliminated') {
+            ctx.fillStyle = 'rgba(33, 33, 42, 0.55)';
+            ctx.strokeStyle = 'rgba(139, 129, 100, 0.35)';
+            ctx.lineWidth = 1.8;
+          } else {
+            ctx.fillStyle = 'rgba(33, 33, 42, 0.85)';
+            ctx.strokeStyle = 'rgba(242,190,68, 0.45)';
+            ctx.lineWidth = 2;
+          }
+
+          roundRect(ctx, bx, by, boxW, boxH, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          const fontSize = size === 16 ? 15 : 18;
+          ctx.font = info.isUser || info.status === 'winner'
+            ? `800 ${fontSize}px Inter, sans-serif`
+            : `600 ${fontSize}px Inter, sans-serif`;
+
+          ctx.fillStyle = info.status === 'eliminated'
+            ? '#8b8164'
+            : info.isUser
+            ? '#f9dd8f'
+            : info.status === 'pending'
+            ? '#8b8164'
+            : '#f8fafc';
+
+          ctx.textBaseline = 'middle';
+          const maxChars = size === 16 ? 10 : 12;
+          const labelName = info.name.slice(0, maxChars);
+
+          if (info.score !== null) {
+            ctx.textAlign = 'left';
+            ctx.fillText(labelName, bx + 10, cy + 1);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = info.status === 'winner' ? '#f6c74e' : '#94a3b8';
+            ctx.font = `800 ${fontSize}px Orbitron, sans-serif`;
+            ctx.fillText(String(info.score), bx + boxW - 10, cy + 1);
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(labelName, bx + boxW / 2, cy + 1);
+          }
+        }
+      }
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    // ---------------------------------------------------------------------------
+    // 5. 3D SPARKS & SHOCKWAVE PARTICLES
+    // ---------------------------------------------------------------------------
+    function triggerPedestalTapEffect(isPlayer = true, count = 14) {
+      if (!threeReady || !scene) return;
+      const origin = isPlayer
+        ? new THREE.Vector3(-2.2, 2.32, 2.35)
+        : new THREE.Vector3(2.45, 2.02, -0.75);
+
+      if (isPlayer) {
+        p1PressOffset = -0.07;
+        cameraShake = Math.min(0.14, cameraShake + 0.045);
+      } else {
+        p2PressOffset = -0.05;
+      }
+
+      const swGeo = new THREE.RingGeometry(0.4, 0.65, 32);
+      const swMat = new THREE.MeshBasicMaterial({
+        color: isPlayer ? 0xfef08a : 0xf59e0b,
+        transparent: true,
+        opacity: 0.95,
+        side: THREE.DoubleSide
+      });
+      const swMesh = new THREE.Mesh(swGeo, swMat);
+      swMesh.position.copy(origin);
+      swMesh.rotation.x = -Math.PI / 2 + 0.14;
+      scene.add(swMesh);
+      shockwaves.push({ mesh: swMesh, scale: 1, life: 1.0 });
+
+      const sparkGeo = new THREE.BoxGeometry(0.06, 0.06, 0.22);
+      const sparkMat = new THREE.MeshBasicMaterial({
+        color: isPlayer ? 0xfde047 : 0xfb923c
+      });
+
+      for (let i = 0; i < count; i++) {
+        const spark = new THREE.Mesh(sparkGeo, sparkMat);
+        spark.position.copy(origin);
+        spark.position.x += (Math.random() - 0.5) * 0.9;
+        spark.position.z += (Math.random() - 0.5) * 0.9;
+
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.2 + Math.random() * 4.5;
+        const vy = 2.5 + Math.random() * 4.2;
+
+        const vel = new THREE.Vector3(Math.cos(angle) * speed, vy, Math.sin(angle) * speed);
+        spark.lookAt(spark.position.clone().add(vel));
+        scene.add(spark);
+        sparks.push({ mesh: spark, vel, life: 0.45 + Math.random() * 0.35 });
+      }
+    }
+
+    function triggerChampionFireworks() {
+      if (!threeReady || !scene) return;
+      for (let b = 0; b < 5; b++) {
+        setTimeout(() => {
+          if (!scene) return;
+          const origin = new THREE.Vector3(
+            (Math.random() - 0.5) * 7,
+            3.5 + Math.random() * 3.5,
+            -2 - Math.random() * 4
+          );
+          const sparkGeo = new THREE.SphereGeometry(0.09, 6, 6);
+          const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+          for (let i = 0; i < 36; i++) {
+            const spark = new THREE.Mesh(sparkGeo, sparkMat);
+            spark.position.copy(origin);
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const speed = 3 + Math.random() * 5;
+            const vel = new THREE.Vector3(
+              Math.sin(phi) * Math.cos(theta) * speed,
+              Math.cos(phi) * speed,
+              Math.sin(phi) * Math.sin(theta) * speed
+            );
+            scene.add(spark);
+            sparks.push({ mesh: spark, vel, life: 1.1 });
+          }
+        }, b * 280);
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 6. GAMEPLAY FLOW & DUEL ENGINE (6s TIMER, 14 TAPS/S CAP, TIE-BREAKER)
+    // ---------------------------------------------------------------------------
+    const MAX_TAPS_PER_SEC = 14.0;
+    const MIN_TAP_INTERVAL_MS = 1000 / MAX_TAPS_PER_SEC;
+    let speedCapTimeout = null;
+
+    function registerPlayerTap() {
+      if (SRV) { if (state.phase === 'DUEL') window.parent.vaultSend({ t: 'tap' }); return; }
+      if (state.phase !== 'DUEL') return;
+
+      const now = performance.now();
+      const elapsedSec = (now - state.duelStartTime) / 1000;
+      if (elapsedSec > state.duelDuration) return;
+
+      if (state.p1LastAcceptedTime > 0 && now - state.p1LastAcceptedTime < MIN_TAP_INTERVAL_MS) {
+        sound.playCapWarning();
+        const capBadge = document.getElementById('hud-speed-cap');
+        capBadge.style.opacity = '1';
+        clearTimeout(speedCapTimeout);
+        speedCapTimeout = setTimeout(() => {
+          capBadge.style.opacity = '0';
+        }, 420);
+        return;
+      }
+
+      state.p1LastAcceptedTime = now;
+      state.p1Taps += 1;
+      state.p1FinalReachTime = +Math.min(6.0, elapsedSec).toFixed(3);
+
+      document.getElementById('hud-p1-count').textContent = state.p1Taps;
+      const activeDuration = Math.max(0.25, elapsedSec);
+      const tps = (state.p1Taps / activeDuration).toFixed(1);
+      document.getElementById('hud-p1-tps').textContent = `${tps} TAPS/SEC`;
+
+      sound.playTap(state.p1Taps, true);
+      triggerPedestalTapEffect(true, 16);
+      updateJumbotronTexture();
+    }
+
+    function prepareDuelForCurrentRound() {
+      const match = state.rounds[state.currentRoundIdx][state.playerMatchIdx];
+      const opponent = match.p1.isUser ? match.p2 : match.p1;
+      state.opponentName = opponent.name;
+
+      const rng = mulberry32(state.seedNumber + state.currentRoundIdx * 313 + 77);
+      const targetTaps = Math.min(82, Math.max(52, opponent.skill + Math.floor((rng() - 0.45) * 12)));
+      state.p2Schedule = [];
+
+      let cursor = 0.08 + rng() * 0.08;
+      const avgInterval = (5.88 - cursor) / targetTaps;
+      for (let i = 0; i < targetTaps; i++) {
+        const jitter = (rng() - 0.5) * avgInterval * 0.45;
+        cursor = Math.max(cursor + 0.072, cursor + avgInterval + jitter);
+        if (cursor <= 5.99) {
+          state.p2Schedule.push(cursor);
+        }
+      }
+
+      state.p1Taps = 0;
+      state.p1LastAcceptedTime = 0;
+      state.p1FinalReachTime = 0;
+
+      state.p2Taps = 0;
+      state.p2FinalReachTime = 0;
+      state.p2ScheduleIdx = 0;
+
+      document.getElementById('hud-p1-count').textContent = '0';
+      document.getElementById('hud-p1-tps').textContent = '0.0 TAPS/SEC';
+      document.getElementById('hud-p2-count').textContent = '0';
+      document.getElementById('hud-p2-name').textContent = opponent.name;
+      document.getElementById('hud-timer-val').textContent = '0:06.00';
+      document.getElementById('timer-ring').style.strokeDashoffset = '0';
+
+      const roundLabel = getRoundName(state.currentRoundIdx, state.rounds.length);
+      setArenaBannerText(`${roundLabel} - MATCH ${state.playerMatchIdx + 1}`, '6-SECOND TAP DUEL');
+      updateJumbotronTexture();
+    }
+
+    function startCountdownSequence() {
+      prepareDuelForCurrentRound();
+      state.phase = 'COUNTDOWN';
+      hideAllModals();
+      document.getElementById('duel-hud').classList.remove('hidden');
+
+      const cdOverlay = document.getElementById('countdown-overlay');
+      const cdText = document.getElementById('countdown-text');
+      cdOverlay.classList.remove('hidden');
+
+      const steps = ['3', '2', '1', 'TAP!'];
+      let idx = 0;
+
+      function nextStep() {
+        if (idx >= steps.length) {
+          cdOverlay.classList.add('hidden');
+          beginActiveSixSecondDuel();
+          return;
+        }
+        const label = steps[idx];
+        cdText.textContent = label;
+        sound.playCountdown(label === 'TAP!');
+        idx++;
+        setTimeout(nextStep, idx === steps.length ? 420 : 650);
+      }
+      nextStep();
+    }
+
+    function beginActiveSixSecondDuel() {
+      state.phase = 'DUEL';
+      state.duelStartTime = performance.now();
+      state.duelElapsed = 0;
+    }
+
+    function finishDuel() {
+      if (SRV) return;
+      state.phase = 'RESULT';
+      document.getElementById('hud-timer-val').textContent = '0:00.00';
+      document.getElementById('timer-ring').style.strokeDashoffset = '276.46';
+
+      const match = state.rounds[state.currentRoundIdx][state.playerMatchIdx];
+      const userIsP1 = match.p1.isUser;
+
+      if (userIsP1) {
+        match.p1Score = state.p1Taps;
+        match.p1Time = state.p1FinalReachTime;
+        match.p2Score = state.p2Taps;
+        match.p2Time = state.p2FinalReachTime;
+      } else {
+        match.p2Score = state.p1Taps;
+        match.p2Time = state.p1FinalReachTime;
+        match.p1Score = state.p2Taps;
+        match.p1Time = state.p2FinalReachTime;
+      }
+
+      let userWon = false;
+      let tieBreakerUsed = false;
+
+      if (state.p1Taps > state.p2Taps) {
+        userWon = true;
+      } else if (state.p1Taps < state.p2Taps) {
+        userWon = false;
+      } else {
+        tieBreakerUsed = true;
+        userWon = state.p1FinalReachTime <= state.p2FinalReachTime;
+      }
+
+      const winnerObj = userWon ? (userIsP1 ? match.p1 : match.p2) : (userIsP1 ? match.p2 : match.p1);
+      match.winner = winnerObj;
+      advanceWinnerToNextRound(state.currentRoundIdx, state.playerMatchIdx, winnerObj);
+
+      // Simulate all simultaneous matches in this round right away so the 3D Jumbotron updates immediately!
+      simulateOtherMatchesInRound(state.currentRoundIdx);
+
+      const isFinalRound = state.currentRoundIdx === state.rounds.length - 1;
+      if (isFinalRound) {
+        state.championName = winnerObj.name;
+      }
+
+      updateJumbotronTexture();
+      document.getElementById('duel-hud').classList.add('hidden');
+
+      const resBadge = document.getElementById('result-badge');
+      const resTitle = document.getElementById('result-title');
+      const resSub = document.getElementById('result-subtitle');
+      const resExtra = document.getElementById('result-extra-info');
+      const resBtn = document.getElementById('btn-result-action');
+
+      document.getElementById('res-p1-taps').textContent = state.p1Taps;
+      document.getElementById('res-p1-time').textContent =
+        state.p1Taps > 0 ? `Reached at ${state.p1FinalReachTime.toFixed(2)}s` : 'No taps recorded';
+
+      document.getElementById('res-p2-label').textContent = state.opponentName;
+      document.getElementById('res-p2-taps').textContent = state.p2Taps;
+      document.getElementById('res-p2-time').textContent =
+        state.p2Taps > 0 ? `Reached at ${state.p2FinalReachTime.toFixed(2)}s` : 'No taps';
+
+      resExtra.classList.add('hidden');
+
+      if (userWon && isFinalRound) {
+        const grossPot = state.bracketSize * state.stake;
+        const fee = +(grossPot * 0.05).toFixed(2);
+        const netPayout = +(grossPot - fee).toFixed(2);
+
+        if (state.mode === 'demo') {
+          state.demoBalance = +(state.demoBalance + netPayout).toFixed(2);
+        } else {
+          state.liveBalance = +(state.liveBalance + netPayout).toFixed(2);
+        }
+        updateBalanceUI();
+
+        setArenaBannerText(`CHAMPION: ${winnerObj.name}`, `POT WON: ${netPayout.toFixed(2)} COINS`);
+
+        resBadge.textContent = 'TOURNAMENT CHAMPION';
+        resTitle.textContent = 'YOU ARE CHAMPION!';
+        resSub.textContent = `You conquered all ${state.rounds.length} knockout rounds!`;
+        resExtra.classList.remove('hidden');
+        resExtra.innerHTML = `Pot: <strong>${grossPot}</strong> − 5% Fee (${fee.toFixed(2)}) = <strong class="text-amber-300 text-base">+${netPayout.toFixed(2)} COINS</strong>`;
+        resBtn.textContent = 'PLAY AGAIN';
+        resBtn.onclick = () => showSetupModal();
+
+        sound.playWinFanfare(true);
+        triggerChampionFireworks();
+      } else if (userWon) {
+        const nextRoundName = getRoundName(state.currentRoundIdx + 1, state.rounds.length);
+        setArenaBannerText(`QUALIFIED FOR ${nextRoundName}`, 'JUMBOTRON UPDATED');
+
+        resBadge.textContent = `${getRoundName(state.currentRoundIdx, state.rounds.length)} WIN`;
+        resTitle.textContent = 'QUALIFIED!';
+        resSub.textContent = `You advanced to ${nextRoundName} — check the Jumbotron bracket above!`;
+        if (tieBreakerUsed) {
+          resExtra.classList.remove('hidden');
+          resExtra.textContent = `Tie-breaker win! You reached ${state.p1Taps} taps first (${state.p1FinalReachTime.toFixed(2)}s vs ${state.p2FinalReachTime.toFixed(2)}s).`;
+        }
+        resBtn.textContent = `VIEW ${nextRoundName} BRACKET`;
+        resBtn.onclick = () => {
+          state.currentRoundIdx += 1;
+          openBracketModal();
+        };
+
+        sound.playWinFanfare(false);
+      } else {
+        setArenaBannerText(`WINNER: ${winnerObj.name}`, 'KNOCKED OUT');
+
+        resBadge.textContent = 'KNOCKED OUT';
+        resTitle.textContent = 'ELIMINATED';
+        resSub.textContent = `${state.opponentName} advanced on the Jumbotron bracket.`;
+        if (tieBreakerUsed) {
+          resExtra.classList.remove('hidden');
+          resExtra.textContent = `Tie-breaker loss! ${state.opponentName} reached ${state.p2Taps} taps first (${state.p2FinalReachTime.toFixed(2)}s vs ${state.p1FinalReachTime.toFixed(2)}s).`;
+        }
+        resBtn.textContent = 'RETURN TO LOBBY';
+        resBtn.onclick = () => showSetupModal();
+
+        sound.playLoseTone();
+      }
+
+      document.getElementById('modal-result').classList.remove('hidden');
+    }
+
+    // ---------------------------------------------------------------------------
+    // 7. UI CONTROLLERS & BRACKET RENDERING
+    // ---------------------------------------------------------------------------
+    function getCurrentBalance() {
+      return state.mode === 'demo' ? state.demoBalance : state.liveBalance;
+    }
+
+    function updateBalanceUI() {
+      const bal = getCurrentBalance();
+      document.getElementById('balance-display').textContent = bal.toFixed(2);
+      document.getElementById('balance-label').textContent =
+        state.mode === 'demo' ? 'Test Coins' : 'Wallet Coins';
+      updateSetupPotUI();
+    }
+
+    function updateSetupPotUI() {
+      const pot = state.bracketSize * state.stake;
+      const roundsCount = Math.log2(state.bracketSize);
+      document.getElementById('setup-pot-val').textContent = pot;
+      document.getElementById('setup-currency').textContent =
+        state.mode === 'demo' ? 'TEST COINS' : 'WALLET COINS';
+      document.getElementById('setup-subtitle').textContent =
+        `Knockout bracket. Win ${roundsCount} quick tap duels to claim the whole pot!`;
+
+      const canAfford = getCurrentBalance() >= state.stake;
+      document.getElementById('setup-error').classList.toggle('hidden', canAfford);
+      document.getElementById('btn-enter-tournament').disabled = !canAfford;
+      updateJumbotronTexture();
+    }
+
+    function hideAllModals() {
+      document.getElementById('modal-setup').classList.add('hidden');
+      document.getElementById('modal-bracket').classList.add('hidden');
+      document.getElementById('modal-result').classList.add('hidden');
+    }
+
+    function showSetupModal() {
+      state.phase = 'SETUP';
+      state.championName = null;
+      state.rounds = [];
+      state.p1Taps = 0;
+      state.p2Taps = 0;
+      setArenaBannerText('TAP TOURNAMENT ARENA', '6-SECOND TAP DUEL');
+      hideAllModals();
+      document.getElementById('duel-hud').classList.add('hidden');
+      document.getElementById('modal-setup').classList.remove('hidden');
+      updateBalanceUI();
+    }
+
+    function openBracketModal() {
+      state.phase = 'BRACKET';
+      const currentMatches = state.rounds[state.currentRoundIdx];
+      currentMatches.forEach((m, idx) => {
+        if (m.p1?.isUser || m.p2?.isUser) {
+          state.playerMatchIdx = idx;
+        }
+      });
+
+      const roundName = getRoundName(state.currentRoundIdx, state.rounds.length);
+      setArenaBannerText(`${roundName} - MATCH ${state.playerMatchIdx + 1}`, '6-SECOND TAP DUEL');
+      updateJumbotronTexture();
+
+      hideAllModals();
+      document.getElementById('duel-hud').classList.add('hidden');
+      document.getElementById('modal-bracket').classList.remove('hidden');
+
+      document.getElementById('bracket-round-title').textContent = roundName;
+      document.getElementById('sealed-seed-hash').textContent = state.seedString;
+      document.getElementById('bracket-pot-display').textContent = `${state.bracketSize * state.stake} COINS`;
+
+      const container = document.getElementById('bracket-tree-container');
+      container.innerHTML = '';
+
+      currentMatches.forEach((m, idx) => {
+        const isUserMatch = m.p1?.isUser || m.p2?.isUser;
+        const card = document.createElement('div');
+        card.className = isUserMatch
+          ? 'p-2.5 sm:p-3 rounded-xl bg-amber-500/15 border-2 border-amber-400 shadow-md'
+          : 'p-2 rounded-xl bg-slate-950/75 border border-slate-800';
+
+        const p1Name = m.p1 ? m.p1.name : 'TBD';
+        const p2Name = m.p2 ? m.p2.name : 'TBD';
+
+        const p1ScoreStr = m.p1Score !== null ? `${m.p1Score} taps` : (isUserMatch ? 'READY' : 'LIVE SIM');
+        const p2ScoreStr = m.p2Score !== null ? `${m.p2Score} taps` : (isUserMatch ? 'READY' : 'LIVE SIM');
+
+        const p1WinClass = m.winner && m.winner.id === m.p1?.id ? 'text-amber-300 font-extrabold' : 'text-slate-200';
+        const p2WinClass = m.winner && m.winner.id === m.p2?.id ? 'text-amber-300 font-extrabold' : 'text-slate-200';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider mb-1">
+            <span class="${isUserMatch ? 'text-amber-300 font-bold' : 'text-slate-400'}">
+              ${isUserMatch ? '★ YOUR UPCOMING DUEL' : `Match ${idx + 1} • Simultaneous Sealed-Seed Duel`}
+            </span>
+            <span class="text-slate-400">6.00s</span>
+          </div>
+          <div class="flex items-center justify-between text-xs sm:text-sm py-0.5 border-b border-slate-800/80">
+            <span class="${p1WinClass}">${p1Name}</span>
+            <span class="font-display font-bold text-xs ${m.winner?.id === m.p1?.id ? 'text-amber-300' : 'text-slate-400'}">${p1ScoreStr}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs sm:text-sm pt-0.5">
+            <span class="${p2WinClass}">${p2Name}</span>
+            <span class="font-display font-bold text-xs ${m.winner?.id === m.p2?.id ? 'text-amber-300' : 'text-slate-400'}">${p2ScoreStr}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ---------------------------------------------------------------------------
+    // 8. MAIN ANIMATION & RENDER LOOP
+    // ---------------------------------------------------------------------------
+    let lastFrameTime = performance.now();
+    let totalElapsed = 0;
+
+    function project3DToScreen(vec3, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (!threeReady || !camera || !vec3) {
+        if (elementId === 'hud-p1') { el.style.left = '25%'; el.style.top = '48%'; }
+        if (elementId === 'hud-p2') { el.style.left = '75%'; el.style.top = '48%'; }
+        if (elementId === 'hud-timer-box') { el.style.left = '50%'; el.style.top = '34%'; }
+        return;
+      }
+      const projected = vec3.clone().project(camera);
+      const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const nowPerf = performance.now();
+      const dt = Math.min((nowPerf - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = nowPerf;
+      totalElapsed += dt;
+
+      // Update active 6-second duel timer & opponent bot taps
+      if (state.phase === 'DUEL') {
+        state.duelElapsed = (nowPerf - state.duelStartTime) / 1000;
+        const remaining = Math.max(0, state.duelDuration - state.duelElapsed);
+
+        const secs = Math.floor(remaining);
+        const hundredths = Math.floor((remaining - secs) * 100);
+        document.getElementById('hud-timer-val').textContent =
+          `0:0${secs}.${String(hundredths).padStart(2, '0')}`;
+
+        const progress = remaining / state.duelDuration;
+        document.getElementById('timer-ring').style.strokeDashoffset = `${276.46 * (1 - progress)}`;
+
+        while (
+          state.p2ScheduleIdx < state.p2Schedule.length &&
+          state.p2Schedule[state.p2ScheduleIdx] <= state.duelElapsed
+        ) {
+          const tapTime = state.p2Schedule[state.p2ScheduleIdx];
+          state.p2ScheduleIdx += 1;
+          state.p2Taps += 1;
+          state.p2FinalReachTime = +tapTime.toFixed(3);
+          document.getElementById('hud-p2-count').textContent = state.p2Taps;
+          triggerPedestalTapEffect(false, 8);
+          updateJumbotronTexture();
+        }
+
+        if (state.duelElapsed >= state.duelDuration) {
+          finishDuel();
+        }
+      }
+
+      if (!threeReady) {
+        if (!document.getElementById('duel-hud').classList.contains('hidden')) {
+          project3DToScreen(null, 'hud-p1');
+          project3DToScreen(null, 'hud-p2');
+          project3DToScreen(null, 'hud-timer-box');
+        }
+        return;
+      }
+
+      if (bannerLeftTexture) bannerLeftTexture.offset.x -= dt * 0.08;
+      if (bannerRightTexture) bannerRightTexture.offset.x += dt * 0.08;
+
+      drones.forEach((d) => {
+        d.group.position.y = d.baseY + Math.sin(totalElapsed * 2.1 + d.phase) * 0.25;
+        d.group.position.x = d.baseX + Math.cos(totalElapsed * 1.1 + d.phase) * 0.35;
+        d.group.lookAt(0, 1.5, 0);
+      });
+
+      spotlights.forEach((beam, idx) => {
+        beam.rotation.z = Math.sin(totalElapsed * 0.6 + idx) * 0.24;
+      });
+
+      p1PressOffset += (0 - p1PressOffset) * Math.min(1, dt * 18);
+      p2PressOffset += (0 - p2PressOffset) * Math.min(1, dt * 18);
+      if (p1PedestalGroup) p1PedestalGroup.position.y = p1PressOffset;
+      if (p2PedestalGroup) p2PedestalGroup.position.y = p2PressOffset;
+
+      if (p1EnergyPad) p1EnergyPad.rotation.y += dt * 1.4;
+      if (p2EnergyPad) p2EnergyPad.rotation.y -= dt * 1.4;
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.life -= dt * 2.8;
+        sw.scale += dt * 5.2;
+        sw.mesh.scale.setScalar(sw.scale);
+        sw.mesh.material.opacity = Math.max(0, sw.life);
+        if (sw.life <= 0) {
+          scene.remove(sw.mesh);
+          sw.mesh.geometry.dispose();
+          sw.mesh.material.dispose();
+          shockwaves.splice(i, 1);
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.life -= dt;
+        sp.vel.y -= 9.8 * dt;
+        sp.mesh.position.addScaledVector(sp.vel, dt);
+        sp.mesh.scale.setScalar(Math.max(0.01, sp.life * 1.5));
+        if (sp.life <= 0) {
+          scene.remove(sp.mesh);
+          sp.mesh.geometry.dispose();
+          sp.mesh.material.dispose();
+          sparks.splice(i, 1);
+        }
+      }
+
+      cameraShake *= Math.pow(0.02, dt);
+      const shakeX = (Math.random() - 0.5) * cameraShake;
+      const shakeY = (Math.random() - 0.5) * cameraShake;
+
+      const isViewingBoard = state.phase === 'BRACKET' || state.phase === 'RESULT';
+      const targetPos = isViewingBoard
+        ? new THREE.Vector3(0.45, 4.15, 4.85)
+        : new THREE.Vector3(
+            baseCameraPos.x + Math.sin(totalElapsed * 0.5) * 0.08,
+            baseCameraPos.y + Math.cos(totalElapsed * 0.4) * 0.05,
+            baseCameraPos.z
+          );
+      const targetLook = isViewingBoard
+        ? new THREE.Vector3(0.65, 4.65, -7.8)
+        : baseCameraLookAt;
+
+      currentCameraPos.lerp(targetPos, Math.min(1, dt * 4.5));
+      currentCameraLookAt.lerp(targetLook, Math.min(1, dt * 4.5));
+
+      camera.position.set(
+        currentCameraPos.x + shakeX,
+        currentCameraPos.y + shakeY,
+        currentCameraPos.z
+      );
+      camera.lookAt(currentCameraLookAt);
+
+      if (!document.getElementById('duel-hud').classList.contains('hidden')) {
+        project3DToScreen(p1HudAnchor, 'hud-p1');
+        project3DToScreen(p2HudAnchor, 'hud-p2');
+        project3DToScreen(timerHudAnchor, 'hud-timer-box');
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // ---------------------------------------------------------------------------
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // ---------------------------------------------------------------------------
+    function bindUIEvents() {
+      const btnDemo = document.getElementById('btn-mode-demo');
+      const btnLive = document.getElementById('btn-mode-live');
+
+      btnDemo.addEventListener('click', () => {
+        sound.init();
+        state.mode = 'demo';
+        btnDemo.className =
+          'px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow';
+        btnLive.className =
+          'px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all';
+        updateBalanceUI();
+      });
+
+      btnLive.addEventListener('click', () => {
+        sound.init();
+        state.mode = 'live';
+        btnLive.className =
+          'px-3 py-1 rounded-lg text-xs sm:text-sm font-bold transition-all bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow';
+        btnDemo.className =
+          'px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all';
+        updateBalanceUI();
+      });
+
+      document.getElementById('btn-open-rules').addEventListener('click', () => {
+        sound.init();
+        document.getElementById('modal-rules').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-rules').addEventListener('click', () => {
+        document.getElementById('modal-rules').classList.add('hidden');
+      });
+      document.getElementById('btn-got-it').addEventListener('click', () => {
+        document.getElementById('modal-rules').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.btn-players').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound.init();
+          state.bracketSize = parseInt(btn.dataset.players, 10);
+          document.querySelectorAll('.btn-players').forEach((b) => {
+            b.className =
+              'btn-players py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+          });
+          btn.className =
+            'btn-players py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow';
+          updateSetupPotUI();
+        });
+      });
+
+      document.querySelectorAll('.stake-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          sound.init();
+          state.stake = parseInt(chip.dataset.stake, 10);
+          document.querySelectorAll('.stake-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          updateSetupPotUI();
+        });
+      });
+
+      document.getElementById('btn-enter-tournament').addEventListener('click', () => {
+        sound.init();
+        const bal = getCurrentBalance();
+        if (bal < state.stake) return;
+
+        if (state.mode === 'demo') {
+          state.demoBalance = +(state.demoBalance - state.stake).toFixed(2);
+        } else {
+          state.liveBalance = +(state.liveBalance - state.stake).toFixed(2);
+        }
+        updateBalanceUI();
+
+        buildTournamentBracket();
+        openBracketModal();
+      });
+
+      document.getElementById('btn-start-duel').addEventListener('click', () => {
+        sound.init();
+        startCountdownSequence();
+      });
+
+      // Global Tap / Pointer / Touch / Spacebar Input during Duel
+      const handleScreenTap = (e) => {
+        if (state.phase === 'DUEL') {
+          if (e.target && e.target.closest('button')) return;
+          if (e.cancelable) e.preventDefault();
+          sound.init();
+          registerPlayerTap();
+        }
+      };
+
+      document.addEventListener('pointerdown', handleScreenTap, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !e.repeat && state.phase === 'DUEL') {
+          e.preventDefault();
+          sound.init();
+          registerPlayerTap();
+        }
+      });
+    }
+
+    const SRV = window.parent !== window && (window.name === 'onyx-live' || /[?&]live=1/.test(location.search));
+    function goLive() {
+      const $ = id => document.getElementById(id), names = {};
+      let pair = null, foe = null;
+      hideAllModals();
+      window.liveMsg = (m, me) => {
+        const name = a => a === me ? 'You' : 'Player ' + a.slice(-4);
+        if (m.t === 'result' && m.taps && pair) { $('hud-p1-count').textContent = m.taps[pair[0]]; $('hud-p2-count').textContent = m.taps[pair[1]]; return; }
+        if (m.t !== 'round') return;
+        const label = m.round === m.rounds ? 'FINAL' : 'SEMIFINAL';
+        if (m.ended) {
+          state.phase = 'RESULT';
+          setArenaBannerText(label + ' OVER', m.winners.map(name).join(' & ') + (m.winners.length > 1 ? ' ADVANCE' : m.winners[0] === me ? ' WIN' : ' WINS'));
+          return;
+        }
+        const mine = m.pairs.find(p => p.includes(me));
+        pair = mine ? [me, mine.find(a => a !== me)] : m.pairs[0];
+        hideAllModals(); $('duel-hud').classList.remove('hidden');
+        $('hud-p1-count').textContent = '0'; $('hud-p2-count').textContent = '0'; $('hud-p2-name').textContent = name(pair[1]);
+        $('hud-timer-val').textContent = '0:06.00';
+        state.p2Schedule = []; state.p2ScheduleIdx = 0; state.p1Taps = state.p2Taps = 0; state.phase = 'COUNTDOWN';
+        setArenaBannerText(label, mine ? 'GET READY' : 'YOU ARE OUT: WATCHING');
+        setTimeout(() => { beginActiveSixSecondDuel(); if (!mine) state.phase = 'WATCH'; }, 2500);
+      };
+      window.parent.liveReady();
+    }
+    window.onload = function () {
+      if (SRV) setTimeout(goLive, 0);
+      init3DScene();
+      bindUIEvents();
+      updateBalanceUI();
+      animate();
+    };
+  </script>
+<script src="../assets/onyx-lang.js" defer></script>
+<script src="../assets/game-setup.js"></script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

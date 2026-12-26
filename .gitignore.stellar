@@ -1,0 +1,6 @@
+# add these lines to your .gitignore
+target/
+node_modules/
+.env
+*.key
+onyx-deploy-log.txt

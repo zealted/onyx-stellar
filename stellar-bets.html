@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Stellar Bets | Onyx Capital</title>
+<meta name="theme-color" content="#08080b" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<!-- Settings: games server address (mp-config.js) and Stellar IDs (stellar-config.js). No secrets in either. -->
+<script src="assets/mp-config.js"></script>
+<script src="assets/stellar-config.js"></script>
+<style>
+  :root {
+    --ink: #08080b;
+    --midnight: #0c0c10;
+    --panel: #101015;
+    --panel-2: #17171e;
+    --line: #25252d;
+    --line-hi: #3b3626;
+    --cool: #d9ab3f;
+    --cool-2: #f6e4a6;
+    --ice: #e7c158;
+    --cool-soft: rgba(217, 171, 63, 0.14);
+    --ice-soft: rgba(217, 171, 63, 0.12);
+    --text: #f6f1e4;
+    --muted: #a4a4b0;
+    --good: #34d399;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--ink);
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background-color: var(--ink);
+    background-image:
+      radial-gradient(960px 500px at 84% -110px, rgba(217, 171, 63, 0.11), transparent 68%),
+      radial-gradient(820px 460px at 8% 18%, rgba(217, 171, 63, 0.11), transparent 72%),
+      linear-gradient(180deg, rgba(12, 12, 16, 0.65), rgba(8, 8, 11, 0.96)),
+      linear-gradient(to right, rgba(148, 163, 184, 0.028) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.028) 1px, transparent 1px);
+    background-size: auto, auto, auto, 48px 48px, 48px 48px;
+    font-family: "Plus Jakarta Sans", "Sora", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 72px; }
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  /* top bar */
+  .top {
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 15px;
+    margin: 12px 0 18px;
+    border-radius: 999px;
+    background: rgba(16, 16, 21, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line-hi);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(246, 228, 166, 0.08);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 7px 14px 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .back:hover {
+    border-color: var(--cool);
+    background: var(--cool-soft);
+    color: var(--cool-2);
+  }
+  .back svg { width: 17px; height: 17px; }
+  .brand-logo { margin-left: auto; height: 26px; width: auto; max-width: 46vw; display: block; object-fit: contain; }
+  .brand {
+    margin-left: auto;
+    font-family: "Sora", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--cool-2);
+    font-size: 13.5px;
+  }
+  .net {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--good);
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 999px;
+    padding: 4px 11px;
+  }
+  .net::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 8px var(--good);
+  }
+
+  /* hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 28px;
+    align-items: center;
+    padding: 18px 0 12px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ice);
+    background: var(--ice-soft);
+    border: 1px solid rgba(217, 171, 63, 0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(34px, 5.5vw, 56px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  h1 span {
+    background: linear-gradient(125deg, var(--cool-2) 0%, var(--cool) 48%, var(--ice) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .lede {
+    color: var(--muted);
+    max-width: 50ch;
+    margin: 16px 0 24px;
+    font-size: 16px;
+  }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .cta {
+    display: inline-block;
+    text-decoration: none;
+    font-family: "Sora", sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #1a1405;
+    background: linear-gradient(135deg, var(--cool-2), var(--cool) 60%, var(--ice));
+    padding: 13px 22px;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(217, 171, 63, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 34px rgba(217, 171, 63, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .cta-note { color: var(--muted); font-size: 13px; }
+
+  /* compact 3D armillary orbit container: never blocks page scroll */
+  .orbit {
+    position: relative;
+    width: min(100%, 310px);
+    max-width: 310px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(217, 171, 63, 0.08), rgba(12, 12, 16, 0.48) 68%, transparent 75%);
+    pointer-events: none;
+  }
+  #orbit-3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .orbit .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed rgba(217, 171, 63, 0.22);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .orbit .ring.r2 {
+    inset: 12%;
+    border-style: solid;
+    border-color: rgba(148, 163, 184, 0.16);
+  }
+  .orbit .ring.r3 {
+    inset: 25%;
+    border: 1.5px solid rgba(217, 171, 63, 0.38);
+    box-shadow: 0 0 24px rgba(217, 171, 63, 0.12) inset;
+  }
+  .orbit .mascot {
+    position: absolute;
+    inset: 35%;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: clamp(32px, 5.5vw, 46px);
+    background: radial-gradient(circle at 35% 30%, #2a2310, var(--panel) 74%);
+    border: 1px solid rgba(246, 228, 166, 0.45);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.68), 0 0 22px rgba(217, 171, 63, 0.16);
+    background-size: cover;
+    background-position: center;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .spin {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .spin.s2, .spin.s3 { inset: 0; }
+  .dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: rgba(16, 16, 21, 0.92);
+    border: 1px solid rgba(246, 228, 166, 0.32);
+    color: var(--text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .dot b { color: var(--ice); font-weight: 700; margin-left: 4px; }
+  .d1, .d2, .d3 { top: 50%; left: 50%; bottom: auto; right: auto; }
+
+  /* facts strip */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 26px 0 38px;
+  }
+  .fact {
+    background: linear-gradient(180deg, rgba(23, 23, 30, 0.9), rgba(16, 16, 21, 0.96));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 17px;
+    box-shadow: inset 0 1px 0 rgba(246, 228, 166, 0.05);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .fact:hover {
+    border-color: rgba(217, 171, 63, 0.42);
+    transform: translateY(-2px);
+  }
+  .fact strong {
+    display: block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cool-2);
+    letter-spacing: -0.02em;
+  }
+  .fact span { color: var(--muted); font-size: 13px; }
+
+  /* section heads */
+  .sec-h { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+  .sec-p { color: var(--muted); margin: 0 0 18px; max-width: 60ch; }
+
+  /* wallet + price guard layout */
+  .main {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 46px;
+    scroll-margin-top: 76px;
+  }
+  .app {
+    background: linear-gradient(180deg, rgba(23, 23, 30, 0.9), rgba(16, 16, 21, 0.96));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(246, 228, 166, 0.05);
+  }
+  .side { position: sticky; top: 76px; display: grid; gap: 14px; }
+  .card {
+    background: linear-gradient(180deg, rgba(23, 23, 30, 0.92), rgba(16, 16, 21, 0.97));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(246, 228, 166, 0.05);
+  }
+  .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+  .card p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+
+  .guard-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 14px;
+  }
+  .guard-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .guard-btn:hover { color: var(--text); }
+  .guard-btn.active {
+    background: var(--cool-soft);
+    color: var(--cool-2);
+    box-shadow: inset 0 0 0 1px rgba(217, 171, 63, 0.35);
+  }
+
+  .src {
+    display: grid;
+    grid-template-columns: 74px 1fr 54px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    margin: 9px 0;
+  }
+  .src span { color: var(--muted); }
+  .src i {
+    display: block;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--panel-2);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+  .src i::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    background: linear-gradient(90deg, var(--cool), var(--ice));
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+  .src em {
+    font-family: "JetBrains Mono", monospace;
+    font-style: normal;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .src.bad i::after { background: linear-gradient(90deg, #ef4444, var(--bad)); }
+  .src.bad em { color: var(--bad); font-weight: 600; }
+  .verdict {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .verdict.ok {
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    color: var(--good);
+  }
+  .verdict.warn {
+    background: var(--cool-soft);
+    border: 1px solid rgba(217, 171, 63, 0.35);
+    color: var(--cool-2);
+  }
+  .verdict.no {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.34);
+    color: var(--bad);
+  }
+  .rule { height: 1px; background: var(--line); margin: 14px 0; border: 0; }
+
+  .app-title { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+  .app-sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+
+  /* the React app (wallet, price check, bets) gets restyled here without a rebuild */
+  #root > div { max-width: none !important; padding: 0 !important; font-family: inherit !important; }
+  #root > div > h3, #root > div > div[style*="opacity"] { display: none !important; }
+  #root div[style*="border: 1px solid"] {
+    background: var(--panel-2) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 14px !important;
+    padding: 16px !important;
+    margin: 0 0 14px !important;
+    color: var(--text) !important;
+  }
+  #root div[style*="border-top"] {
+    border-top: 1px solid var(--line) !important;
+    margin-top: 12px !important;
+    padding-top: 12px !important;
+  }
+  #root b { font-weight: 600; }
+  #root small { color: var(--muted); }
+  #root div[style*="margin: 8px 0"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0 !important;
+  }
+  #root input {
+    font: inherit;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--ink);
+    border: 1px solid var(--line-hi);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 !important;
+    min-width: 0;
+    flex: 1 1 130px;
+    max-width: 100%;
+  }
+  #root input[style*="width: 80px"], #root input[style*="width: 70px"] { flex: 0 0 90px; }
+  #root input[style*="display: block"] { width: 100%; flex: none; margin-bottom: 10px !important; }
+  #root input::placeholder { color: #6d6d78; }
+  #root input:focus-visible, #root button:focus-visible, .back:focus-visible, .cta:focus-visible, .guard-btn:focus-visible {
+    outline: 2px solid var(--ice);
+    outline-offset: 2px;
+  }
+  #root button {
+    font: inherit;
+    font-family: "Sora", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #1a1405;
+    background: linear-gradient(135deg, var(--cool-2), var(--cool));
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 16px !important;
+    margin: 0 8px 6px 0 !important;
+    box-shadow: 0 6px 18px rgba(217, 171, 63, 0.2);
+    transition: filter 0.18s ease, transform 0.18s ease;
+  }
+  #root button[style*="margin-left"] { margin-left: 10px !important; }
+  #root button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  #root button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  #root > div > div:last-child:not([style*="border"]) { color: var(--muted); font-size: 13px; }
+
+  /* Standalone interactive preview controls inside #root when external script hasn't mounted */
+  .fb-card {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .fb-card:last-child { margin-bottom: 0; }
+  .fb-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .fb-addr {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    color: var(--cool-2);
+    background: var(--ink);
+    border: 1px solid var(--line);
+    padding: 6px 11px;
+    border-radius: 8px;
+  }
+  .fb-bal {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ice);
+  }
+  .fb-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .fb-inputs input, .fb-inputs select {
+    font: inherit;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--ink);
+    border: 1px solid var(--line-hi);
+    border-radius: 10px;
+    padding: 9px 12px;
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  .fb-bet-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    margin-top: 10px;
+  }
+  .fb-msg {
+    margin-top: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--good);
+  }
+
+  /* how a bet settles */
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    counter-reset: f;
+  }
+  .flow li {
+    counter-increment: f;
+    background: linear-gradient(180deg, rgba(23, 23, 30, 0.9), rgba(16, 16, 21, 0.96));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px;
+    color: var(--muted);
+    font-size: 13.5px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .flow li:hover {
+    border-color: rgba(217, 171, 63, 0.38);
+    transform: translateY(-2px);
+  }
+  .flow li b {
+    display: block;
+    font-family: "Sora", sans-serif;
+    color: var(--text);
+    font-size: 15px;
+    margin: 10px 0 3px;
+    font-weight: 700;
+  }
+  .flow li::before {
+    content: counter(f);
+    font-family: "JetBrains Mono", monospace;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--cool-2), var(--cool));
+    color: #1a1405;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .example {
+    background: linear-gradient(135deg, rgba(217, 171, 63, 0.08), rgba(217, 171, 63, 0.05));
+    border: 1px solid rgba(217, 171, 63, 0.28);
+    border-radius: 16px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .side-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .side-box.win {
+    border-color: rgba(52, 211, 153, 0.5);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.08);
+  }
+  .side-box h4 { margin: 0 0 3px; font-size: 15px; font-weight: 700; }
+  .side-box p { margin: 0; color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .side-box .tag {
+    display: inline-block;
+    margin-top: 9px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--good);
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .vs {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: rgba(8, 8, 11, 0.78);
+    border: 1px solid var(--line);
+  }
+  .vs b {
+    display: block;
+    font-family: "JetBrains Mono", monospace;
+    color: var(--ice);
+    font-size: 25px;
+    font-weight: 700;
+  }
+  .foot {
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 8px; }
+    .orbit { order: -1; width: min(68vw, 240px); max-width: 240px; }
+    .facts { grid-template-columns: repeat(2, 1fr); }
+    .main { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .flow { grid-template-columns: repeat(2, 1fr); }
+    .example { grid-template-columns: 1fr; }
+    .app { padding: 14px; border-radius: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+<!-- onyx-bet-mode:meta:start -->
+<meta name="onyx-stellar-ready" content="only">
+<!-- onyx-bet-mode:meta:end -->
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/stellar-premium.css">
+<style>/* no sideways scroll on phones */html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}body{position:relative;touch-action:pan-y pinch-zoom}@supports(overflow:clip){html,body{overflow-x:clip}}</style>
+<script>function oxNav(a){var t=a.dataset.ox;if(window.parent!==window){window.parent.postMessage({type:t},"*");return false}if(t.indexOf("ox-close")===0&&history.length!==1){history.back();return false}return true}</script>
+</head>
+<body>
+<div class="px-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="px-prog" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html" data-ox="ox-close-stellar" onclick="return oxNav(this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      Back
+    </a>
+    <img class="brand-logo" src="media/logo.png" alt="Onyx Capital" />
+    <span class="net">Testnet</span>
+    <a class="back" id="ocPayLink" href="pay.html" style="margin-left:8px" data-ox="ox-open-pay" onclick="return oxNav(this)">Pay</a>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="hero-kicker">SOROBAN ESCROW • MEDIAN ORACLE</div>
+      <h1>Bet on a price.<br />Settle it <span>on Stellar.</span></h1>
+      <p class="lede">Pick a target price and stake test XLM. A friend takes the other side. At the deadline the contract pays the winner, using a price three sources agree on.</p>
+      <div class="cta-row">
+        <a class="cta" href="#wallet">Sign up with a passkey</a>
+        <a class="cta ghost" href="#lab">Try the simulator</a>
+        <span class="cta-note">Fingerprint or face. No seed phrase.</span>
+      </div>
+    </div>
+
+    <!-- Mascot slot: replace the emoji inside .mascot with <img src="media/YOUR-MASCOT.webp" alt=""> (or set a background-image on it) -->
+    <div class="orbit" aria-hidden="true">
+      <canvas id="orbit-3d-canvas"></canvas>
+      <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="spin"><span class="dot d1">Source 1<b>44,600</b></span></div>
+      <div class="spin s2"><span class="dot d2">Source 2<b>45,046</b></span></div>
+      <div class="spin s3"><span class="dot d3">Source 3<b>44,823</b></span></div>
+      <div class="mascot">🪐</div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Key facts">
+    <div class="fact"><strong>3</strong><span>price sources checked per bet</span></div>
+    <div class="fact"><strong>5%</strong><span>widest gap the guard accepts</span></div>
+    <div class="fact"><strong>1 hour</strong><span>oldest price it will use</span></div>
+    <div class="fact"><strong>0 fees</strong><span>paid by you on testnet</span></div>
+  </section>
+
+  <div class="px-mq" aria-hidden="true"><div><span>PASSKEY WALLET</span><span>SOROBAN ESCROW</span><span>MEDIAN OF 3 SOURCES</span><span>5% PRICE GUARD</span><span>STAKES LOCKED IN CONTRACT</span><span>NO SEED PHRASE</span><span>STELLAR TESTNET</span><span>PASSKEY WALLET</span><span>SOROBAN ESCROW</span><span>MEDIAN OF 3 SOURCES</span><span>5% PRICE GUARD</span><span>STAKES LOCKED IN CONTRACT</span><span>NO SEED PHRASE</span><span>STELLAR TESTNET</span></div></div>
+
+  <section class="main" id="wallet">
+    <main class="app">
+      <h2 class="app-title">Your wallet and bets</h2>
+      <p class="app-sub">Sign up, grab test funds, then create or join a bet. Everything here runs on the Stellar testnet.</p>
+      <div id="root"></div>
+    </main>
+
+    <aside class="side">
+      <div class="card">
+        <h3>The price guard</h3>
+        <p>Every bet settles on the middle price of several sources. A source that strays too far is thrown out, or the whole bet is blocked.</p>
+        <div class="guard-switch" role="group" aria-label="Price guard scenario">
+          <button type="button" class="guard-btn active" data-guard="consensus">Consensus</button>
+          <button type="button" class="guard-btn" data-guard="outlier">Outlier</button>
+          <button type="button" class="guard-btn" data-guard="blocked">Blocked</button>
+        </div>
+        <div class="src" id="guard-s1"><span>Source 1</span><i style="--w:50%"></i><em>44,600</em></div>
+        <div class="src" id="guard-s2"><span>Source 2</span><i style="--w:50.5%"></i><em>45,046</em></div>
+        <div class="src" id="guard-s3"><span>Source 3</span><i style="--w:50.2%"></i><em>44,823</em></div>
+        <div class="verdict ok" id="guard-verdict">Used: 44,823, the middle price.</div>
+        <hr class="rule" />
+        <div class="src"><span>Source 1</span><i style="--w:50%"></i><em>44,600</em></div>
+        <div class="src bad"><span>Source 3</span><i style="--w:100%"></i><em>89,200</em></div>
+        <div class="verdict no">Blocked: one source is far from the rest.</div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="lab" id="lab">
+    <h2 class="sec-h">Try it before you bet</h2>
+    <p class="sec-p">Play with the numbers. These are local simulators. Nothing is sent to the chain.</p>
+    <div class="lab-grid">
+      <div class="card">
+        <h3>Payout simulator</h3>
+        <p>Pick a side, a target and a stake, then move the deadline price.</p>
+        <div class="px-seg" role="group" aria-label="Side"><button type="button" class="on" data-v="above">At or above</button><button type="button" data-v="below">Below</button></div>
+        <label class="rng">Target price <b id="sim-t-v"></b><input id="sim-t" type="range" min="40000" max="50000" step="50" value="44600"></label>
+        <label class="rng">Stake <b id="sim-s-v"></b><input id="sim-s" type="range" min="1" max="100" step="1" value="10"></label>
+        <label class="rng">Price at the deadline <b id="sim-p-v"></b><input id="sim-p" type="range" min="40000" max="50000" step="50" value="44850"></label>
+        <div class="px-track" aria-hidden="true"><span class="z" id="sim-z"></span><span class="t" id="sim-tk"></span><span class="p" id="sim-pd"></span></div>
+        <div class="sim-out" id="sim-out" aria-live="polite"><strong id="sim-res"></strong><small id="sim-sub"></small></div>
+        <button type="button" class="px-go" id="sim-go">Roll a deadline price</button>
+      </div>
+      <div class="card">
+        <h3>Guard lab</h3>
+        <p>Set three source prices. The guard uses the middle one, and blocks the bet if the sources are too far apart.</p>
+        <label class="rng">Source 1 <b id="g1-v"></b><input id="g1" type="range" min="40000" max="50000" step="50" value="44600"></label>
+        <label class="rng">Source 2 <b id="g2-v"></b><input id="g2" type="range" min="40000" max="50000" step="50" value="45050"></label>
+        <label class="rng">Source 3 <b id="g3-v"></b><input id="g3" type="range" min="40000" max="50000" step="50" value="44850"></label>
+        <div class="verdict ok" id="lab-verdict" aria-live="polite"></div>
+        <p class="px-note">Simplified demo of the rule. The contract's exact check is the source of truth.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-h">How a bet settles</h2>
+    <p class="sec-p">Stakes are locked in the contract, so neither side can walk away with the pot.</p>
+    <ol class="flow">
+      <li><b>Create</b>Choose a target price, your stake and a deadline.</li>
+      <li><b>Join</b>Someone matches your stake and takes the other side.</li>
+      <li><b>Wait</b>Nothing moves until the deadline passes.</li>
+      <li><b>Settle</b>The contract reads the guarded price and pays the winner.</li>
+    </ol>
+    <div class="example">
+      <div class="side-box win">
+        <h4>Alice: BTC at or above 44,600</h4>
+        <p>Stakes 10 XLM</p>
+        <span class="tag">Wins 20 XLM</span>
+      </div>
+      <div class="vs"><b>44,823</b>price at the deadline</div>
+      <div class="side-box">
+        <h4>Bob: BTC below 44,600</h4>
+        <p>Stakes 10 XLM</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" aria-label="Questions">
+    <h2 class="sec-h">Questions</h2>
+    <details><summary>Is this real money?</summary><p>No. It runs on the Stellar testnet with test XLM only. Live betting stays paused on Onyx Capital.</p></details>
+    <details><summary>Do I need a seed phrase?</summary><p>No. You sign up with a passkey, so your fingerprint or face is the key.</p></details>
+    <details><summary>What if a price source is wrong?</summary><p>The bet settles on the middle of three prices. If one source is far from the rest, the guard blocks the bet instead of paying out on a bad price.</p></details>
+    <details><summary>Who holds the stakes?</summary><p>The Soroban contract. Both stakes are locked there until the deadline, so neither side can walk away with the pot.</p></details>
+  </section>
+
+  <footer class="foot">
+    <span>Test coins only. Live betting stays paused on Onyx Capital.</span>
+    <span>SOROBAN TESTNET • OBSIDIAN COBALT ORACLE</span>
+  </footer>
+</div>
+<script>
+(function(){
+  function show(m){if(!/[?&]debug/.test(location.search)){console.error(m);return;}
+    var d=document.getElementById("dbgerr");
+    if(!d){d=document.createElement("pre");d.id="dbgerr";
+      d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:12px 14px;max-height:45vh;overflow:auto;background:#300;color:#fff;font:13px/1.4 monospace;white-space:pre-wrap";
+      document.documentElement.appendChild(d);}
+    d.textContent+=m+"\n\n";
+  }
+  window.addEventListener("error",function(e){
+    show("ERROR: "+e.message+"\n"+(e.filename||"")+":"+e.lineno+":"+e.colno+(e.error&&e.error.stack?"\n"+e.error.stack.slice(0,600):""));
+  },true);
+  window.addEventListener("unhandledrejection",function(e){
+    var r=e.reason;show("PROMISE: "+(r&&r.stack?r.stack.slice(0,600):r));
+  });
+})();
+</script>
+<script src="assets/stellar-bets.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 3D Armillary Orbital Gyroscope on #orbit-3d-canvas + 3D projection for .d1, .d2, .d3
+  function initArmillary3D() {
+    const orbit = document.querySelector(".orbit");
+    const canvas = document.getElementById("orbit-3d-canvas");
+    if (!orbit || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const satEls = [
+      { el: document.querySelector(".dot.d1"), radius: 0.94, incX: 0.92, incY: 0.25, speed: 0.62, phase: 0.3 },
+      { el: document.querySelector(".dot.d2"), radius: 0.86, incX: -0.72, incY: 0.56, speed: -0.48, phase: 2.4 },
+      { el: document.querySelector(".dot.d3"), radius: 0.90, incX: 0.38, incY: -0.64, speed: 0.54, phase: 4.5 }
+    ];
+
+    let size = 320;
+    let dpr = 1;
+
+    function syncSize() {
+      const rect = orbit.getBoundingClientRect();
+      size = Math.max(180, Math.round(rect.width || 320));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+    }
+
+    syncSize();
+    window.addEventListener("resize", syncSize, { passive: true });
+
+    let yaw = 0.32;
+    let pitch = 0.44;
+    let targetYaw = 0.32;
+    let targetPitch = 0.44;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    // Only capture drag when pointer starts directly on <canvas id="orbit-3d-canvas">
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }, { passive: true });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      targetYaw += (e.clientX - startX) * 0.01;
+      targetPitch = Math.max(-1.2, Math.min(1.2, targetPitch + (e.clientY - startY) * 0.01));
+      startX = e.clientX;
+      startY = e.clientY;
+    }, { passive: true });
+
+    function stopDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (e && typeof e.pointerId === "number") {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+
+    canvas.addEventListener("pointerup", stopDrag, { passive: true });
+    canvas.addEventListener("pointercancel", stopDrag, { passive: true });
+
+    const rings = [
+      { r: 0.96, rx: 1.05, ry: 0.22, spin: 0.44, ticks: 36, stroke: "246, 228, 166", lw: 1.5 },
+      { r: 0.78, rx: -0.82, ry: 0.66, spin: -0.60, ticks: 24, stroke: "217, 171, 63", lw: 1.6 },
+      { r: 0.60, rx: 0.42, ry: -0.72, spin: 0.80, ticks: 18, stroke: "217, 171, 63", lw: 1.4 }
+    ];
+
+    function rot3(x, y, z, rx, ry, rz) {
+      let c = Math.cos(rx), s = Math.sin(rx);
+      let y1 = y * c - z * s, z1 = y * s + z * c, x1 = x;
+      c = Math.cos(ry); s = Math.sin(ry);
+      let x2 = x1 * c + z1 * s, z2 = -x1 * s + z1 * c, y2 = y1;
+      c = Math.cos(rz); s = Math.sin(rz);
+      return {
+        x: x2 * c - y2 * s,
+        y: x2 * s + y2 * c,
+        z: z2
+      };
+    }
+
+    function proj(pt, scale) {
+      const fov = 2.6;
+      const m = fov / Math.max(0.8, fov - pt.z * 0.62);
+      return {
+        x: size * 0.5 + pt.x * scale * m,
+        y: size * 0.5 + pt.y * scale * m,
+        z: pt.z,
+        m
+      };
+    }
+
+    let t = 0;
+    let prev = performance.now();
+
+    function draw(now) {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      if (!reducedMotion) {
+        t += dt;
+        targetYaw += dt * 0.14;
+      }
+
+      yaw += (targetYaw - yaw) * 0.1;
+      pitch += (targetPitch - pitch) * 0.1;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size * 0.5;
+      const cy = size * 0.5;
+      const scale = size * 0.41;
+
+      // Depth-sorted 3D gimbal rings
+      const segs = 64;
+      rings.forEach((ring, rIdx) => {
+        const rz = t * ring.spin;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const loc = rot3(Math.cos(a) * ring.r, Math.sin(a) * ring.r, 0, ring.rx, ring.ry, rz);
+          const wld = rot3(loc.x, loc.y, loc.z, pitch, yaw, 0);
+          pts.push(proj(wld, scale));
+        }
+
+        for (let i = 0; i < segs; i++) {
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const depthAlpha = Math.max(0.2, Math.min(0.95, 0.55 + ((p1.z + p2.z) * 0.5) * 0.45));
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(${ring.stroke}, ${depthAlpha.toFixed(2)})`;
+          ctx.lineWidth = ring.lw;
+          ctx.stroke();
+        }
+
+        // Precision degree ticks
+        for (let k = 0; k < ring.ticks; k++) {
+          const a = (k / ring.ticks) * Math.PI * 2;
+          const rIn = ring.r * (k % 6 === 0 ? 0.93 : 0.965);
+          const rOut = ring.r * 1.025;
+          const l1 = rot3(Math.cos(a) * rIn, Math.sin(a) * rIn, 0, ring.rx, ring.ry, rz);
+          const l2 = rot3(Math.cos(a) * rOut, Math.sin(a) * rOut, 0, ring.rx, ring.ry, rz);
+          const w1 = proj(rot3(l1.x, l1.y, l1.z, pitch, yaw, 0), scale);
+          const w2 = proj(rot3(l2.x, l2.y, l2.z, pitch, yaw, 0), scale);
+          if (w1.z > -0.25) {
+            ctx.beginPath();
+            ctx.moveTo(w1.x, w1.y);
+            ctx.lineTo(w2.x, w2.y);
+            ctx.strokeStyle = rIdx === 1 ? "rgba(217, 171, 63, 0.55)" : "rgba(246, 228, 166, 0.42)";
+            ctx.lineWidth = k % 6 === 0 ? 1.4 : 0.85;
+            ctx.stroke();
+          }
+        }
+      });
+
+      // Satellite nodes, triangulation lines, and 3D-projected .dot labels
+      satEls.forEach((sat) => {
+        const ang = sat.phase + t * sat.speed;
+        const loc = rot3(Math.cos(ang) * sat.radius, Math.sin(ang) * sat.radius, 0, sat.incX, sat.incY, 0);
+        const wld = rot3(loc.x, loc.y, loc.z, pitch, yaw, 0);
+        const p = proj(wld, scale);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = "rgba(217, 171, 63, 0.28)";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const dotR = 4.5 * p.m;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, dotR + 3, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(217, 171, 63, 0.2)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = "#f6e4a6";
+        ctx.fill();
+
+        if (sat.el) {
+          // Keep pill well inside compact orbit box so nothing clips or blocks scroll
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const dist = Math.hypot(dx, dy) || 1;
+          const tx = cx + (dx / dist) * Math.min(dist + 8, size * 0.41);
+          const ty = cy + (dy / dist) * Math.min(dist + 8, size * 0.41);
+          sat.el.style.transform = `translate3d(${(tx - cx).toFixed(1)}px, ${(ty - cy).toFixed(1)}px, 0) translate(-50%, -50%)`;
+        }
+      });
+
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  // Interactive Price Guard scenario switcher
+  const guardModes = {
+    consensus: {
+      s1: { w: "50%", val: "44,600", bad: false },
+      s2: { w: "50.5%", val: "45,046", bad: false },
+      s3: { w: "50.2%", val: "44,823", bad: false },
+      vClass: "verdict ok",
+      vText: "Used: 44,823, the middle price."
+    },
+    outlier: {
+      s1: { w: "48%", val: "44,511", bad: false },
+      s2: { w: "54%", val: "46,473", bad: false },
+      s3: { w: "51.5%", val: "45,403", bad: false },
+      vClass: "verdict warn",
+      vText: "Used: 45,403, within the 5% guard limit."
+    },
+    blocked: {
+      s1: { w: "50%", val: "44,600", bad: false },
+      s2: { w: "50.5%", val: "45,046", bad: false },
+      s3: { w: "100%", val: "89,200", bad: true },
+      vClass: "verdict no",
+      vText: "Blocked: one source is far from the rest."
+    }
+  };
+
+  document.querySelectorAll(".guard-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = guardModes[btn.getAttribute("data-guard")];
+      if (!m) return;
+      document.querySelectorAll(".guard-btn").forEach((b) => b.classList.toggle("active", b === btn));
+
+      [
+        ["guard-s1", m.s1],
+        ["guard-s2", m.s2],
+        ["guard-s3", m.s3]
+      ].forEach(([id, item]) => {
+        const row = document.getElementById(id);
+        if (!row) return;
+        row.classList.toggle("bad", item.bad);
+        const bar = row.querySelector("i");
+        const em = row.querySelector("em");
+        if (bar) bar.style.setProperty("--w", item.w);
+        if (em) em.textContent = item.val;
+      });
+
+      const verdict = document.getElementById("guard-verdict");
+      if (verdict) {
+        verdict.className = m.vClass;
+        verdict.textContent = m.vText;
+      }
+    });
+  });
+
+  // Start the orbit once layout and fonts are ready (independent of the wallet app).
+  if (document.readyState === "complete") initArmillary3D();
+  else window.addEventListener("load", initArmillary3D);
+
+  // If the wallet app has not mounted, say so plainly. No pretend wallet, balance or bets.
+  setTimeout(function () {
+    const root = document.getElementById("root");
+    if (!root || root.children.length > 0) return;
+    const card = document.createElement("div");
+    card.className = "fb-card";
+    const t = document.createElement("b");
+    t.textContent = "The wallet did not load";
+    const p = document.createElement("div");
+    p.className = "fb-msg";
+    p.textContent = "Open this page from localhost or your site (not as a file), and make sure assets/stellar-bets.js exists. Build it with npm run build inside the stellar folder.";
+    card.appendChild(t);
+    card.appendChild(p);
+    root.appendChild(card);
+  }, 2500);
+})();
+</script>
+<script src="assets/stellar-premium.js" defer></script>
+<!-- onyx-bet-mode:script:start -->
+<script src="assets/onyx-bet-mode.js" defer></script>
+<!-- onyx-bet-mode:script:end -->
+<script src="assets/onyx-lang.js" defer></script>
+<script src="assets/paper-bets.js" defer></script>
+<style id="oxFit">@media(max-width:520px){.top{gap:6px!important;padding:8px!important}.top .back{padding:8px 10px!important;margin-left:0!important;flex:0 0 auto}.top .brand-logo{flex:1 1 0;min-width:0;width:0;object-fit:contain}.top .net{flex:0 0 auto;margin:0!important;font-size:11px!important;padding:6px 8px!important}}</style>
+<style id="oxLight">html.oxl{filter:invert(.93) hue-rotate(180deg);background:#0c0c0f}html.oxl img,html.oxl video,html.oxl canvas{filter:invert(1) hue-rotate(180deg)}</style><script>(function(){function s(){var l=false;try{l=localStorage.getItem("oc-theme")==="light"}catch(e){}document.documentElement.classList.toggle("oxl",l)}s();addEventListener("storage",s);addEventListener("focus",s)})()</script>
+</body>
+</html>
+<style>*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>

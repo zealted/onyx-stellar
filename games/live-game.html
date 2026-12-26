@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live game</title><style>
+*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;padding:14px;background:#09090c;color:#f6f1e4;font:500 15px/1.5 system-ui,sans-serif;text-align:center}
+main{width:min(560px,100%);padding:24px 18px;border:1px solid #ffffff1c;border-radius:22px;background:#121117}
+h1{font-size:28px;line-height:1.15}p{color:#a9a192;margin-top:6px}
+#big{font-size:clamp(34px,11vw,64px);font-weight:800;margin:18px 0;min-height:1.5em;letter-spacing:2px}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,input{font:700 16px system-ui;padding:14px 20px;border-radius:12px;border:1px solid #d9ab3f66;background:#17161c;color:#f6f1e4;min-width:84px}
+button{cursor:pointer}button:disabled{opacity:.35;cursor:default}button.lit{background:#d9ab3f;color:#141005}input{width:170px;text-align:center}
+.p{display:flex;justify-content:space-between;padding:8px 12px;margin-top:8px;border-radius:10px;background:#ffffff0a}
+</style></head><body><main><h1 id="name"></h1><p id="help"></p><div id="big"></div><div id="ctl"></div><p id="note" role="status"></p><div id="board"></div></main><script>
+(function(){
+var $=function(i){return document.getElementById(i)},kind=new URLSearchParams(location.search).get('game')||window.parent.liveKind,btns=[],me;
+var send=function(m){window.parent.vaultSend(m)};
+function lock(v){btns.forEach(function(b){b.disabled=v})}
+function add(label,msg,once){var b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=function(){var m=typeof msg==='function'?msg():msg;if(!m)return;send(m);if(once){lock(true);$('note').textContent='Sent. Waiting for the others.'}};$('ctl').appendChild(b);btns.push(b)}
+function picks(list,once){list.forEach(function(x){add(x[0],{t:'pick',value:x[1]},once)})}
+function nums(a,suf){return a.map(function(n){return[n+suf,n]})}
+function ids(a){return a.map(function(n,i){return[n,i]})}
+function field(ph,min,max,pad){var i=document.createElement('input');i.inputMode='numeric';i.placeholder=ph;$('ctl').appendChild(i);add('Submit',function(){var v=Number(i.value);if(i.value===''||!Number.isInteger(v)||v<min||v>max||(pad&&i.value.length!==pad)){$('note').textContent='Enter '+ph;return null}return{t:'pick',value:v}},true)}
+var K={coin:function(){add('Flip',{t:'pick',value:0},true)},dice:function(){add('Roll',{t:'pick',value:0},true)},plinko:function(){add('Drop',{t:'pick',value:0},true)},spin:function(){add('Spin',{t:'pick',value:0},true)},
+reaction:function(){add('PRESS',{t:'pick',value:0},true);$('big').textContent='Wait…'},jackpot:function(){add('Enter',{t:'pick',value:0},true)},
+rps:function(){picks(ids(['Rock','Paper','Scissors']),true)},limbo:function(){picks(nums([2,5,10],'x'),true)},mines:function(){picks(nums([1,3,5,10],' tiles'),true)},hilo:function(){picks(nums([1,2,3,5],' streak'),true)},
+blackjack:function(){picks([['Hit',1],['Stand',0]])},tap:function(){add('TAP',{t:'tap'})},tour:function(){add('TAP',{t:'tap'})},
+memory:function(){field('6 digits',0,999999,6)},number:function(){field('1 to 100',1,100)},
+lms:function(){picks(ids(['Door 1','Door 2','Door 3']))},penalty:function(){picks(ids(['Left','Middle','Right']))},color:function(){picks(ids(['Red','Blue','Green','Gold']),true)},
+piano:function(){picks(ids(['Key 1','Key 2','Key 3','Key 4']))},aviator:function(){add('Cash out',{t:'pick',value:0},true)}};
+$('name').textContent=window.parent.liveName||'Live game';$('help').textContent=window.parent.liveHelp||'';
+if(K[kind])K[kind]();
+window.liveMsg=function(m,who){me=who;
+ if(m.t==='prompt'){lock(false);$('note').textContent='Score '+m.score;btns.forEach(function(b,i){b.className=i===m.key?'lit':''})}
+ else if(m.t==='show'){var t=m.text;$('big').textContent=t;lock(true);setTimeout(function(){$('big').textContent='••••••';lock(false)},4000)}
+ else if(m.t==='go'){$('big').textContent='GO!'}
+ else if(m.t==='mult'){$('big').textContent=m.value+'x'}
+ else if(m.t==='result'){$('note').textContent=m.info}
+ else if(m.t==='settling'){lock(true);$('note').textContent='Paying out…'}
+ else if(m.t==='state'){$('board').textContent='';m.players.forEach(function(p){var d=document.createElement('div');d.className='p';d.textContent=(p.address===me?'You':p.address.slice(0,5));var s=document.createElement('b');s.textContent=p.taps!=null?p.taps:'';d.appendChild(s);$('board').appendChild(d)})}
+};
+window.parent.liveReady();
+})();
+</script></body></html>
