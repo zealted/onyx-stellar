@@ -2,11 +2,42 @@
 
 A trading and play-to-earn web app with price bets, a passkey wallet and game escrow running on **Stellar testnet**. Test coins only. No real money.
 
-| Try it live | Link |
+## 🚀 Live demo
+
+| Demo | Link |
 |---|---|
-| Stellar Bets | https://onyxcapitalog.netlify.app/stellar-bets.html |
-| Pay | https://onyxcapitalog.netlify.app/pay.html |
+| **Stellar Bets** | https://onyxcapitalog.netlify.app/stellar-bets.html |
+| **Pay** | https://onyxcapitalog.netlify.app/pay.html |
 | Full app | https://onyxcapitalog.netlify.app |
+
+**On-chain proof:** [bet_market](https://stellar.expert/explorer/testnet/contract/CCRO7BSGCBT7G3ODTT4BA6XVEBIEWRHIBDK5GANQSXBMZXZRCQLU5YFN) · [price_guard](https://stellar.expert/explorer/testnet/contract/CCYOHRCMHA2U3UTTSIKRP6LWRNYYRKJIWUADIMIOXSNEDOCADMOUJXYT) · [skill_escrow](https://stellar.expert/explorer/testnet/contract/CDAHMHINJ7MHKTGCJ2DOM43HDY36J7GFJQEFTWW7PFXYGQ2FZHAASVDN) · [game_bank](https://stellar.expert/explorer/testnet/contract/CAGZQ2P6DQ54DODQ5OJWFBYSTW7EAKFN4EHH4FAARNMIJL6KYMKC333Q)
+
+**Deployment transactions**
+
+- https://stellar.expert/explorer/testnet/tx/b6eafc08eb7b7ba8a28e9b181ef052a38def7e3c12b96366024b75836431cb4d
+- https://stellar.expert/explorer/testnet/tx/7b8ec983fcf1abc40bb3fa64de0afaf416e161979089fbfbb1f4316e976da0c2
+- https://stellar.expert/explorer/testnet/tx/94ddf083d00c8f2c8ea1d17ad58a565a99d81581aba40e3bfd1f9819b2d3f276
+- https://stellar.expert/explorer/testnet/tx/6d46fcfbcd9437af16bbc5b4a8731c9111cd05a5016ff86316aae12a2f881a6f
+- https://stellar.expert/explorer/testnet/tx/a228d692925b5975058b0bb04f3665e7725f28ddd077005a0cb8b542784c3b40
+- https://stellar.expert/explorer/testnet/tx/c1422d5b8b465fd13e85bd158db24ab00ceebe9c01ac949364adf057c0863a04
+- https://stellar.expert/explorer/testnet/tx/31ed28037f74863ee0fca37424ef78d15d4626f7a25fc69ade3eb2073765dca8
+- https://stellar.expert/explorer/testnet/tx/095fde6176e5978bc98de47afd8342aeeab21a3b91d74da43988d1649f2a8017
+
+## 🧪 Test it in a few minutes
+
+**Make a bet**
+
+1. Open **Stellar Bets**, choose a username and tap **Sign up**. Approve the passkey.
+2. Tap **Get test funds**.
+3. Tap **Get price**, then enter a target price, a stake (e.g. 100) and an end time (e.g. 10 minutes). Create the bet.
+4. In a private window or on a second device, sign up as another user, get funds and tap **Join (bet below)**.
+5. After the end time, tap **Settle**. The contract pays the winner.
+
+**Send and request money**
+
+1. Open **Pay** and log in.
+2. Under **Send**, enter a receiver address and amount.
+3. Under **Payment request**, enter an amount and note, then tap **Copy link**.
 
 ## The problem
 

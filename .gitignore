@@ -1,13 +1,9 @@
-# secrets and keys: never commit these
+node_modules/
+target/
+dist/
 .env
 .env.*
-!.env.example
 *.key
 *.pem
-# game server data and installs
-results.json
-node_modules/
-dist/
-
-# Local Netlify folder
-.netlify
+*.log
+.netlify/
