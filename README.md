@@ -4,6 +4,12 @@ A trading and play-to-earn web app with price bets, a passkey wallet and game es
 
 ## 🚀 Live demo
 
+**Demo videos**
+
+- [Demo video 1](https://youtu.be/X_4KqYM4yLQ)
+- [Demo video 2](https://youtu.be/pBdv0el4tHU)
+- [Demo video 3](https://youtu.be/PYTdpxNRWOc)
+
 | Demo | Link |
 |---|---|
 | **Stellar Bets** | https://onyxcapitalog.netlify.app/stellar-bets.html |
