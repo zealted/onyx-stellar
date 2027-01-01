@@ -1,213 +1,90 @@
-﻿# Onyx Capital: markets, passkey payments and skill games on Stellar
-
-## After cloning: test the features here
-
-**Live site:** https://onyxcapitalog.netlify.app
-
-- Onyx Arena: https://onyxcapitalog.netlify.app/games/play.html
-- Pay: https://onyxcapitalog.netlify.app/pay.html
-- Stellar Bets: https://onyxcapitalog.netlify.app/stellar-bets.html
-
-The main app page is not in this repository, so use the live site to test the full app.
-
-## The idea
-
-Most people meet crypto through prices, chats and games, not through wallets and seed phrases. Onyx Capital puts those in one mobile-first app and uses Stellar where money moves: a passkey smart wallet, XLM payments, on-chain game stakes and betting, all on **testnet**.
-
-**Who it is for:** phone-first users who want to follow markets, practise trading, talk to other users and play for stakes without managing a seed phrase.
-
-## Live demo
-
-- App: https://onyxcapitalog.netlify.app
-- Onyx Arena: https://onyxcapitalog.netlify.app/games/play.html
-- Game server: https://onyx-bank.zealboniface2021.workers.dev
-
-## Note for judges: main page not published
-
-`index.html`, the main app screen (markets, trading, Zeal AI and portfolio), is deliberately left out to protect our original design, so this repository is not the complete source. Use the [live app](https://onyxcapitalog.netlify.app) to see and test those features.
-
-## How to test
-
-Use a phone with face, fingerprint or screen lock turned on. Everything on Stellar uses **testnet**, so no real money is involved.
-
-### Passkey wallet
-1. Open https://onyxcapitalog.netlify.app/games/play.html
-2. Tap **Connect passkey wallet** and approve with your device.
-3. A balance in XLM should appear.
-
-### Onyx Arena
-You need two devices, or two browsers with separate wallets.
-1. Check the badge reads **Server connected**.
-2. Connect a wallet on both and **Deposit** testnet XLM.
-3. On the first, create a room and choose a game and stake.
-4. On the second, join with the room code.
-5. Play the game. The winner is paid on-chain.
-6. Tap **View transaction** to check it on Stellar Expert, then try **Withdraw**.
-
-### Pay
-1. Open https://onyxcapitalog.netlify.app/pay.html
-2. Connect your passkey wallet.
-3. Send testnet XLM to a second wallet, by address or QR code.
-4. Confirm the second wallet's balance changed.
-
-### Stellar Bets
-1. Open https://onyxcapitalog.netlify.app/stellar-bets.html
-2. Connect your wallet and place a testnet bet.
-
-### App features (live app)
-- **Markets:** open the Markets tab and check prices and news.
-- **Trade:** open the Trade tab, place a paper trade and set take profit and stop loss.
-- **Zeal AI:** tap the robot button and ask about a coin.
-- **Chat:** open the Chat tab, post an update and like a post.
-- **Portfolio:** open the Portfolio tab.
-
-## Stellar integration
-
-### 1. Passkey smart wallet
-- The wallet is a Soroban smart account (contract address), built with Smart Account Kit.
-- The signer is a WebAuthn passkey, so users approve with their phone's face, fingerprint or screen lock. There is no seed phrase to type.
-- New wallets are funded with testnet XLM.
-- Returning users reconnect with the same passkey.
-
-### 2. Fee-sponsored transactions
-- Signed wallet transactions go to `/api/send`, a Netlify function.
-- It forwards them to OpenZeppelin Relayer Channels on testnet.
-- The relayer key stays on the server and is never shipped to the browser.
-
-### 3. Pay
-- Send testnet XLM from the passkey wallet.
-- Pay with a QR code.
-
-### 4. Onyx Arena (game bank contract)
-Contract: `CAGZQ2P6DQ54DODQ5OJWFBYSTW7EAKFN4EHH4FAARNMIJL6KYMKC333Q`
-
-1. **Deposit.** The player moves XLM into the game bank and registers a browser session key, with a limit of 100 XLM per round.
-2. **Sign in.** The session key signs a one-time message from the server, so there is no passkey prompt every round.
-3. **Create or join a room.** Stakes are 10, 50 or 100 XLM. Rooms are public or private with a share code.
-4. **Lock.** When the room is full, the server calls `lock` and every stake is locked on-chain.
-5. **Play.** Moves travel over WebSocket. The server enforces the rules and time limits.
-6. **Settle.** The server calls `settle`. The winner is paid, and a tie returns the stakes.
-7. **Verify.** The player gets a Stellar Expert link to the transaction.
-8. **Withdraw** the game balance back to the wallet.
-
-### 5. Room escrow
-Contract: `CDAHMHINJ7MHKTGCJ2DOM43HDY36J7GFJQEFTWW7PFXYGQ2FZHAASVDN`
-
-A player opens a room with a stake and size (`open`), and others deposit to join it (`join`).
-
-### 6. Stellar Bets
-Betting with the passkey wallet, using bet market and price guard contracts.
-
-### Trust model
-The game server is the judge. It draws the random results and names the winner, so players trust its key. Randomness is generated on the server, not on-chain. This is testnet only.
-
-## Games
-
-| Game | How it is decided |
-|---|---|
-| Vault Run | Jump pad by pad; cash out after row 2; highest cashed score wins |
-| Tap Duel / Tap Tournament | Most taps in the time limit |
-| Coin Flip | Room creator is heads, rival is tails |
-| Dice Duel | Highest two-dice total |
-| Rock Paper Scissors | Secret picks, then reveal |
-| Number Guess | Closest to a number from 1 to 100 |
-| Limbo, Plinko, Spin Battle | Highest result |
-| Reaction Duel | First press after GO |
-| Mines, HiLo Streak | Most progress without busting |
-| Blackjack Duel | Closest to 21 |
-| Jackpot Draw, Color Pool | Random draw |
-| Memory Duel | Most correct digits |
-| Last Man Standing | Most rounds survived |
-| Penalty Shootout | Most goals from five shots |
-| Piano, Aether Cipher Arena | Most correct presses |
-| Aviator | Best cash-out before the crash |
-
-## The rest of the app
-
-These features are not on-chain. They are what brings users to the Stellar wallet and games.
-
-### Markets
-- Live prices, price ticker, all-coins page and market heatmap.
-- Crypto calculator.
-- Market news, ETF data and sentiment, with fallback data sources.
-- Video feeds.
-- Price reminders sent by email.
-
-### Trade (paper trading, simulated funds)
-- Live candle chart with indicators, crosshair, trendline, ray, Fibonacci and long/short boxes.
-- Take profit, stop loss and leverage.
-- Position sizing and margin figures.
-- History, analysis, journal, positions, recent trades, funding, market intel and education.
-
-### Zeal AI
-- Chat assistant with voice replies.
-- Reviews positions and journal, explains coins and reads market sentiment.
-- Opens paper trades from chat, such as "buy 2 sol".
-
-### Social
-- For You and Following feeds.
-- Posts with images and GIFs, likes, reposts, replies, bookmarks, follows, search, notifications and messages.
-
-### Accounts and security
-- Email login codes, Google, Apple, X or wallet sign-in, and guest mode.
-- Two-factor authentication with an authenticator app.
-- Cyber Desk security tools.
-
-### 0G (separate from Stellar)
-- A 0G spot trading screen and bridge link.
-
-## Architecture
-
+ONYXCAPITAL × Stellar
+A trading and play-to-earn web app with price bets, a passkey wallet and game escrow running on Stellar testnet. Test coins only. No real money.
+Try it live	Link
+Stellar Bets	https://onyxcapitalog.netlify.app/stellar-bets.html
+Pay	https://onyxcapitalog.netlify.app/pay.html
+Full app	https://onyxcapitalog.netlify.app
+The problem
+Two friends who want to bet on a coin price have to trust whoever holds the money and whoever says what the price was. Most new users also give up at seed phrases and gas fees.
+What we built
+Price bets held by a contract. Both stakes are locked on-chain. The winner is decided by a price read on-chain.
+A price guard. It takes the median of fresh oracle prices and fails on stale, missing or far-off prices instead of paying out wrong.
+Passkey wallet. Sign up with your phone or laptop unlock. No seed phrase.
+No gas to manage. A relayer pays the fees. Its API key stays on the server.
+Pay page. Send, receive and request test XLM.
+Game contracts. An escrow for skill matches and a game bank for repeated rounds.
+Who it is for: new crypto users, especially in Nigeria and across Africa, who want to try on-chain features without setting up a wallet first.
+The whole ONYXCAPITAL project
+Part	What it does	In this repo
+Stellar Bets and Pay	Price bets and test XLM payments	Yes
+Soroban contracts	Price guard, bet market, price feed, escrow, game bank	Yes
+Relayer and game judge servers	Sponsor fees, judge live rounds	Yes
+Paper trading terminal	Live market data, paper orders, Trade Guard risk checks, share cards	No
+Games hub	Browser games with demo coins	No
+Chat and Zeal AI	Community chat and an AI helper	No
+Why the full ONYXCAPITAL `index.html` is not here
+`index.html` is the main ONYXCAPITAL app. It is one very large file that holds the trading terminal, games, chat and accounts, most of which is separate from the Stellar work. This repo is kept to the Stellar integration so judges can review it directly, and so unrelated private product code is not published.
+The integration does not depend on hidden logic. The main app opens `stellar-bets.html` and `pay.html` (both included) in full-screen frames from two buttons. The exact lines that do this are copied into docs/INDEX-INTEGRATION.md. You can see it working on the live site.
+How it works
 ```
-Browser (phone)
-  |-- passkey --> Smart account (Stellar testnet)
-  |-- /api/send --> Netlify function --> OpenZeppelin relayer --> Stellar
-  |-- WebSocket --> Game server --> Soroban RPC --> game contracts
-  |-- Supabase (accounts, social)
+Browser (React) ── passkey signs ──> relayer proxy ──> OpenZeppelin Channels ──> Stellar testnet
+                                                                                   │
+price feeder ──> 3 price_feed contracts ──> price_guard ──> bet_market <───────────┘
 ```
-
-| Path | Contents |
-|---|---|
-| `index.html` | Not published; use the live app |
-| `chat-frame.html` | Not published; test chat on https://onyxcapitalog.netlify.app |
-| `games/` | Arena and game pages |
-| `assets/`, `media/` | Scripts, styles and images |
-| `server/` | Game servers |
-| `contracts/` | Soroban contracts (Rust), including `game_bank` and `skill_escrow` |
-
-## How to run
-
-Needs Node.js 20 or newer.
-
+A creator picks a coin, target price, stake and deadline. `create_bet` locks the stake. The creator wins if the price is at or above the target.
+A second player calls `join`, locks the same stake and takes below.
+After the deadline anyone can call `settle`. `bet_market` asks `price_guard` for the price and pays both stakes to the winner.
+`cancel` returns the stake if nobody joined. `refund` returns both stakes if a matched bet is not settled within 7 days of its deadline.
+The price guard needs at least 2 prices no older than 1 hour, and every accepted price must be within 5% of the median (settings in `deploy-multi.ps1`).
+Contracts on testnet
+Contract	ID
+price_guard	`CCYOHRCMHA2U3UTTSIKRP6LWRNYYRKJIWUADIMIOXSNEDOCADMOUJXYT`
+bet_market	`CCRO7BSGCBT7G3ODTT4BA6XVEBIEWRHIBDK5GANQSXBMZXZRCQLU5YFN`
+price_feed 1	`CD5NCVY2AUT5WUWYRGHODLA7LXHZTIIW73F3MURCZ6G6UVNHNQZ3GM56`
+price_feed 2	`CB4ULA6SMHDEEOXNMSJ3OU2ONXXLGRUDRQGPVKQNUUCQSKU2MLWAQ3YU`
+price_feed 3	`CD2PDWERJOWOB3LGS7XFMSEVPOFJEGAMZZ6KUQB7MCHDPRGKRC4NEJ3T`
+skill_escrow	`CDAHMHINJ7MHKTGCJ2DOM43HDY36J7GFJQEFTWW7PFXYGQ2FZHAASVDN`
+game_bank	`CAGZQ2P6DQ54DODQ5OJWFBYSTW7EAKFN4EHH4FAARNMIJL6KYMKC333Q`
+Stake token (test XLM)	`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+Repo layout
+`contracts/` Soroban contracts (Rust) with tests
+`stellar/` React and TypeScript source for Stellar Bets, Pay and the vault wallet
+`assets/` built scripts, styles and public settings
+`server/` relayer proxy and game judge servers
+`netlify/` the relayer function used by the live site
+`price-feeder-multi.js` pushes market prices to the three feeds
+`deploy-multi.ps1` deploys the price feeds, guard and market
+How to run
+Fastest: open the live site.
+Locally (Node 22 or newer):
 ```bash
 npm install
-npm install @stellar/stellar-sdk@17.4.0 ws
-node server/bank-server.js   # game server on :8091
-node dev-server.js           # site on http://localhost:3000 (second terminal)
+node dev-server.js
 ```
-
-Open http://localhost:3000/games/play.html
-
-Environment variables (no secrets are in this repo):
-
-- `JUDGE_SECRET`: judge account secret key. Settlement on the contracts above only works with the project's key, so use the live demo to see settlement.
-- `RELAYER_API_KEY`: relayer key for wallet transactions.
-- `BANK_ID` (optional): use your own game bank contract.
-
-Accounts, social, news and AI rely on hosted services and may not work fully in a local copy.
-
-## Unfinished
-
-- Testnet only.
-- Several standalone game pages run in demo mode; live play goes through the Arena.
-- The payment page can fail with a `decimals()` error.
-
-## Proof on testnet
-
-Transaction: https://stellar.expert/explorer/testnet/tx/6e6d2e4a2c2fc3a5869db44e5adf77b3a30b3e96c8bf1f7c8debd6879a95d996
-
-## Demo videos
-
-- [Video 1](https://youtu.be/X_4KqYM4yLQ)
-- [Video 2](https://youtu.be/PYTdpxNRWOc)
-- [Video 3](https://youtu.be/pBdv0el4tHU)
+Open http://localhost:3000/stellar-bets.html. The page loads with the built scripts. To send transactions you also need a free testnet relayer key from https://channels.openzeppelin.com/testnet/gen:
+```powershell
+$env:RELAYER_BASE_URL="https://channels.openzeppelin.com/testnet"
+$env:RELAYER_API_KEY="your-testnet-key"
+node dev-server.js
+```
+Contracts (Rust and Stellar CLI):
+```bash
+cargo test
+stellar contract build
+```
+Rebuild the front end: run `make-bindings.ps1`, then `cd stellar && npm install && npm run build && npm run build:pay`.
+Settle bets on your own copy: keep `node price-feeder-multi.js` running. It needs the feed admin account, so deploy your own contracts with `deploy-multi.ps1` first.
+Environment variables (no secrets in the repo)
+Name	Used by
+`RELAYER_API_KEY`, `RELAYER_BASE_URL`	relayer proxy
+`JUDGE_SECRET`, `ESCROW_ID`	`server/vault-server.js`
+`JUDGE_SECRET`, `BANK_ID`	`server/bank-server.js`
+What is demo, limited or unfinished
+Testnet only. Nothing here is audited.
+Prices are not decentralised. The three feeds share one admin and one feeder, so the median protects against bad sources, not against that admin.
+The feeder must be running. With prices older than 1 hour, settlement fails on purpose.
+Game results rely on a judge server. It names the winner. The escrow only allows a player in that room to be paid.
+`mock-oracle` is for demos and tests only.
+The vault live game and judge servers are experimental and need extra setup.
+The main app's trading is paper trading.
+Testnet is reset from time to time. If an ID stops resolving, redeploy.
